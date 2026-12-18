@@ -27,7 +27,7 @@ I want to use this space to:
 - [Welcome!](/reading-notes/dmar-note-01/)
 - [入门](/reading-notes/dmar-note-02/)
 - [1 引言](/reading-notes/dmar-note-03/)
-- [2 探索 R]({{ '/assets/pdf/Discovering-R.pdf' | relative_url }})
+- [2 探索 R](/reading-notes/dmar-note-04/)
 - [3 效应量](/reading-notes/dmar-note-05/)
 - [4 合并效应量]({{ '/assets/pdf/4-Pooling-Effect-Sizes.pdf' | relative_url }})
 - [5 研究间异质性]({{ '/assets/pdf/4-Between-Study-Heterogeneity.pdf' | relative_url }})
