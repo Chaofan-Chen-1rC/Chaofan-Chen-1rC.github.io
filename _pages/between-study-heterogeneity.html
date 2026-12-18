@@ -1,0 +1,761 @@
+---
+title: "Between-Study Heterogeneity"
+chapter: 5
+date: 2026-12-18
+pdf: 4-Between-Study-Heterogeneity.pdf
+permalink: /reading-notes/between-study-heterogeneity/
+tags:
+  - meta-analysis
+  - R
+  - reading notes
+  - doing-meta-analysis-in-r
+layout: dmar-chapter
+---
+
+<nav id="toc" aria-label="本页内容">
+<details open>
+<summary>本页内容</summary>
+<ul id="markdown-toc">
+<li><a class="nav-link" href="#measures"><span>5.1</span>Measures of Heterogeneity</a>
+<ul>
+<li><a class="nav-link" href="#cochran-q"><span>5.1.1</span>Cochran’s Q</a></li>
+<li><a class="nav-link" href="#i-squared"><span>5.1.2</span>Higgins &amp; Thompson’s I² Statistic</a></li>
+<li><a class="nav-link" href="#tau"><span>5.1.4</span>Heterogeneity Variance τ² &amp; Standard Deviation τ</a></li>
+</ul>
+</li>
+<li><a class="nav-link" href="#which-measure"><span>5.2</span>Which Measure Should I Use?</a>
+<ul>
+<li><a class="nav-link" href="#report-i-squared">I²</a></li>
+<li><a class="nav-link" href="#tau-squared">τ²</a></li>
+</ul>
+</li>
+<li><a class="nav-link" href="#assessing-heterogeneity"><span>5.3</span>Assessing Heterogeneity in R</a></li>
+<li><a class="nav-link" href="#outliers-influential-cases"><span>5.4</span>Outliers &amp; Influential Cases</a>
+<ul>
+<li><a class="nav-link" href="#basic-outlier"><span>5.4.1</span>Basic Outlier Removal</a></li>
+<li><a class="nav-link" href="#influence-analysis"><span>5.4.2</span>Influence Analysis</a></li>
+<li><a class="nav-link" href="#gosh"><span>5.4.3</span>GOSH Plot Analysis</a></li>
+</ul>
+</li>
+</ul>
+</details>
+</nav>
+
+<div class="dmar-text" itemprop="text">
+<aside class="byline"><p><span>Date:</span> 6.2-6.4</p></aside>
+<p>现在，我们已经知道如何 <b><code>pool effect size</code></b> 了。</p>
+<p>然而，原始研究间和合并后的效应量存在差异，这种差异称为 <code>研究间异质性</code></p>
+<p>研究间异质性也是导致真实效应量之间存在差异的原因，所以我们要使用 <b><code>tau^2</code></b> 对研究间异质性进行估计，估计真实效应量的方差（variance）。</p>
+<p>对真实效应量的方差进行估计可以允许我们 <code>池化效应</code>，得出真实效应量分布的平均值 \(\mu\)</p>
+<p>异质性可能来源于：</p>
+<ul>
+  <li>数据中有两个或更多的研究亚组具有不同的真实效果。</li>
+</ul>
+<p>所以对异质性来源进行审查是有价值的。</p>
+<blockquote class="note-blue"><p>每一个好的 meta-analysis 不仅应该报告总体效果，而且还应该说明这个估计的可信度。其中一个重要的部分是量化和分析研究之间的异质性。</p></blockquote>
+<aside class="tint-red">
+  <p><b><mark class="warning">学习完这一章，应该清楚：</mark></b></p>
+  <ol>
+    <li><b>测量异质性的不同方法</b>以及<b>如何解释它们。</b></li>
+    <li>我们还将介绍一些工具，<b>这些工具使我们能够检测导致数据异质性的研究。</b></li>
+    <li>最后，我们讨论了在“现实世界”的 meta-analysis 中<b>处理大量异质性的方法</b>。</li>
+  </ol>
+</aside>
+
+<h2 id="measures">5.1 Measures of Heterogeneity<a class="anchor" href="#measures" aria-label="链接到5.1 Measures of Heterogeneity"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p><b>异质性的不同类型，包括：</b></p>
+<ol>
+  <li>基线或设计相关异质性（可以通过严格限制PICOS减少）</li>
+  <li>统计异质性（即使研究间几乎看上去同质，也可能会出现统计异质性）</li>
+</ol>
+<blockquote class="note-muted"><p>（Rücker and colleagues <a href="https://bookdown.org/MathiasHarrer/Doing_Meta_Analysis_in_R/references.html#ref-rucker2008undue">2008</a>）</p></blockquote>
+<p>本章主要讨论的between-study heterogeneity主要是<b>统计异质性</b></p>
+
+<h3 id="cochran-q">5.1.1 Cochran’s Q<a class="anchor" href="#cochran-q" aria-label="链接到5.1.1 Cochran’s Q"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>基于随机效应模型的理论假设，可知真实效应量之间的差异共有两个来源：</p>
+<ol>
+  <li><code>sampling error</code>（可用 <code>SE</code> 表示），数学表达为 \(\epsilon_k\)</li>
+  <li><code>between-study heterogeneity</code> 数学表达为 \(\zeta_k\)</li>
+</ol>
+\[
+\hat{\theta}_k = \mu + \zeta_k + \epsilon_k
+\]
+<p>当我们想量化 <b><code>between-study heterogeneity</code></b> 时，我们需要知道有多少变化可归因于抽样误差（\(\epsilon_k\)），有多少归因于真实的效应量差异（\(\zeta_k\)）。</p>
+<ul>
+  <li>传统的做法是使用 \(Q\) 区分<b>1) 抽样误差</b> 和 <b>2) 真实效应量差异</b>。</li>
+  <li>Cochran’s Q is defined as a <b><code>weighted sum of squares ( <i>WSS</i> )</code>，</b>它使用每项研究观察到的效应 \(\hat{\theta}_k\) 与总效应 \(\hat{\theta}\) 的偏差,用研究方差的倒数 \(w_k^{*}\) 加权：</li>
+</ul>
+\[
+Q = \sum_{k=1}^{K} w_k \left(\hat{\theta}_k-\hat{\theta}\right)^2
+\]
+<p>我们可以看到，计算cochrane’ Q的公式也是使用了<b>逆方差加权法</b></p>
+<p>第 \(k\) 个研究观测到的效应量偏离总体效应量的值，即残差，是平方的（因此值总是正的），加权，然后求和。结果值就是 <b><code><i>Cochrane's</i></code></b> \(Q\)，即加权的残差平方和。</p>
+<ul>
+  <li>值得注意的是，\(Q\) 的大小不仅取决于残差，还取决于该研究的权重，更大权重的研究（标准误非常低）即使与汇总效应值的差异非常小，仍会对\(Q\) 统计量产生非常大的影响（变大）。</li>
+  <li>Q 统计量的核心价值在于检测数据中<b>是否存在超出抽样误差的额外变异，</b>如果这样说，我们可以合理的假设其余是来源于 <b><code>研究间异质性</code>，让我们进行模拟以更好的描述：</b></li>
+</ul>
+<p>我们模拟两种情况</p>
+<ol>
+  <li>有研究间异质性</li>
+  <li>无研究间异质性</li>
+</ol>
+<p>下 \(Q\) 统计量的表现：</p>
+
+<h4 id="no-heterogeneity">1. 无研究间异质性</h4>
+<ul>
+  <li>这意味着 \(\zeta_k = 0\)，残差 \(\hat{\theta}_k-\hat{\theta}\) 全部来源于 \(\epsilon_k\)，我们可以使用rnorm进行模拟：</li>
+</ul>
+\[
+\hat{\theta}_k-\hat{\theta}\sim\mathcal{N}(0,1)
+\]
+<div class="r-example">
+{% highlight r %}
+set.seed(123) # needed to reproduce results
+rnorm(n = 40, mean = 0, sd = 1) # 随机生成40个观测，均值为0，标准差为1
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##  [1] -0.56048 -0.23018  1.55871  0.07051  0.12929
+##  [6]  1.71506  0.46092 -1.26506 -0.68685 -0.44566
+##  [...]</samp></pre>
+</div>
+<p><b>重复抽取ten thousand times：</b></p>
+<div class="r-example">
+{% highlight r %}
+set.seed(123)
+error_fixed <- replicate(n = 10000, rnorm(40))
+{% endhighlight %}
+</div>
+
+<h4 id="with-heterogeneity">1. 有研究间异质性</h4>
+<p><b>重复抽取ten thousand times：</b></p>
+<div class="r-example">
+{% highlight r %}
+set.seed(123)
+error_random <- replicate(n = 10000, rnorm(40) + rnorm(40))
+{% endhighlight %}
+</div>
+
+<h4 id="simulate-q">1. 模拟 Q 统计量</h4>
+<div class="r-example">
+{% highlight r %}
+set.seed(123)
+Q_fixed <- replicate(10000, sum(rnorm(40)^2))
+Q_random <- replicate(10000, sum((rnorm(40) + rnorm(40))^2))
+{% endhighlight %}
+</div>
+<p>假设方差为1，因此权重可以被从公式中除去，对残差平方后求和。</p>
+<p><b>解释：</b></p>
+<div class="table-wrap" tabindex="0">
+<table class="text-table">
+  <thead><tr><th scope="col">概念</th><th scope="col">含义</th></tr></thead>
+  <tbody>
+    <tr><th scope="row" class="shaded">\(Q\) 统计量</th><td>衡量研究之间效应差异的统计量</td></tr>
+    <tr><th scope="row" class="shaded">\(Q\sim\chi^2_{k-1}\)</th><td>在无异质性假设下，Q 的分布近似为自由度 \(k-1\) 的卡方分布</td></tr>
+    <tr><th scope="row" class="shaded">卡方分布的特性</th><td>只能为正值；自由度小→右偏，大→近似正态；期望值=自由度</td></tr>
+    <tr><th scope="row" class="shaded">实践意义</th><td>如果 \(Q\) 远大于期望值，说明异质性存在</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="r-example">
+{% highlight r %}
+# Histogram of the residuals (theta_k - theta)
+# - We produce a histogram for both the simulated values in
+#   error_fixed and error_random
+# - `lines` is used to add a normal distribution in blue.
+
+hist(error_fixed,
+     xlab = expression(hat(theta[k])~-~hat(theta)), prob = TRUE,
+     breaks = 100, ylim = c(0, .45), xlim = c(-4,4),
+     main = "No Heterogeneity")
+lines(seq(-4, 4, 0.01), dnorm(seq(-4, 4, 0.01)),
+      col = "blue", lwd = 2)
+
+hist(error_random,
+     xlab = expression(hat(theta[k])~-~hat(theta)), prob = TRUE,
+     breaks = 100,ylim = c(0, .45), xlim = c(-4,4),
+     main = "Heterogeneity")
+lines(seq(-4, 4, 0.01), dnorm(seq(-4, 4, 0.01)),
+      col = "blue", lwd = 2)
+
+# Histogram of simulated Q-values
+# - We produce a histogram for both the simulated values in
+#   Q_fixed and Q_random
+# - `lines` is used to add a chi-squared distribution in blue.
+
+# First, we calculate the degrees of freedom (k-1)
+# remember: k=40 studies were used for each simulation
+df <- 40-1
+
+hist(Q_fixed, xlab = expression(italic("Q")), prob = TRUE,
+     breaks = 100, ylim = c(0, .06),xlim = c(0,160),
+     main = "No Heterogeneity")
+lines(seq(0, 100, 0.01), dchisq(seq(0, 100, 0.01), df = df),
+      col = "blue", lwd = 2)
+
+hist(Q_random,  xlab = expression(italic("Q")), prob = TRUE,
+     breaks = 100, ylim = c(0, .06), xlim = c(0,160),
+     main = "Heterogeneity")
+lines(seq(0, 100, 0.01), dchisq(seq(0, 100, 0.01), df = df),
+      col = "blue", lwd = 2)
+{% endhighlight %}
+</div>
+<p><b>输出如下：</b></p>
+<figure><a href="/assets/reading-notes/between-study-heterogeneity/fig-01.png"><img src="/assets/reading-notes/between-study-heterogeneity/fig-01.png" width="1428" height="1063" alt="有、无研究间异质性时，模拟残差和 Q 统计量的直方图" loading="lazy"></a></figure>
+<p>对于异质性的例子，分布看起来完全不同。模拟的数据似乎根本不符合预期的分布。 值明显地向右移动；分布的平均值大约是它的两倍。我们可以得出结论，当研究间存在大量异质性时，\(Q\) 的值大大高于我们在假设无异质性时所期望的 \(K-1\) 的值。这并不奇怪，因为我们在数据中添加了额外的变量来模拟研究间异质性的存在。</p>
+<ul>
+  <li>Cochran’s \(Q\) 是一个非常重要的统计量，主要是因为其他常用的量化异质性的方法，如 <i>Higgins</i> 和 <i>Thompson</i> 的 \(I^2\) 统计量和 \(H^2\) 都是基于它。</li>
+</ul>
+<aside class="tint-red"><p>注意：我们不应该只依赖于 \(Q\) 统计量，要结合使用。</p></aside>
+
+<h3 id="i-squared">5.1.2 Higgins &amp; Thompson’s I² Statistic<a class="anchor" href="#i-squared" aria-label="链接到5.1.2 Higgins &amp; Thompson’s I² Statistic"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<ul>
+  <li>基于 \(Q\) 衡量研究间异质性，它被定义为由非抽样误差引起的效应量中变异的百分比。</li>
+</ul>
+<p>数学表达式如下：</p>
+\[
+I^2 = \frac{Q-(K-1)}{Q}
+\]
+<p>R模拟一下：</p>
+<div class="r-example">
+{% highlight r %}
+# Display the value of the 10th simulation of Q
+Q_fixed[10]
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## [1] 35.85787</samp></pre>
+</div>
+<div class="r-example">
+{% highlight r %}
+# Define k
+k <- 40
+
+# Calculate I^2
+(Q_fixed[10] - (k-1))/Q_fixed[10]
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## [1] -0.08762746</samp></pre>
+</div>
+<p>≈ 0，研究间异质性占总变异比为零</p>
+<div class="r-example">
+{% highlight r %}
+(Q_random[10] - (k-1))/Q_random[10]
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>&gt; (Q_random[10] - (k-1))/Q_random[10]
+[1] 0.5692061</samp></pre>
+</div>
+<p>存在异质性了，正如前所述，基于cochrane’s \(Q\) 计算，当\(Q\)统计量远高于\(\chi^2_{k-1}\)的期望值时，表示异质性存在，具体结合 \(p\) 值和 \(I^2\) 的经验性判断：</p>
+<ul>
+  <li>\(I^2\) <b><code>= 25%</code></b> : low heterogeneity</li>
+  <li>\(I^2\) <b><code>= 50%</code></b> : moderate heterogeneity</li>
+  <li>\(I^2\) <b><code>= 75%</code></b> : substantial heterogeneity</li>
+</ul>
+
+<h3 id="tau">5.1.4 Heterogeneity Variance τ² &amp; Standard Deviation τ<a class="anchor" href="#tau" aria-label="链接到5.1.4 Heterogeneity Variance τ² &amp; Standard Deviation τ"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>请报告：which method has been used to calculate the confidence intervals around \(\tau^2\) in your meta-analysis.</p>
+<aside>
+  <p>在{meta包}中，计算 <code>tau^2</code> 周围置信区间的方法主要包括 <code><i>Q</i> -Profile method</code> 和 <code>Jackson method</code>，值得注意的是，除了使用 <code>DL method</code> 时 {meta}包默认使用 <code>J</code> 方法，其余均以 <code>QP</code> 法为默认方法。仅需特殊制定：<br><code>method.tau.ci = "QP" / method.tau.ci = "J"</code></p>
+</aside>
+
+<h2 id="which-measure">5.2 Which Measure Should I Use?<a class="anchor" href="#which-measure" aria-label="链接到5.2 Which Measure Should I Use?"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>当我们评估和报告异质性时，需要稳健的估计，而且不太受统计功效的影响。</p>
+<blockquote><p>When we assess and report heterogeneity in a meta-analysis, we need a measure which is robust, and not too heavily influenced by statistical power.</p></blockquote>
+<p>例如cochrane \(Q\) 会随着样本量和精确度的增加而增加（更容易出现显著的异质性，而在样本量不足时，其统计功效又不足，所以将显著性判断标准设置为 \(p &lt; 0.10\)）</p>
+<blockquote><p>Cochran’s <i>Q</i> increases both when the number of studies increases, and when the precision (i.e. the sample size of a study) increases.</p></blockquote>
+<p>所以当我们进行研究间异质性估计时，不能仅仅依赖于 \(Q\) 统计量（因为其很大程度上依赖于统计效力，并且随着样本量的变化而变化 {不稳健} ）。</p>
+
+<h3 id="report-i-squared">I²<a class="anchor" href="#report-i-squared" aria-label="链接到I²"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>比较稳健，因为对纳入研究数量的变化较不敏感（因为被转换成了比例），并且易于解释（很多研究中对其进行汇报），如果对 \(I^2\) 的不确定性进行汇报再好不过：<code>I^2 = 62.6% [37.9%; 77.5%]</code></p>
+<ul>
+  <li>但是仅汇报 \(I^2\) 不够，因为随着各研究样本量的增加，抽样误差趋于零，此时 \(I^2\) 的增加可能仅因为样本量的增加，因此：</li>
+</ul>
+
+<h4 id="report-tau-squared">✅ 1. 报告 τ²（Tau-squared）</h4>
+<ul>
+  <li>这是真实异质性方差的估计值，<b>有单位、反映真实变异量大小</b>。</li>
+  <li>τ² 不直接依赖样本量，<b>更稳健、更实用</b>，尤其是在模型构建或预测新研究时。</li>
+</ul>
+
+<h4 id="report-i-squared-ci">✅ 2. 报告 I² 的置信区间</h4>
+<ul>
+  <li>提供 \(I^2\) 的 95% CI 可以告诉读者估计是否稳定。</li>
+  <li>如果 \(CI\)很宽（如 10% – 90%），那就说明不确定性很高。</li>
+</ul>
+
+<h4 id="report-pi">✅ 3. 报告 <code>预测区间</code> （prediction interval）</h4>
+<ul>
+  <li>提供将来某项研究可能落在的效应范围，比 \(I^2\)更直观有意义。</li>
+</ul>
+
+<h3 id="tau-squared">τ²<a class="anchor" href="#tau-squared" aria-label="链接到τ²"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<ul>
+  <li>更稳健，不受到样本量和精确度变化的影响，但不好解释</li>
+</ul>
+<figure class="sticker"><a href="/assets/reading-notes/between-study-heterogeneity/fig-02.png"><img src="/assets/reading-notes/between-study-heterogeneity/fig-02.png" width="100" height="100" alt="红色小狐狸捂脸的表情" loading="lazy"></a></figure>
+<blockquote><p><b><mark class="warning"><i>Prediction intervals (PIs) are a good way to overcome this limitation.</i></mark></b> (<a href="https://bookdown.org/MathiasHarrer/Doing_Meta_Analysis_in_R/references.html#ref-inthout2016plea">IntHout et al. 2016</a>)</p></blockquote>
+<ul>
+  <li>PIs为我们提供了一个范围，我们可以根据现有证据预期未来研究的效应量可能的落点范围（就像预判网球的落点）</li>
+</ul>
+<figure class="sticker"><a href="/assets/reading-notes/between-study-heterogeneity/fig-03.png"><img src="/assets/reading-notes/between-study-heterogeneity/fig-03.png" width="48" height="48" alt="笑出眼泪的表情" loading="lazy"></a></figure>
+<ul>
+  <li>如果预测区间完全大于零（positive，尽管真实效应量之间的变异存在），则干预可能在各种情况下都是有益的；如果它包含零，则效果不太确定（尽管一个宽泛的预测区间很常见）</li>
+</ul>
+<div class="table-wrap" tabindex="0">
+<table class="text-table">
+  <thead><tr><th scope="col">报告内容</th><th scope="col">是否推荐</th><th scope="col">原因</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">I² 点估计</th><td>✅</td><td>描述变异的比例，直观</td></tr>
+    <tr><th scope="row">I² 置信区间</th><td>✅✅</td><td>显示估计不确定性，避免误解</td></tr>
+    <tr><th scope="row">τ²</th><td>✅✅✅</td><td>更稳健，不受样本量影响</td></tr>
+    <tr><th scope="row">Q 及其 p 值</th><td>⚠️ 有限作用</td><td>太依赖样本量，容易误导</td></tr>
+    <tr><th scope="row">预测区间</th><td>✅✅</td><td>表达未来研究可能效应范围</td></tr>
+  </tbody>
+</table>
+</div>
+<p>计算预测 <code>PIs</code> around the \(\hat{\mu}\)，我们使用<code>tau^2</code> 和观测真实效应量均值的 <code>SE</code> :</p>
+<p>The formula for 95% prediction intervals looks like this:</p>
+\[
+\hat{\mu}\pm t_{K-1,0.975}\sqrt{SE_{\hat{\mu}}^2+\hat{\tau}^2}
+\]
+<div class="r-example">
+{% highlight r %}
+qt(0.975, df = 5)
+{% endhighlight %}
+</div>
+<p>幸运的是不理解计算公式也没关系，{meta} 提供了计算预测区间的功能<code>prediction = TRUE</code></p>
+<aside class="note-blue"><p>建议至少总是报告\(I^2\)（带置信区间），以及预测区间，并相应地解释结果。</p></aside>
+
+<h2 id="assessing-heterogeneity">5.3 Assessing Heterogeneity in <i>R</i><a class="anchor" href="#assessing-heterogeneity" aria-label="链接到5.3 Assessing Heterogeneity in R"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<div class="r-example">
+{% highlight r %}
+m.gen <- update(m.gen, prediction = TRUE)
+
+summary(m.gen)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## Review:     Third Wave Psychotherapies
+##
+## [...]
+##
+## Number of studies combined: k = 18
+##
+##                              SMD            95%-CI    t  p-value
+## Random effects model (HK) 0.5771 [ 0.3782; 0.7760] 6.12 &lt; 0.0001
+## Prediction interval              [-0.0572; 1.2115]
+##
+## Quantifying heterogeneity:
+##  tau^2 = 0.0820 [0.0295; 0.3533]; tau = 0.2863 [0.1717; 0.5944];
+##  I^2 = 62.6% [37.9%; 77.5%]; H = 1.64 [1.27; 2.11]
+##
+## Test of heterogeneity:
+##      Q d.f. p-value
+##  45.50   17  0.0002
+##
+## Details on meta-analytical method:
+## - Inverse variance method
+## - Restricted maximum-likelihood estimator for tau^2
+## - Q-profile method for confidence interval of tau^2 and tau
+## - Hartung-Knapp adjustment for random effects model (df = 17)
+## - Prediction interval based on t-distribution (df = 16)</samp></pre>
+</div>
+<p>所以我们关注：</p>
+<ol>
+  <li>Q统计量 和 显著性</li>
+  <li>\(I^2\) 统计量和 95%置信区间</li>
+  <li><code>tau^2</code> 和95%置信区间</li>
+  <li>PI 和95%置信区间</li>
+</ol>
+<aside class="note-blue">
+  <p><b>Reporting the Amount of Heterogeneity In Your Meta-Analysis</b><br>Here is how we could report the amount of heterogeneity we found in our example:</p>
+  <blockquote><p>“The between-study heterogeneity variance was estimated at \(\hat{\tau}^2\) = 0.08 (95%CI: 0.03-0.35), with an \(I^2\) value of 63% (95%CI: 38-78%). The prediction interval ranged from <i>g</i> = -0.06 to 1.21, indicating that negative intervention effects cannot be ruled out for future studies.”</p></blockquote>
+</aside>
+<p>我们可以看到，研究的真实效应量之间存在一定的差异，有必要进一步探索这些差异的来源：</p>
+<ul>
+  <li>也许是因为几项研究异常值，导致我们对合并效应量的低估或高估</li>
+  <li>为了解决这些问题，我们现在将了解使我们能够评估汇总结果的稳健性的程序：</li>
+  <li><b><code>Outlier analysis（异常值分析）</code></b></li>
+  <li><b><code>Influence analysis（影响力分析）</code></b></li>
+</ul>
+<p>排查那些研究对结果的影响较大。</p>
+<aside class="note-blue">
+  <p><b>当观测到中等到大的异质性时，应该怎么办？</b></p>
+  <ul>
+    <li>当 \(I^2\) &gt; 50% 时，即表明中等到大的异质性来源于研究间观测到的真实效应量的变异，但这不是iron-clad的，而是“rule of thumb”，所以要事先指定分析计划，而不是根据喜好和无理由的情况下随意的删除研究，这种做法是不严谨的“后验操作（p-hacking）”风险，这会让分析结果受到研究者主观意图（researcher agenda）污染。</li>
+  </ul>
+</aside>
+
+<h2 id="outliers-influential-cases">5.4 Outliers &amp; Influential Cases<a class="anchor" href="#outliers-influential-cases" aria-label="链接到5.4 Outliers &amp; Influential Cases"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<ul>
+  <li>前面提到，一两项研究可能为极端值（过大或过小），影响我们最终的效应量池化，一个好的方法是<b><mark class="warning">移除这些研究后重新池化效应量并观察</mark></b>。</li>
+  <li>另一方面，我们想看池化后的效应量是否稳健（是否会受到单个研究的影响，是否会有单个研究将池化效应量拉到某个方向），这种研究我们称之为 <b><code>influential cases</code></b></li>
+</ul>
+
+<h3 id="basic-outlier">5.4.1 Basic Outlier Removal<a class="anchor" href="#basic-outlier" aria-label="链接到5.4.1 Basic Outlier Removal"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>有几种方法可以识别 <code>influential cases</code> :</p>
+<ol>
+  <li><b><code>“Brute force" approach</code></b> : 如果某项研究的置信区间和池化后观测到的真实效应量的置信区间不重叠，请检查纳入观测效应量是否出现以下两种情况：
+    <ul>
+      <li>效应极小：for which the <mark class="warning"><b>upper bound</b> of the 95% confidence interval is <b>lower</b> than the <b>lower bound</b></mark> of the pooled effect confidence interval (i.e. extremely <b>small</b> effects)</li>
+      <li>效应极大：for which the <b>lower bound</b> of the 95% confidence interval is <b>higher</b> than the <b>upper bound</b> of the pooled effect confidence interval (i.e. extremely <b>large</b> effects).</li>
+    </ul>
+  </li>
+</ol>
+<p><code>dmetar</code> 可以完成这个算法，其以meta的输出结果为对象。确保你已经加载了它：</p>
+<div class="r-example">
+{% highlight r %}
+find.outliers(m.gen)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## Identified outliers (random-effects model)
+## ------------------------------------------
+## "DanitzOrsillo", "Shapiro et al."
+##
+## Results with outliers removed
+## -----------------------------
+## Number of studies combined: k = 16
+##
+##                         SMD           95%-CI    t  p-value
+## Random effects model 0.4528 [0.3257; 0.5800] 7.59 &lt; 0.0001
+## Prediction interval         [0.1693; 0.7363]
+##
+## Quantifying heterogeneity:
+##  tau^2 = 0.0139 [0.0000; 0.1032]; tau = 0.1180 [0.0000; 0.3213];
+##  I^2 = 24.8% [0.0%; 58.7%]; H = 1.15 [1.00; 1.56]
+##
+## Test of heterogeneity:
+##      Q d.f. p-value
+##  19.95   15  0.1739
+##
+## [...]</samp></pre>
+</div>
+<p>We see that the <code>find.outliers</code> function has detected two outliers, “<code>DanitzOrsillo</code>” and “<code>Shapiro et al.</code>”.</p>
+<ul>
+  <li>当排除了这些研究后，<code>find.outliers</code> function rerun 了结果。</li>
+</ul>
+<p><b>现在观测一下排除outliers后的结果：</b></p>
+<div class="r-example">
+{% highlight r %}
+summary(find.outliers(m.gen)$m.random)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>&gt; summary(find.outliers(m.gen)$m.random)
+Review:     Third Wave Psychotherapies
+
+                          SMD            95%-CI %W(random) exclude
+Call et al.            0.7091 [ 0.1979; 1.2203]        4.4
+Cavanagh et al.        0.3549 [-0.0300; 0.7397]        6.9
+DanitzOrsillo          1.7912 [ 1.1139; 2.4685]        0.0       *
+de Vibe et al.         0.1825 [-0.0484; 0.4133]       13.1
+Frazier et al.         0.4219 [ 0.1380; 0.7057]       10.4
+Frogeli et al.         0.6300 [ 0.2458; 1.0142]        6.9
+Gallego et al.         0.7249 [ 0.2846; 1.1652]        5.6
+Hazlett-Stevens &amp; Oren 0.5287 [ 0.1162; 0.9412]        6.2
+Hintz et al.           0.2840 [-0.0453; 0.6133]        8.6
+Kang et al.            1.2751 [ 0.6142; 1.9360]        2.8
+Kuhlmann et al.        0.1036 [-0.2781; 0.4853]        7.0
+Lever Taylor et al.    0.3884 [-0.0639; 0.8407]        5.4
+Phang et al.           0.5407 [ 0.0619; 1.0196]        4.9
+Rasanen et al.         0.4262 [-0.0794; 0.9317]        4.5
+Ratanasiripong         0.5154 [-0.1731; 1.2039]        2.6
+Shapiro et al.         1.4797 [ 0.8618; 2.0977]        0.0       *
+Song &amp; Lindquist       0.6126 [ 0.1683; 1.0569]        5.6
+Warnecke et al.        0.6000 [ 0.1120; 1.0880]        4.8
+
+Number of studies: k = 16
+
+                             SMD           95%-CI    t  p-value
+Random effects model (HK) 0.4528 [0.3257; 0.5800] 7.59 &lt; 0.0001
+Prediction interval              [0.1705; 0.7352]
+
+Quantifying heterogeneity (with 95%-CIs):
+ tau^2 = 0.0139 [0.0000; 0.1032]; tau = 0.1180 [0.0000; 0.3213]
+ I^2 = 24.8% [0.0%; 58.7%]; H = 1.15 [1.00; 1.56]
+
+Test of heterogeneity:
+     Q d.f. p-value
+ 19.95   15  0.1739
+
+Details of meta-analysis methods:
+- Inverse variance method
+- Restricted maximum-likelihood estimator for tau^2
+- Q-Profile method for confidence interval of tau^2 and tau
+- Calculation of I^2 based on Q
+- Hartung-Knapp adjustment for random effects model (df = 15)
+- Prediction interval based on t-distribution (df = 15)</samp></pre>
+</div>
+<p><mark class="warning">我们可以看到</mark>，两项被认为是异常值的研究的权重被设置为零（排除在分析之外了），效应量被重新计算（相应的置信区间、异质性指标和预测区间均重新计算），<mark class="warning">结果表明：</mark></p>
+<ol>
+  <li>Q统计量无统计学意义（不显著）</li>
+  <li>\(I^2\) 统计量的减少：from 63% to 25%</li>
+  <li><code>tau^2</code> 的置信区间现在也包括0了（异质性不显著）</li>
+  <li>预测区间变得更加 narrowed（仅包含positive方向）</li>
+</ol>
+
+<h3 id="influence-analysis">5.4.2 Influence Analysis<a class="anchor" href="#influence-analysis" aria-label="链接到5.4.2 Influence Analysis"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<aside class="note-blue"><p>除了极端值（outliers）会影响结果的robust，一些研究观测到的效应量也会极大程度的影响池化后的总体效应量</p></aside>
+<p>当<b>研究的显著结果</b>依赖于<b>单一研究时</b>，也就意味着如果<b>将该研究removed</b>，结果可能<b>没有统计学意义。</b>因此，为了验证我们结果的稳健性，应该对此进行<b class="note-green">探索</b>：</p>
+<ul>
+  <li>首先区分<code>outliers cases</code> 和 <code>influence cases</code>，outliers cases 只是数据极端，remove之后可能不会影响结果，而 influence cases 恰恰相反，即使数据并不极端，将其移除后可能会影响重分析的结果（即影响效应量池化的稳健性）</li>
+</ul>
+<p><b class="note-green">有许多工具可以实现这个探索：</b></p>
+<ol>
+  <li><b><code>leave-one-out</code></b> method
+    <ul>
+      <li>In this approach, we recalculate the results of our meta-analysis \(K\) <code>times</code>, each time <code><b>leaving out</b> one study</code></li>
+    </ul>
+  </li>
+  <li><b>根据这些数据，我们可以计算出不同的<mark class="warning">影响力诊断</mark>：</b>
+    <ul>
+      <li>影响诊断使我们能够检测对我们的元分析的总体估计<b>影响最大的研究</b>，并让我们评估这种巨大的影响是否影响了我们的汇总效应。</li>
+    </ul>
+  </li>
+</ol>
+<p><b class="note-green">The {dmetar} package contains a function called <code>InfluenceAnalysis</code>：</b></p>
+<p>注意：</p>
+<ol>
+  <li>**但是该函数只能以{meta}包的输出作为对象进行输入</li>
+  <li>default是FE，请设置 <code>random = TRUE</code></li>
+</ol>
+<div class="r-example">
+{% highlight r %}
+m.gen.inf <- InfluenceAnalysis(m.gen, random = TRUE)
+{% endhighlight %}
+</div>
+<p><b>The <code>InfluenceAnalysis</code> function creates four influence diagnostic plots:</b></p>
+<div class="table-wrap" tabindex="0">
+<table class="text-table">
+  <thead><tr><th scope="col"></th><th scope="col">功能</th><th scope="col">排序依据</th></tr></thead>
+  <tbody>
+    <tr><th scope="row" class="shaded">Baujat plot</th><td>找出对异质性和效应影响最大的研究</td><td>Q统计量 + 效应变化</td></tr>
+    <tr><th scope="row" class="shaded">Influence diagnostics</th><td>用回归影响指标识别关键研究</td><td>Cook’s D、DFBETAS 等</td></tr>
+    <tr><th scope="row" class="shaded">Leave-one-out (效应量排序)</th><td>看删除后效应如何变</td><td>效应量变化</td></tr>
+    <tr><th scope="row" class="shaded">Leave-one-out (I²排序)</th><td>看删除后异质性如何变</td><td>I² 变化</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h4 id="baujat">5.4.2.1 Baujat Plot</h4>
+<div class="r-example">
+{% highlight r %}
+plot(m.gen.inf, "baujat")
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/between-study-heterogeneity/fig-04.png"><img src="/assets/reading-notes/between-study-heterogeneity/fig-04.png" width="980" height="817" alt="Baujat 图，横轴为各研究对异质性的贡献，纵轴为对合并结果的影响" loading="lazy"></a></figure>
+<ul>
+  <li>X axis表示异质性的程度（as measured by the Cochrane’s Q）</li>
+  <li>Y axis 表示 对于池化效应量的影响</li>
+</ul>
+<p><b><code>Baujat图</code></b> 用于诊断荟萃分析中过度影响异质性的研究。靠近右侧的研究，对整体异质性有很大贡献，可能为异常值的相关研究。靠近<mark class="warning">右上角</mark>的研究，可能会对整个分析有特别的影响，因为<mark class="warning">对异质性和合并效应都有很大的影响</mark>，如”de Vibe et al.”。</p>
+
+<h4 id="influence-diagnostics">5.4.2.2 Influence Diagnostics</h4>
+<p><b class="note-pink">可视化 <code>influence diagnostics</code> 的结果：</b></p>
+<div class="r-example">
+{% highlight r %}
+plot(m.gen.inf, "influence")
+{% endhighlight %}
+</div>
+<p>Studies determined to be influential are displayed in red in the plot generated by the <code>InfluenceAnalysis</code> function：</p>
+<figure><a href="/assets/reading-notes/between-study-heterogeneity/fig-05.png"><img src="/assets/reading-notes/between-study-heterogeneity/fig-05.png" width="928" height="858" alt="影响力诊断图，红点标出了有影响力的研究" loading="lazy"></a></figure>
+<ul>
+  <li>诊断图提供了单个研究与我们拟合模型之间的拟合程度，哪些拟合的好，哪些拟合的不好</li>
+</ul>
+
+<h5 id="external-residuals">5.4.2.2.1 Externally Standardized Residuals</h5>
+<div class="wide-equation">
+\[
+t_k = \frac{\hat{\theta}_k-\hat{\mu}_{\setminus k}}{\sqrt{\mathrm{Var}(\hat{\mu}_{\setminus k})+\hat{\tau}^2_{\setminus k}+s_k^2}}
+\]
+</div>
+<p><b class="note-pink">理解一下：</b></p>
+<p>对第 \(k\) 项研究来说，它衡量的是“该研究的观测效应量 \(\hat{\theta}_k\) 与<b>不含它时</b>重新计算得到的池化效应 \(\hat{\mu}_{\setminus k}\) 之间的差距”，并且把这条差距除以一个综合的标准误来做<b>标准化</b>──这样就能把<b>不同研究</b>放到<b>同一量纲</b>，直接比较谁偏离得过大。</p>
+<p>综合的标准误：</p>
+<p>(1) the <b>variance</b> of the external effect (i.e. the squared standard error of \(\hat{\mu}_{\setminus k}\))</p>
+<p>(2) the \(\tau^2\) estimate of the external pooled effect,</p>
+<p>(3) the variance of \(k\)</p>
+<aside class="note-blue">
+  <ul>
+    <li>所以综合的标准误就是除以（1）剔除第K项研究后合并效应量的方差 + （2）剔除第K项研究后合并效应量的tau^2 + （3）第K个研究标准误的平方。三者之和的平方根以标准化。</li>
+  </ul>
+</aside>
+<p><b class="note-pink"><code>influence cases</code> de 判断标准：</b></p>
+<ul>
+  <li>\(\lvert t_k\rvert&gt;1.96\)<code>：</code> <b>：</b>统计上显著偏离</li>
+  <li>\(\lvert t_k\rvert&gt;2.5\)<code>：</code> <b>：</b>建议进一步审查</li>
+  <li>\(\lvert t_k\rvert&gt;3\) <b>：</b>高度偏离，疑似异常值</li>
+</ul>
+
+<h5 id="dffits">5.4.2.2.2 DFFITS Value</h5>
+<div class="wide-equation">
+\[
+\mathrm{DFFITS}_k = \frac{\hat{\mu}-\hat{\mu}_{\setminus k}}{\sqrt{\dfrac{w_k^{(*)}}{\sum_{k=1}^{K}w_k^{(*)}}\cdot\left(s_k^2+\hat{\tau}^2_{\setminus k}\right)}}
+\]
+</div>
+<blockquote class="note-blue"><p><b>用来判断：某一研究对合并效应（pooled effect）的影响有多大。</b></p></blockquote>
+<p>它和外部标准化残差 \(t_k\) 可比，形式接近，但关注点是 第K个研究<b>“是否对模型结果有显著影响”</b>，而不仅是偏离。</p>
+
+<h5 id="cooks-distance">5.4.2.2.3 Cook’s Distance</h5>
+<p>与DFFIT基本一致，唯一的区别是差异被^2了，所以只能取正值：</p>
+\[
+D_k = \frac{(\hat{\mu}-\hat{\mu}_{\setminus k})^2}{\sqrt{s_k^2+\hat{\tau}^2}}.
+\]
+<p>= \(D_k\) 值越大，数据越有可能是 <code>influence cases</code></p>
+
+<h5 id="covariance-ratio">5.4.2.2.4 Covariance Ratio</h5>
+\[
+\mathrm{CovRatio}_k = \frac{\mathrm{Var}(\hat{\mu}_{\setminus k})}{\mathrm{Var}(\hat{\mu})}
+\]
+<p><b><code>CovRatio</code> 衡量的是某项研究对 meta 分析结果“<code>精度</code>”的影响。</b></p>
+<p>若 CovRatio &lt; 1，说明删掉该研究后方差更小、结果更稳定，它可能是“influence cases”或不太可靠的效应量。</p>
+<p>相反，CovRatio &gt; 1 的研究是“稳定器”——提高了 meta 结果的可靠性。</p>
+<p><b class="note-pink">意思就是：</b></p>
+<p>当删除第k个研究后，重新合并效应量的方差和原始效应量的方差的比例小于1，代表剔除了第k个研究后，估计变得更精确了，也就代表第k个研究可能是对合并结果<b>增加了整体的不确定性</b>的研究。</p>
+
+<h5 id="leave-one-out-values">5.4.2.2.5 Leave-One-Out τ² and Q Values</h5>
+<p>我们<code>逐个删除每一项研究</code>，观察模型中异质性指标 <code>tau^2</code> 和 <b><code>Cochran's</code></b> \(Q\) 是否发生明显变化。意思就是，删除第k项研究后，tau^2和\(Q\)变小了，所以这个研究可能是产生异质性的来源。</p>
+<p>然而，有一些有用的“经验法则”可以指导我们的决定。如果<b><mark class="warning">满足以下条件之一</mark></b>，则影响分析函数<b><mark class="warning">将研究视为有影响的案例</mark></b>：</p>
+\[
+\mathrm{DFFITS}_k &gt; 3\sqrt{\frac{1}{k-1}}
+\]
+\[
+D_k &gt; 0.45
+\]
+\[
+\mathrm{hat}_k &gt; \frac{3}{k}
+\]
+<p><b class="note-pink">模拟一下帮助我更好的理解这个内容：</b></p>
+<p>假设共有20项研究：</p>
+<div class="table-wrap" tabindex="0">
+<table class="data-table">
+  <thead><tr><th scope="col">指标</th><th scope="col">数值</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">DFFITS</th><td>1.1</td></tr>
+    <tr><th scope="row">Cook's D</th><td>0.52</td></tr>
+    <tr><th scope="row">Hat 值</th><td>0.18</td></tr>
+  </tbody>
+</table>
+</div>
+<p><b>我们现在计算每项的阈值：</b></p>
+<div class="table-wrap" tabindex="0">
+<table class="data-table">
+  <thead><tr><th scope="col">指标</th><th scope="col">判断标准</th><th scope="col">结果</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">DFFITS</th><td>\(&gt;3\sqrt{\frac{1}{k-1}}=3\sqrt{\frac{1}{19}}\approx0.688\)</td><td>✅ 1.1 &gt; 0.688 → 超标</td></tr>
+    <tr><th scope="row">Cook's D</th><td>\(&gt;0.45\)</td><td>✅ 0.52 &gt; 0.45 → 超标</td></tr>
+    <tr><th scope="row">Hat 值</th><td>\(&gt;3/k=3/20=0.15\)</td><td>✅ 0.18 &gt; 0.15 → 超标</td></tr>
+  </tbody>
+</table>
+</div>
+<div class="table-wrap" tabindex="0">
+<table class="text-table">
+  <thead><tr><th scope="col"></th><th scope="col">含义</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">DFFITS 超阈值</th><td>删除该研究会显著改变合并效应估计</td></tr>
+    <tr><th scope="row">Cook’s D 超阈值</th><td>该研究对模型拟合整体影响较大</td></tr>
+    <tr><th scope="row">Hat 值超阈值</th><td>在模型结构中权重较高（高杠杆）</td></tr>
+  </tbody>
+</table>
+</div>
+<aside class="note-blue">
+  <p>这进一步证实了这两项研究可能<b>扭曲了我们的综合效应估计</b>，并导致了我们在最初的荟萃分析中发现的<b>部分研究间异质性</b>。</p>
+  <blockquote><p><b>This further corroborates that the two studies could have distorted our pooled effect estimate, and cause parts of the between-study heterogeneity we found in our initial meta-analysis.</b></p></blockquote>
+</aside>
+<p><b class="note-pink">影响力分析的目的：</b></p>
+<div class="table-wrap" tabindex="0">
+<table class="text-table">
+  <thead><tr><th scope="col">目的</th><th scope="col">说明</th></tr></thead>
+  <tbody>
+    <tr><td>是否存在 <b>离群值（outliers）</b></td><td>哪些研究偏离了合并效应的整体趋势（比如 \(t_k\)）</td></tr>
+    <tr><td>是否存在 <b>高杠杆研究（leverage）</b></td><td>哪些研究由于样本大、方差小，在模型中占有“主导权重（<code>hat</code> 和<code>weight</code> 分析）</td></tr>
+    <tr><td>哪些研究 <b><mark class="warning">影响了合并效应的估计值</mark>（effect size）</b></td><td>例如 DFFITS、Leave-one-out 检查研究删除后的效应变化</td></tr>
+    <tr><td>哪些研究 <b><mark class="warning">影响了模型的异质性</mark>（\(\tau^2\)、\(I^2\)、\(Q\)）</b></td><td>是否某些研究导致总体不一致性明显变高</td></tr>
+    <tr><td>哪些研究 <b>改变了模型的拟合结构或稳定性</b></td><td>如 Cook's D 指出研究对整体回归的拟合影响</td></tr>
+  </tbody>
+</table>
+</div>
+<p>总的来说，<code>&#96;Influence analysis&#96;</code> 是探索是否有<b><code><i><u>异常研究</u></i></code></b>影响了<b><code><i>合并效应量</i></code></b>和 <b><code><i>异质性</i></code></b></p>
+
+<h4 id="leave-one-out-results">5.4.2.3 Leave-One-Out Meta-Analysis Results</h4>
+<div class="r-example">
+{% highlight r %}
+plot(m.gen.inf, "es")  # 按照池化效应量（lower to higher）排序
+{% endhighlight %}
+</div>
+<div class="r-example">
+{% highlight r %}
+plot(m.gen.inf, "i2")  # 按照I^2值排序
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/between-study-heterogeneity/fig-06.png"><img src="/assets/reading-notes/between-study-heterogeneity/fig-06.png" width="1060" height="412" alt="分别按效应量和 I² 排序的逐一剔除森林图" loading="lazy"></a></figure>
+<p>当每次排除一项研究时，重新计算池化效应（with 95%CI）和\(I^2\)，绿色的阴影和中心的虚线代表的是原始池化效应量的点估计和95%置信区间，</p>
+<p>可以和<code>Baujat</code> 图，<code>influence analysis</code> 连用，找到影响池化效应观测、观测精确度 和 异质性的来源：最后，因此，我们也应该<b><mark class="warning">进行并报告排除这两项研究的敏感性分析结果（敏感性分析）</mark></b>：也就是我们要进行outliers （观测置信区间是否overlap）和 influence analysis （结合baujat图、influence diagnostics、）以及 leave one-out（effect排序和I^2排序）分析，找到对池化效应量估计、对估计的精确性以及异质性贡献<b><mark class="warning">最大的原始研究</mark></b>，并在同一表格内汇报<b><mark class="warning">剔除这些研究前后观测到</mark></b>的池化效应量（with 置信区间）、异质性的变化，并做出相应解释（为什么移除这些研究）。</p>
+
+<h3 id="gosh"><mark class="warning">5.4.3 GOSH Plot Analysis</mark><a class="anchor" href="#gosh" aria-label="链接到5.4.3 GOSH Plot Analysis"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>Let us see what happens if we <b><code>rerun</code></b> the meta-analysis while removing the <b>three studies</b> that the <code>gosh.diagnostics</code> function has identified.</p>
+<div class="r-example">
+{% highlight r %}
+update(m.gen, exclude = c(3, 4, 16)) %>%
+  summary()
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>  ## Review:     Third Wave Psychotherapies
+##                           SMD            95%-CI %W(random) exclude
+## Call et al.            0.7091 [ 0.1979; 1.2203]        4.6
+## Cavanagh et al.        0.3549 [-0.0300; 0.7397]        8.1
+## DanitzOrsillo          1.7912 [ 1.1139; 2.4685]        0.0       *
+## de Vibe et al.         0.1825 [-0.0484; 0.4133]        0.0       *
+## Frazier et al.         0.4219 [ 0.1380; 0.7057]       14.8
+## Frogeli et al.         0.6300 [ 0.2458; 1.0142]        8.1
+## Gallego et al.         0.7249 [ 0.2846; 1.1652]        6.2
+## Hazlett-Stevens &amp; Oren 0.5287 [ 0.1162; 0.9412]        7.0
+## Hintz et al.           0.2840 [-0.0453; 0.6133]       11.0
+## Kang et al.            1.2751 [ 0.6142; 1.9360]        2.7
+## Kuhlmann et al.        0.1036 [-0.2781; 0.4853]        8.2
+## Lever Taylor et al.    0.3884 [-0.0639; 0.8407]        5.8
+## Phang et al.           0.5407 [ 0.0619; 1.0196]        5.2
+## Rasanen et al.         0.4262 [-0.0794; 0.9317]        4.7
+## Ratanasiripong         0.5154 [-0.1731; 1.2039]        2.5
+## Shapiro et al.         1.4797 [ 0.8618; 2.0977]        0.0       *
+## Song &amp; Lindquist       0.6126 [ 0.1683; 1.0569]        6.1
+## Warnecke et al.        0.6000 [ 0.1120; 1.0880]        5.0
+##
+## Number of studies combined: k = 15
+##
+##                         SMD           95%-CI    t  p-value
+## Random effects model 0.4819 [0.3595; 0.6043] 8.44 &lt; 0.0001
+## Prediction interval         [0.3586; 0.6053]
+##
+## Quantifying heterogeneity:
+##  tau^2 &lt; 0.0001 [0.0000; 0.0955]; tau = 0.0012 [0.0000; 0.3091];
+##  I^2 = 4.6% [0.0%; 55.7%]; H = 1.02 [1.00; 1.50]
+##
+## Test of heterogeneity:
+##      Q d.f. p-value
+##  14.67   14  0.4011
+## [...]</samp></pre>
+</div>
+<p><b class="note-pink">我们可以发现：</b></p>
+<ul>
+  <li>studies number 3 and 16 are “<code>DanitzOrsillo</code>” and “<code>Shapiro et al.</code>”。这两项研究在之前的分析中（outliers 和 influence analysis）也被发现具有影响力。</li>
+  <li>Study 4 is the one by “de Vibe”。虽然不是离群值和强影响值，但是这个研究具有极高的权重，即使其效应量与总体估计的偏差不大，但仍可能拉动总体效应量，对整体合并效应产生了实质影响，<b>所以也必须被当作一个<mark class="warning">影响性研究</mark>看待。</b></li>
+</ul>
+<aside class="note-blue"><p>删除三项具有强影响力的研究后，模型的异质性（\(\tau^2\) \(I^2\)）几乎消失，说明它们是<b>异质性的关键来源</b>，而合并效应量虽然略有下降，但仍在同一数量级，<b>表明整体结果稳健（最初计算的平均效应不太受异常值和有影响力的研究的影响）</b>。</p></aside>
+<p><b class="note-pink">我们可以使用以下格式进行汇报：</b></p>
+<ol>
+  <li>确定在我们的元分析中哪些研究是 <code>influence cases</code></li>
+  <li>报告sensitivity analysis的结果（剔除<code>influence cases</code> 后的重分析）</li>
+  <li>创建一个table展示<b>剔除前后</b>的结果，内容至少包括：
+    <ul>
+      <li>pooled effect, its confidence interval and p value</li>
+      <li>few measures of heterogeneity（\(I^2\), \(\tau^2\) et al. as well as the confidence interval thereof）</li>
+      <li>prediction intervals</li>
+    </ul>
+  </li>
+  <li>汇报我们剔除了哪些原始研究（汇报新结果基于哪些研究）</li>
+</ol>
+<p><b>Below is an example of how such a table looks like for our <code>m.gen</code> meta-analysis from before:</b></p>
+<div class="table-wrap" tabindex="0">
+<table class="data-table">
+  <thead><tr><th scope="col">Analysis</th><th scope="col"><i>g</i></th><th scope="col">95% CI</th><th scope="col"><i>p</i></th><th scope="col">95% PI</th><th scope="col"><i>I²</i></th><th scope="col">95% CI (I²)</th></tr></thead>
+  <tbody>
+    <tr><th scope="row" class="shaded">Main Analysis</th><td>0.58</td><td>0.38 – 0.78</td><td>&lt;0.001</td><td>-0.06 – 1.22</td><td>63%</td><td>39 – 78</td></tr>
+    <tr><th scope="row" class="shaded">Infl. Cases Removed¹ ᵇ</th><td>0.48</td><td>0.36 – 0.60</td><td>&lt;0.001</td><td>0.36 – 0.61</td><td>5%</td><td>0 – 56</td></tr>
+  </tbody>
+</table>
+</div>
+<p>¹ Removed as outliers: DanitzOrsillo, de Vibe, Shapiro.</p>
+<p>ᵇ Influential studies identified via influence diagnostics, outliers analysis and GOSH (e.g., DFFITS, Cook’s D, standardized residuals) were removed in this sensitivity analysis.</p>
+<aside class="note-blue"><p><b>这种类型的表非常方便，因为我们还可以添加其他敏感性分析结果的进一步行。例如，如果我们进行的分析只考虑了低偏倚风险的研究（第1.4.5章），我们可以在第三行报告结果。</b></p></aside>
+<footer class="page__meta">{% include page__taxonomy.html %}</footer>
+</div>

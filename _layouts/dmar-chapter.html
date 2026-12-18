@@ -1,0 +1,75 @@
+---
+layout: default
+---
+
+<div id="main" role="main">
+{% include sidebar.html %}
+<link rel="stylesheet" href="/assets/reading-notes/dmar-note-01/welcome.css">
+<link rel="stylesheet" href="/assets/reading-notes/dmar-note-05/effect-size.css">
+<link rel="stylesheet" href="/assets/reading-notes/dmar-note-05/annotations.css">
+<link rel="stylesheet" href="/assets/reading-notes/dmar-chapters.css">
+<article class="page dmar-page" id="effects" itemscope itemtype="http://schema.org/CreativeWork" lang="zh-CN">
+<div class="page__inner-wrap">
+<header class="dmar-text">
+  <div>
+    <h1 itemprop="headline">{{ page.chapter }} {{ page.title }}</h1>
+    <p class="page__date">Published: <time itemprop="datePublished" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}</time> <a class="original" href="/assets/pdf/{{ page.pdf }}">原始 PDF</a></p>
+  </div>
+</header>
+
+{{ content }}
+</div>
+</article>
+<script type="module">
+  /* Rouge emits the same token for R names, calls and named arguments. */
+  for (const name of document.querySelectorAll('#effects .highlight .n')) {
+    const next = name.nextElementSibling;
+    if (next?.textContent === '(') name.classList.add('nf');
+    if (next?.nextElementSibling?.textContent === '=') {
+      name.classList.add('argument');
+      next.nextElementSibling.classList.add('argument');
+    }
+  }
+
+  for (const code of document.querySelectorAll('#effects .r-example pre code')) {
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'copy-code far fa-clipboard';
+    copy.title = copy.ariaLabel = '复制 R 代码';
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        copy.classList.replace('fa-clipboard', 'fa-check-circle');
+        setTimeout(() => copy.classList.replace('fa-check-circle', 'fa-clipboard'), 1500);
+      } catch {
+        window.getSelection().selectAllChildren(code);
+      }
+    });
+    code.closest('.r-example').append(copy);
+  }
+
+  const wideScreen = window.matchMedia('(min-width: 768px)');
+  const contents = document.querySelector('#effects #toc details');
+  contents.open = wideScreen.matches;
+  wideScreen.addEventListener('change', event => contents.open = event.matches);
+
+  /* Keep a linked heading in view on rotation until the reader scrolls away. */
+  const linkedHeading = () => document.querySelector('#effects :target')?.closest('h2,h3,h4');
+  let atHeading = false;
+  window.addEventListener('scroll', () => {
+    const heading = linkedHeading();
+    atHeading = heading && Math.abs(heading.getBoundingClientRect().top - parseFloat(getComputedStyle(heading).scrollMarginTop)) < 20;
+  }, {passive:true});
+  const alignHeading = () => {
+    if (atHeading) requestAnimationFrame(() => linkedHeading()?.scrollIntoView());
+  };
+  window.addEventListener('resize', alignHeading);
+  window.addEventListener('load', async () => {
+    if (!location.hash) return;
+    await window.MathJax?.startup?.promise;
+    await document.fonts.ready;
+    requestAnimationFrame(() => linkedHeading()?.scrollIntoView({behavior:'instant'}));
+  });
+</script>
+<script defer src="/assets/reading-notes/dmar-note-01/welcome.js"></script>
+</div>

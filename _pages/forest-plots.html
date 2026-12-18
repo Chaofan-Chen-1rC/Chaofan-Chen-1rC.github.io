@@ -1,0 +1,234 @@
+---
+title: "Forest Plots"
+chapter: 6
+date: 2026-12-18
+pdf: 6-Forest-Plots.pdf
+permalink: /reading-notes/forest-plots/
+tags:
+  - meta-analysis
+  - R
+  - reading notes
+  - doing-meta-analysis-in-r
+layout: dmar-chapter
+---
+
+<nav id="toc" aria-label="本页内容">
+<details open>
+<summary>本页内容</summary>
+<ul id="markdown-toc">
+<li><a class="nav-link" href="#intro">Intro</a></li>
+<li><a class="nav-link" href="#what-is-a-forest-plot"><span>6.1</span>What Is a Forest Plot?</a></li>
+<li><a class="nav-link" href="#forest-plots-in-r"><span>6.2</span>Forest Plots in R</a>
+<ul>
+<li><a class="nav-link" href="#layout-types"><span>6.2.1</span>Layout Types</a></li>
+<li><a class="nav-link" href="#saving-the-forest-plots"><span>6.2.2</span>Saving the Forest Plots</a></li>
+</ul>
+</li>
+<li><a class="nav-link" href="#drapery-plots"><span>6.3</span>Drapery Plots</a></li>
+<li><a class="nav-link" href="#summary"><span>6.4</span>Summary</a></li>
+</ul>
+</details>
+</nav>
+
+<div class="dmar-text" itemprop="text">
+<figure>
+  <a href="/assets/reading-notes/forest-plots/fig-01.png"><img src="/assets/reading-notes/forest-plots/fig-01.png" width="1060" height="485" alt="森林图示意图，标出研究名称、观测效应量、权重、置信区间、效应量数据及合并效应量。" loading="lazy"></a>
+</figure>
+
+<h2 id="intro">Intro<a class="anchor" href="#intro" aria-label="链接到Intro"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p lang="en">We already learn how to <code>1) Pool effect sizes in R</code>, and how to <code>2) assess the heterogeneity</code> in a meta-analysis.</p>
+<p lang="en"><b><mark class="note-pink">NOW:</mark></b> We come to <code>visualize the results</code> we obtained in previous steps.</p>
+<ul>
+  <li>常用的可视化方法是使用 <code><b>Forest plot</b></code>，其可以展示：
+    <ol lang="en">
+      <li><code>Observed effect sizes in each study</code></li>
+      <li><code>Confidence interval</code> (observed effect size and pooled effect size)</li>
+      <li>The <code>weight</code> of each study</li>
+      <li><code>Pooled effect size</code></li>
+    </ol>
+  </li>
+  <li lang="en">The <code><b>{meta}</b></code> package has an in-built function which makes it very easy to <code>produce beautiful forest plots</code> directly in <code><i>R</i></code>.</li>
+</ul>
+<p><b><mark class="note-pink">本节主要关注：</mark></b></p>
+<ol>
+  <li><code><b>{meta}</b></code> 森林图函数 <code><b>meta::forest()</b></code>，以及我们如何<b>在实践中使用它</b>。</li>
+  <li>一种meta分析结果可视化的替代方法：<code><b>Drapery plot</b></code>（<a href="https://bookdown.org/MathiasHarrer/Doing_Meta_Analysis_in_R/references.html#ref-rucker2020beyond">Rücker and Schwarzer 2021</a>）。</li>
+</ol>
+
+<h2 id="what-is-a-forest-plot">6.1 What Is a Forest Plot?<a class="anchor" href="#what-is-a-forest-plot" aria-label="链接到6.1 What Is a Forest Plot?"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p><b><mark class="note-pink">下图展示了森林图所包含的主要元素：</mark></b></p>
+<figure>
+  <a href="/assets/reading-notes/forest-plots/fig-01.png"><img src="/assets/reading-notes/forest-plots/fig-01.png" width="1060" height="485" alt="8 项研究的森林图，方块表示各研究的效应量和权重，横线表示置信区间，菱形表示合并效应量。" loading="lazy"></a>
+</figure>
+<ul lang="en">
+  <li>forest plots can be <code>enhanced</code> by also displaying, for example, a <code>heterogeneity measure</code> such as \(I^2\) or \(\tau^2\).</li>
+</ul>
+
+<h2 id="forest-plots-in-r">6.2 Forest Plots in <i>R</i><a class="anchor" href="#forest-plots-in-r" aria-label="链接到6.2 Forest Plots in R"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p lang="en"><mark class="note-blue">We can produce a forest plot for any type of <code><b>{meta}</b></code> <code>meta-analysis object</code> (e.g. results of metagen, metacont, or metabin) using the <code>meta::forest</code> function.</mark></p>
+<ul>
+  <li>使用 {meta} 包的forest() 函数的default 的输出已经不错，但有些参数还可调整，请运行 <code>?meta::forest</code> 查看 该函数的 <code>R documentation</code>。<b><mark class="note-pink">以下是常见的参数设置：</mark></b></li>
+</ul>
+<ol lang="en">
+  <li><code><b>sortvar</b></code>. The variable in the meta-analysis data set by which studies are sorted in the forest plot. If we want to <code>order the results by effect size</code>, for example, we can use the code <code>sortvar = TE</code>.</li>
+  <li><code><b>comb.fixed</b></code>. Logical, indicating <code>if</code> the <code>fixed-effect model estimate</code> should be included <code>in the plot</code>.</li>
+  <li><code><b>comb.random</b></code>. Logical, indicating <code>if</code> the <code>random-effects model estimate</code> should be included <code>in the plot</code>.</li>
+  <li><code><b>text.fixed</b></code>. The <b>label</b> for the pooled effect according to the fixed-effect model. By default, <code>"Fixed effect model"</code> is printed.</li>
+  <li><code><b>text.random</b></code>. The label for the pooled effect according to the random-effects model. By default, <code>"Random effects model"</code> is printed.</li>
+  <li><code><b>prediction</b></code>. Logical, indicating if the <code>prediction interval</code> should be added to the plot.</li>
+  <li><code><b>label.left</b></code> and <code><b>label.right</b></code>. Label added to the left and right side of the forest plot. This can be used to specify that, for example, effects on this side favor the treatment (e.g. <code>label.left = "Favors treatment"</code>).</li>
+  <li><code><b>smlab</b></code>. A label displayed on top of the plot. This can be used to show <code>which effect size metric was used</code>.</li>
+  <li><code><b>xlim</b></code>. <code>The limits of the x-axis</code>, or the character <code>“s”</code> to produce symmetric forest plots. This is argument particularly relevant when your results deviate substantially from zero, or if you also want to have outliers depicted. If we want that the x-axis ranges from 0 to 2, for example, the code is <code>xlim = c(0,2)</code>.</li>
+  <li><code><b>ref</b></code>. The reference line in the plot. Depending on the summary measure we used, this is either <code>0 or 1</code> by default.</li>
+  <li><code><b>leftcols</b></code> and <code><b>rightcols</b></code>. <code>Here, you can specify which variables should be displayed on the left and right side of the forest plot</code>. There are a few in-built elements that the function uses by default. For example, <code>"studlab"</code> stands for the study label, <code>"effect"</code> for the observed effect size, and <code><b>effect.ci</b></code> for both the effect size and its confidence interval. It is also possible to add user-defined columns, as long as these were included in the <code>data.frame</code> we initially provided to the <b>{meta}</b> function. <b>In this case, we only have to add the name of the column as a character string.</b>
+<div class="r-example">
+{% highlight r %}
+#1
+forest(m, leftcols = c("studlab", "country"))
+#2
+meta::forest(m.gen,
+             sortvar = TE,
+             prediction = TRUE,
+             print.tau2 = FALSE,
+             leftcols = c("studlab", "TE", "seTE", "RiskOfBias"),
+             leftlabs = c("Author", "g", "SE", "Risk of Bias"))
+{% endhighlight %}
+</div>
+  </li>
+  <li><code><b>leftlabs</b></code> and <code><b>rightlabs</b></code>. <code>The labels that should be used for the columns</code> displayed to the left and right of the forest plot.</li>
+  <li><code><b>print.I2</b></code> and <code><b>print.I2</b>.ci</code>. Logical, indicating if the \(I^2\) value and its confidence interval should be printed. This is <code>TRUE</code> by default.</li>
+  <li><code><b>print.tau2</b></code> and <code><b>print.tau</b></code>. Logical, indicating if the \(\tau^2\) and \(\tau\) value should be printed. The value of \(\tau^2\) is printed by default.</li>
+  <li><code><b>col.square</b></code>, <code><b>col.diamond</b></code> and <code><b>col.predict</b></code>. The color (e.g. <code>"blue"</code>) of the square, diamond and prediction interval, respectively.</li>
+</ol>
+<ul lang="en">
+  <li>Time to generate our first forest plot. In this example, we plot the <code>m.gen</code> object. We sort the studies in the forest plot <mark class="warning">by effect size</mark>, add a prediction interval, and <mark class="warning">user-defined labels</mark> to the left. The <code>meta::forest</code> function prints the <code>τ2</code> value by default, which we do not want here, so we set <code>print.tau2</code> to <code>FALSE</code>.</li>
+</ul>
+<p lang="en"><b><mark class="note-pink">This is how our code looks in the end:</mark></b></p>
+<div class="r-example">
+{% highlight r %}
+meta::forest(m.gen,
+             sortvar = TE,
+             prediction = TRUE,
+             print.tau2 = FALSE,
+             leftlabs = c("Author", "g", "SE"))
+{% endhighlight %}
+</div>
+<figure>
+  <a href="/assets/reading-notes/forest-plots/fig-02.png"><img src="/assets/reading-notes/forest-plots/fig-02.png" width="1240" height="856" alt="按效应量排列的森林图，包括作者、g、标准误、置信区间、权重及预测区间。" loading="lazy"></a>
+</figure>
+<p><b><mark class="note-pink">进一步增强信息的可视化：添加“Risk of bias” 列：</mark></b></p>
+<div class="r-example">
+{% highlight r %}
+meta::forest(m.gen,
+sortvar = TE,
+prediction = TRUE,
+print.tau2 = FALSE,
+leftcols = c("studlab", "TE", "seTE", "RiskOfBias"),
+leftlabs = c("Author", "g", "SE", "Risk of Bias"))
+{% endhighlight %}
+</div>
+<ol>
+  <li>导入R的 <code>Data set</code> 需包括 <code>“RiskOfBias”</code> 列，可视化时只需要以<code><b>字符串</b></code>的形式引入<code>leftcols =</code> 即可。</li>
+  <li>当我们对导入的<code>Data set</code> 进行计算时，<code>Data set</code> 内的列会出现在计算后的结果模型中。</li>
+</ol>
+<figure>
+  <a href="/assets/reading-notes/forest-plots/fig-03.png"><img src="/assets/reading-notes/forest-plots/fig-03.png" width="1330" height="787" alt="森林图左侧加入 Risk of Bias 列，列出每项研究的偏倚风险。" loading="lazy"></a>
+</figure>
+<p lang="en">We see that now, the <code>risk of bias</code> information of each study has been <code>added</code> to the forest plot.</p>
+
+<h3 id="layout-types">6.2.1 Layout Types<a class="anchor" href="#layout-types" aria-label="链接到6.2.1 Layout Types"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<ol lang="en">
+  <li><code>"JAMA"</code> layout
+<div class="r-example">
+{% highlight r %}
+meta::forest(m.gen, layout = "JAMA")
+{% endhighlight %}
+</div>
+<figure>
+  <a href="/assets/reading-notes/forest-plots/fig-04.png"><img src="/assets/reading-notes/forest-plots/fig-04.png" width="1113" height="825" alt="JAMA 版式森林图，图左列出各项研究的来源、标准化均数差和 95% 置信区间。" loading="lazy"></a>
+</figure>
+  </li>
+  <li><code>"RevMan5"</code> layout (which produces a forest plot similar to the ones generated by Cochrane’s <b>Review Manager 5</b>).
+<div class="r-example">
+{% highlight r %}
+meta::forest(m.gen, layout = "RevMan5")
+{% endhighlight %}
+</div>
+<figure>
+  <a href="/assets/reading-notes/forest-plots/fig-05.png"><img src="/assets/reading-notes/forest-plots/fig-05.png" width="1179" height="756" alt="RevMan5 版式森林图，包含研究名称、标准化均数差、标准误、权重和预测区间。" loading="lazy"></a>
+</figure>
+  </li>
+</ol>
+
+<h3 id="saving-the-forest-plots">6.2.2 Saving the Forest Plots<a class="anchor" href="#saving-the-forest-plots" aria-label="链接到6.2.2 Saving the Forest Plots"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>在R中，我们可以将森林图<code><b>保存</b></code>为 <code><b>PDF</b></code>, <code><b>PNG</b></code> 和<code><b>SVG</b></code>。</p>
+<ol>
+  <li><b><mark class="note-pink">PDF</mark></b>
+<div class="r-example">
+{% highlight r %}
+pdf(file = "forestplot.pdf", width = 8, height = 7)
+
+meta::forest(m.gen,
+             sortvar = TE,
+             prediction = TRUE,
+             print.tau2 = FALSE,
+             leftlabs = c("Author", "g", "SE"))
+
+dev.off()
+{% endhighlight %}
+</div>
+  </li>
+  <li><b><mark class="note-pink">PNG</mark></b>
+<div class="r-example">
+{% highlight r %}
+png(file = "forestplot.png", width = 2800, height = 2400, res = 300)
+
+meta::forest(m.gen,
+             sortvar = TE,
+             prediction = TRUE,
+             print.tau2 = FALSE,
+             leftlabs = c("Author", "g", "SE"))
+
+dev.off()
+{% endhighlight %}
+</div>
+  </li>
+  <li><b><mark class="note-pink">SVG</mark></b>
+<div class="r-example">
+{% highlight r %}
+svg(file = "forestplot.svg", width = 8, height = 7)
+
+meta::forest(m.gen,
+             sortvar = TE,
+             prediction = TRUE,
+             print.tau2 = FALSE,
+             leftlabs = c("Author", "g", "SE"))
+
+dev.off()
+{% endhighlight %}
+</div>
+  </li>
+</ol>
+
+<h2 id="drapery-plots">6.3 Drapery Plots<a class="anchor" href="#drapery-plots" aria-label="链接到6.3 Drapery Plots"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p><code><b>Drapery plot</b></code>（帷幕图）可用于meta分析的可视化。</p>
+<blockquote lang="en"><p><mark class="shaded">2021. “Beyond the Forest Plot: The Drapery Plot.” <i>Research Synthesis Methods</i> 12 (1): 13–19.</mark></p></blockquote>
+<p>森林图的一个不足之处是：只能显示假设一个固定的显著性阈值（通常 p&lt;0.05）的置信区间（即95%CI）。研究人员正是基于这些置信区间来决定一个效应是否显著。</p>
+<figure>
+  <a href="/assets/reading-notes/forest-plots/fig-06.png"><img src="/assets/reading-notes/forest-plots/fig-06.png" width="1978" height="1173" alt="帷幕图，横轴为标准化均数差，左轴为 p 值，右轴为置信水平，水平虚线标出 90%、95% 和 99% 置信区间。" loading="lazy"></a>
+</figure>
+<ul>
+  <li>在我们的元分析中，\(p\) 值函数的“<b><mark class="warning">峰值</mark></b>”代表了效应量的确切值。当我们沿着 y 轴向下移动时,\(p\) 值变得越来越小，置信区间越来越宽，直到我们达到传统的显著性阈值,用虚线表示。</li>
+  <li>森林图只能显示假设一个固定的显著性阈值(通常 \(\alpha = 0.05\))。帷幕图可以用来显示不同 \(p\) 值下效应大小的置信区间（以及显著性）。</li>
+  <li>Rücker 等人（2021）建议，除森林图外，还应主要使用帷幕图。简单地将森林图替换为帷幕图可能不是一个好主意，因为后者不包含其他研究者可能需要的效应大小信息来复制我们的结果。</li>
+</ul>
+
+<h2 id="summary">6.4 Summary<a class="anchor" href="#summary" aria-label="链接到6.4 Summary"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<ul lang="en">
+  <li>It is conventional to <b><mark class="warning">visualize the results</mark></b> of meta-analyses <b><mark class="warning">through forest plots</mark></b>.</li>
+  <li><b>Forest plots</b> contain a graphical representation of <b>each study’s effect size and confidence interval</b>, and also show the calculated <b>overall effect</b>. Furthermore, they contain the <b>effect size data</b> that was used for pooling.</li>
+  <li>It is also possible to <b>add other kinds of information to a forest plot</b>, for example the quality rating that each study received.</li>
+  <li>Forest plots can only display results assuming a fixed significance threshold, usually p&lt; 0.05. <b>To visualize how results change for varying significance thresholds, drapery plots can be generated in addition</b>.</li>
+</ul>
+<footer class="page__meta">{% include page__taxonomy.html %}</footer>
+</div>
