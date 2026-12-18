@@ -22,7 +22,7 @@ description: "《使用 R 进行Meta分析：实操指南》在线版，非官�
 <p class="page__date"><strong><i aria-hidden="true" class="fa fa-fw fa-calendar"></i> Published:</strong> <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}</time></p>
 <hr/>
 <p><a href="https://www.routledge.com/Doing-Meta-Analysis-with-R-A-Hands-On-Guide/Harrer-Cuijpers-Furukawa-Ebert/p/book/9780367610074" rel="noopener noreferrer" target="_blank"><img align="right" alt="Doing Meta-Analysis with R: A Hands-On Guide" class="cover" src="/assets/reading-notes/dmar-note-01/cover.png" width="250"/></a> 欢迎阅读<strong><span class="term">《使用 R 进行Meta分析：</span>实操指南》</strong><span class="term">在线版。</span></p>
-<p>本书以通俗易懂的方式介绍如何使用 <em>R</em> 开展<span class="term">Meta分析</span>。书中涵盖了<span class="term">Meta分析</span>的关键步骤，包括结局指标的合并、森林图的绘制、异质性诊断、亚组分析、<span class="term">Meta回归</span>、控制发表偏倚的方法、偏倚风险评估及绘图工具。</p>
+<p>本书以通俗易懂的方式介绍了如何使用 <em>R</em> 开展<span class="term">Meta分析</span>。书中涵盖了<span class="term">Meta分析</span>的关键步骤，包括结局指标的合并、森林图的绘制、异质性诊断、亚组分析、<span class="term">Meta回归</span>、控制发表偏倚的方法、偏倚风险评估及绘图工具。</p>
 <p>书中还介绍了与研究实践密切相关的进阶主题，如网状<span class="term">Meta分析</span>、多水平或三水平<span class="term">Meta分析</span>、贝叶斯<span class="term">Meta分析</span>方法和结构方程模型（SEM）<span class="term">Meta分析</span>。</p>
 <p>书中有关编程和统计学背景知识的讲解面向<strong>非专业读者</strong>。本书的<strong>纸质版</strong>已由 <a href="https://www.routledge.com/Doing-Meta-Analysis-with-R-A-Hands-On-Guide/Harrer-Cuijpers-Furukawa-Ebert/p/book/9780367610074">Chapman &amp; Hall/CRC Press</a>（Taylor &amp; Francis）出版。</p>
 <p><br/></p>
