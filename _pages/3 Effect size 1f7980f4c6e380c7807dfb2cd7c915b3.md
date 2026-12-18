@@ -14,7 +14,6 @@ layout: default
 {% include sidebar.html %}
 <link rel="stylesheet" href="/assets/reading-notes/dmar-note-01/welcome.css">
 <link rel="stylesheet" href="/assets/reading-notes/dmar-note-05/effect-size.css">
-<link rel="stylesheet" href="/assets/reading-notes/dmar-note-04/discovering-r.css">
 <link rel="stylesheet" href="/assets/reading-notes/dmar-note-05/annotations.css">
 <article class="page dmar-page" id="effects" itemscope itemtype="http://schema.org/CreativeWork" lang="zh-CN">
 <div class="page__inner-wrap">
@@ -74,8 +73,8 @@ layout: default
 
 <div class="dmar-text" itemprop="text">
 <aside class="byline">
-  <p><u>Author: Chaofan Chen</u></p>
-  <p><u>Date: 2025-05-28 ~ 05-30</u></p>
+  <p><span>Author:</span> <u>Chaofan Chen</u></p>
+  <p><span>Date:</span> <u>2025-05-28 ~ 05-30</u></p>
 </aside>
 <blockquote><p><mark class="learned"><strong>紫色部分是原本不懂但是现在懂了。</strong></mark></p></blockquote>
 <aside class="yellow">
@@ -583,6 +582,33 @@ g
 </div>
 </article>
 <script type="module">
+  /* Rouge emits the same token for R names, calls and named arguments. */
+  for (const name of document.querySelectorAll('#effects .highlight .n')) {
+    const next = name.nextElementSibling;
+    if (next?.textContent === '(') name.classList.add('nf');
+    if (next?.nextElementSibling?.textContent === '=') {
+      name.classList.add('argument');
+      next.nextElementSibling.classList.add('argument');
+    }
+  }
+
+  for (const code of document.querySelectorAll('#effects .r-example pre code')) {
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'copy-code far fa-clipboard';
+    copy.title = copy.ariaLabel = '复制 R 代码';
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        copy.classList.replace('fa-clipboard', 'fa-check-circle');
+        setTimeout(() => copy.classList.replace('fa-check-circle', 'fa-clipboard'), 1500);
+      } catch {
+        window.getSelection().selectAllChildren(code);
+      }
+    });
+    code.closest('.r-example').append(copy);
+  }
+
   const wideScreen = window.matchMedia('(min-width: 768px)');
   const contents = document.querySelector('#effects #toc details');
   contents.open = wideScreen.matches;

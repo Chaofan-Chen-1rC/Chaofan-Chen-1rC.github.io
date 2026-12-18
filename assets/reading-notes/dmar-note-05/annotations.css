@@ -1,32 +1,120 @@
-/* Keep the original distinction between purple study notes and red terms. */
-#effects .dmar-text {
-  --red:#b32e42; --pink:#a52f67; --amber:#b45d15; --gold:#a57c13;
+@font-face {
+  font-family:"Source Sans Pro"; font-style:normal; font-weight:300; font-display:swap;
+  src:url(source-sans-pro-300.woff2) format("woff2");
 }
-html[data-theme=dark] #effects .dmar-text {
-  --red:#ff9ba8; --pink:#ffa5cc; --amber:#ffb26f; --gold:#ffd46c;
+@font-face {
+  font-family:"Source Sans Pro"; font-style:normal; font-weight:400; font-display:swap;
+  src:url(source-sans-pro-400.woff2) format("woff2");
 }
-#effects .byline {
-  display:flex; flex-wrap:wrap; gap:0 1.5em;
-  color:var(--pink); font-weight:600; font-style:italic;
-  background:color-mix(in srgb,var(--blue) 6%,var(--paper));
+@font-face {
+  font-family:"Source Sans Pro"; font-style:normal; font-weight:700; font-display:swap;
+  src:url(source-sans-pro-700.woff2) format("woff2");
 }
-#effects aside.byline p { margin:0 }
-#effects .byline u { border-color:currentColor }
-#effects .red { --accent:var(--red) }
-#effects .orange { --accent:var(--amber) }
-#effects .yellow { --accent:var(--gold) }
-#effects aside:is(.red,.orange,.yellow) {
-  border-color:var(--accent);
-  background:color-mix(in srgb,var(--accent) 8%,var(--paper));
+
+/* Quarto reading layout for Effect Size. */
+body:has(#effects) :is(#main,.masthead__inner-wrap) { max-width:1336px }
+#effects .page__inner-wrap {
+  --sans:"Source Sans Pro",-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  --mono:SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+  --paper:#fff; --ink:#343a40; --blue:#2761e3; --muted:#606e7a;
+  --rule:#dee2e6; --tint:#f8f9fa; --violet:#7d12ba; --code:rgba(233,236,239,.65);
+  --source:#24292e; --fn:#6f42c1; --number:#005cc5; --argument:#d73a49;
 }
-#effects mark { color:inherit; background:color-mix(in srgb,var(--amber) 20%,var(--paper)); padding:0 }
-#effects mark.learned { color:var(--violet); background:none }
-#effects mark.warning { color:var(--red); background:none }
-#effects .dmar-text :not(pre) > code { color:var(--red) }
-#effects .dmar-text :is(h2,h3) small { display:block; margin-top:.2em }
-#effects .dmar-text ul ol { margin:.35em 0 }
-#effects .dmar-text aside ul { margin:0 }
-#effects .dmar-text table .shaded { background:color-mix(in srgb,var(--ink) 8%,var(--paper)) }
+html[data-theme=dark] #effects .page__inner-wrap {
+  --paper:#2b2b2b; --ink:#edf0f4; --blue:#91b9ff; --muted:#b9c4d0;
+  --rule:#505b67; --tint:#303841; --violet:#dfafff; --code:#202830;
+  --source:var(--ink); --fn:#c4acff; --number:#82b5ff; --argument:#ff9ba8;
+}
+#effects .dmar-text { font:400 17px/1.5 var(--sans) }
+#effects .dmar-text :is(h1,h2,h3,h4) { font:600 1em/1.2 var(--sans); text-wrap:pretty }
+#effects header { border:0; padding:0 }
+#effects header :is(svg,i) { display:none }
+#effects .dmar-text h1 { font-size:min(34px,22.525px + .9vw) }
+#effects .page__date { font:300 1.25em/1.5 var(--sans); color:var(--ink); margin-bottom:.5em }
+#effects .dmar-text strong { font-weight:700 }
+#effects .dmar-text .page__date strong { font:inherit }
+#effects .dmar-text h2 { font-size:min(1.65em,21.93px + .48vw); margin:34px 0 17px; border:0; border-bottom:1px solid var(--rule); padding:0 0 8.5px }
+#effects .dmar-text h3 { font-size:min(1.45em,21.59px + .24vw); margin:25.5px 0 8.5px; opacity:.9 }
+#effects .dmar-text h4 { font-size:1.15em; margin:1.3em 0 .5em }
+#effects .dmar-text :is(h2,h3) > span { color:inherit; font-weight:inherit; margin:0 }
+#effects .dmar-text :is(h2,h3) small { display:inline-block; font-size:.72em; font-weight:400; color:inherit; opacity:.8 }
+#effects .dmar-text > p, #effects .dmar-text :is(ul,ol) { margin:0 0 1em }
+#effects .dmar-text :is(ul,ol) { padding-left:2em }
+#effects .dmar-text ul { list-style:disc }
+#effects .dmar-text li, #effects .dmar-text li ol { margin:0 }
+#effects .dmar-text li::marker { color:inherit }
+#effects .dmar-text :not(pre) > code { font:.875em/1.5 var(--mono); padding:.2em; border-radius:0; background:var(--tint); color:var(--violet) }
+#effects .dmar-text a:not(.anchor) { text-decoration:underline; text-underline-offset:3px }
+#effects figure img { max-width:100%; margin-inline:auto }
 #effects .step-label { white-space:nowrap }
-#effects #toc a span { min-width:1.9em }
-#effects #toc #markdown-toc li li a { padding-left:.85em }
+
+/* Chapter metadata and the original study marks. */
+#effects aside.byline {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1em;
+  margin:13.6px 0 34px;
+}
+#effects .byline p { font-size:15.3px; margin:0 0 1.53px }
+#effects .byline span { display:block; font-size:13.6px; text-transform:uppercase; opacity:.8 }
+#effects .byline u { border:0; text-decoration:none }
+#effects :is(aside,blockquote,.equation-key) { color:inherit; background:none; border:0; padding:0; margin:1em 0 }
+#effects aside p:has(+ p) { margin:0 0 1em }
+#effects :is(aside,blockquote) :last-child { margin-bottom:0 }
+#effects mark { color:inherit; background:color-mix(in srgb,#fa992c 20%,var(--paper)); padding:0 }
+#effects mark.learned { color:var(--violet); background:none }
+#effects mark.warning { color:#b32e42; background:none }
+html[data-theme=dark] #effects mark.warning { color:#ff9ba8 }
+#effects .dmar-text table .shaded { background:color-mix(in srgb,var(--ink) 8%,var(--paper)) }
+#effects .equation-key mjx-container[display] { color:inherit }
+
+/* Use the same R colours for Rouge's identifiers and named arguments. */
+#effects .r-example { position:relative; display:flow-root; margin:1em 0 }
+#effects .output, #effects .highlight + .output { margin:.7em 0 0; padding:.1em .2em; border:0 }
+#effects .r-example > :first-child { margin:0 }
+#effects .highlight :is(.nf,.k) { color:var(--fn) }
+#effects .highlight :is(.m,.mi,.mf,.kc) { color:var(--number) }
+#effects figure.highlight { padding:8px 10px; border:1px solid var(--code); border-radius:0 }
+#effects figure.highlight, #effects .output { font:400 14.875px/1.5 var(--mono) }
+#effects figure.highlight pre { font:inherit }
+#effects .r-example pre :is(code,samp) { white-space:pre; overflow-wrap:normal }
+#effects .r-example pre { scrollbar-width:thin }
+#effects figure.highlight pre code, #effects .highlight .o { color:var(--source) }
+#effects .highlight .argument { color:var(--argument) }
+#effects .r-example .copy-code {
+  position:absolute; top:5px; right:5px; width:29px; height:24px;
+  padding:0; font-size:15px; color:var(--muted); background:transparent; border:0; cursor:pointer;
+}
+#effects .copy-code:is(:hover,:focus-visible) { color:var(--blue); background:var(--paper) }
+
+/* Show subsections in the current branch and keep the full mobile list. */
+#effects #toc { font:400 14.875px/18.7px var(--sans) }
+#effects #toc :is(summary,li,a) { font:inherit }
+#effects #toc #markdown-toc { margin-left:.45em; border-left:1px solid var(--rule) }
+#effects #toc li ul { margin:0 }
+#effects #toc #markdown-toc a {
+  color:var(--ink); padding:3.4px 0 3.4px 10.2px; margin:0 0 0 -1px;
+  border-left:1px solid transparent; font-weight:400;
+}
+#effects #toc #markdown-toc li li a { padding-left:17.85px }
+#effects #toc #markdown-toc a:is(.active,:hover,:focus-visible) {
+  color:var(--blue); background:none; border-color:currentColor;
+}
+@media (min-width:768px) {
+  #effects .page__inner-wrap { grid-template-columns:minmax(0,749px) minmax(215px,1fr); column-gap:25.5px }
+  #effects #toc { max-width:250px; margin:0; padding:0 }
+  #effects #toc summary { font-weight:500; line-height:1.2; margin:5.1px 0 3.4px; padding:0; list-style:none }
+  #effects #toc details:not([open]) summary { list-style:revert }
+  #effects #markdown-toc:has(.active) > li:not(:has(.active)) > ul { display:none }
+}
+#effects #toc a span { min-width:1.85em; color:inherit }
+@media (max-width:767.98px) {
+  #effects .page__inner-wrap { margin-inline:clamp(0px,15vw - 48px,9.5px) }
+  #effects header { padding-bottom:.5em }
+  #effects #toc #markdown-toc a { padding-block:.55em }
+  #effects #toc summary { padding-block:.65em; font-weight:600 }
+  #effects aside.byline { margin-top:1em; gap:.5em }
+  #effects .dmar-text :is(h2,h3) small { display:block; margin-top:.22em }
+}
+@media print {
+  #effects .copy-code { display:none }
+  #effects .r-example pre :is(code,samp) { white-space:pre-wrap }
+}
