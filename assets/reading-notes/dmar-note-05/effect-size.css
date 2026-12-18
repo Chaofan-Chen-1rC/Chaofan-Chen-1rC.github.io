@@ -10,6 +10,7 @@ html[data-theme=dark] #effects .page__inner-wrap {
   --ink:#f0f2f3; --muted:#bccad1; --blue:#7ac6f5; --teal:#72d2c3;
   --rule:#48565c; --tint:#303e45; --code:#233038;
 }
+#effects :is(header,h1,h2,p,span,figure,td,th,blockquote) { transition:none }
 #effects .dmar-text { line-height:1.78; overflow-wrap:break-word }
 #effects header {
   display:flex; align-items:center; justify-content:space-between;

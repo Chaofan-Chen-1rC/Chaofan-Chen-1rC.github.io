@@ -479,6 +479,17 @@ g
   const contents = document.querySelector('#effects #toc details');
   contents.open = wideScreen.matches;
   wideScreen.addEventListener('change', event => contents.open = event.matches);
+
+  /* Keep a linked heading in view on rotation until the reader scrolls away. */
+  const linkedHeading = () => document.querySelector('#effects :target')?.closest('h2,h3,h4');
+  let atHeading = false;
+  window.addEventListener('scroll', () => {
+    const heading = linkedHeading();
+    atHeading = heading && Math.abs(heading.getBoundingClientRect().top - parseFloat(getComputedStyle(heading).scrollMarginTop)) < 20;
+  }, {passive:true});
+  window.addEventListener('resize', () => {
+    if (atHeading) requestAnimationFrame(() => linkedHeading()?.scrollIntoView());
+  });
 </script>
 <script defer src="/assets/reading-notes/dmar-note-01/welcome.js"></script>
 </div>
