@@ -1,0 +1,155 @@
+/* Quarto's reading columns, below the site's own masthead. */
+#main.dmar-intro {
+  --ink:#343a40; --muted:#6d7a86; --link:#2761e3; --rule:#dee2e6; --soft:#e9ecef;
+  --sans:"Source Sans Pro Header","Microsoft YaHei","PingFang SC",sans-serif;
+  --rail:min(250px,(100vw - 452px) / 3);
+  display:grid; grid-template-columns:var(--rail) minmax(0,1fr); gap:25.5px;
+  align-items:start; max-width:1351px; padding-inline:25.5px; margin-top:30px;
+}
+html[data-theme=dark] #main.dmar-intro {
+  --ink:#edf0f4; --muted:#bccad1; --link:#8dbbff; --rule:#565e65; --soft:#454c54;
+}
+#main.dmar-intro::before, #main.dmar-intro::after { display:none }
+#main.dmar-intro .sidebar {
+  float:none; width:auto; max-width:none; transform:none; margin:0;
+  /* The site sets the masthead padding inline for fixed sidebars. */
+  padding:0 17px 1em 20px !important;
+}
+#main.dmar-intro .sidebar, #intro #toc {
+  position:sticky; top:var(--offset,78px); height:auto; max-height:calc(100dvh - var(--offset,78px));
+  overflow-y:auto; scrollbar-width:thin;
+}
+#intro {
+  display:grid; grid-template-columns:minmax(0,1fr) var(--rail); column-gap:25.5px;
+  font:400 17px/1.5 var(--sans); color:var(--ink); overflow-wrap:anywhere;
+}
+#intro > * { min-width:0 }
+#intro [id], #intro { scroll-margin-top:var(--offset,78px) }
+#intro a, #series a { text-decoration:none; color:var(--link) }
+#intro a:hover, #series a:hover { text-decoration:underline }
+#intro .trail { font:400 15.3px/20.4px var(--sans); margin-bottom:7.6px; color:var(--muted) }
+#intro .trail a[aria-current] { color:inherit }
+#intro h1 { font:600 34px/1.2 var(--sans); margin:0; color:inherit }
+#intro .chapter-body { margin-top:17px; grid-column:1 }
+#intro :is(h2,h3) { font:600 28.05px/1.2 var(--sans); margin:34px 0 17px; color:inherit }
+#intro h2 { padding-bottom:8.5px; border-bottom:1px solid var(--rule) }
+#intro h3 { font-size:24.65px; margin:25.5px 0 8.5px }
+#intro :is(h2,h3) span { color:var(--muted) }
+#intro .anchor { font-size:16px; opacity:0; padding-left:8px }
+#intro :is(h2,h3):hover .anchor, #intro .anchor:focus-visible { opacity:1 }
+#intro p, #intro .chapter-body :is(ol,ul) { margin:0 0 17px; font:inherit }
+#intro .chapter-body :is(ol,ul) { padding-left:2em }
+#intro li { margin:0; font:inherit }
+#intro strong { font-weight:700 }
+#intro :is(aside,blockquote) {
+  margin:0 0 17px; padding:10.625px 25.5px 10.625px 17px;
+  font:inherit; border-left:4px solid var(--soft); color:var(--muted);
+}
+#intro aside { color:inherit }
+#intro :is(aside,blockquote) > :last-child { margin-bottom:0 }
+#intro code {
+  font:.875em/1.5 SFMono-Regular,Menlo,Monaco,Consolas,monospace; color:#7d12ba;
+  padding:.2em; background:#f8f9fa; border-radius:.25em; white-space:normal;
+}
+html[data-theme=dark] #intro code { background:#303943; color:#deafff }
+#intro figure { display:block; margin:0 0 17px; text-align:center }
+#intro figure img { display:block; max-width:100%; margin:auto; height:auto; border-radius:0 }
+#intro #fig-pubmed img { width:min(432px,100%) }
+#intro #fig-eysenck img { width:min(269px,100%) }
+#intro figure a { display:inline; width:auto }
+#intro figcaption, #intro caption { font:400 .9em/1.5 var(--sans); color:var(--muted); padding:8.5px 0 0; text-align:left }
+#intro table { display:table; width:100%; table-layout:fixed; margin:0 0 17px; font:inherit; border-collapse:collapse }
+#intro table caption { caption-side:top; padding:0 0 8.5px }
+#intro :is(th,td) { padding:.5em; border:0; border-bottom:1px solid var(--rule); text-align:left; vertical-align:top }
+#intro thead th { border-block:1px solid var(--muted) }
+#intro thead th:first-child { width:40% }
+#intro th[scope=row] { font-weight:400 }
+#intro th[scope=rowgroup] { background:color-mix(in srgb,var(--ink) 5%,transparent) }
+#intro .end { text-align:right; font-size:.8em }
+#intro #footnotes { font-size:1em; border-bottom:0; border-top:1px solid var(--rule); padding:1em 0 0 }
+#intro [role=doc-endnotes] li { font-size:.9em; margin-bottom:.5em }
+#intro .credits { font-size:.9em; color:var(--muted); margin-top:2em }
+#intro .next-prev { display:flex; justify-content:space-between; margin:34px 0 }
+#intro .next-prev a { color:var(--muted) }
+
+/* Chapter navigation under the author profile. */
+#series { border-top:1px solid var(--rule); margin-top:18px; padding-top:14px; font:400 15.725px/17px var(--sans); color:var(--ink) }
+#series [hidden] { display:none }
+#series a:not([hidden]) { display:block; padding:3.15px 0; color:inherit }
+#series .series-title { font:400 22.1px/27.2px var(--sans); margin:5px 0 13px }
+#series details details { margin:3px 0 6px }
+#series details details a.chapter { padding-left:7.86px; font-size:14.875px }
+#series a.chapter[aria-current], #series a:hover { color:var(--link) }
+#series .series-search:not([hidden]) { display:flex; align-items:center; gap:7px; padding:0 8px; margin:0 0 16px; height:30px; border:1px solid var(--rule); border-radius:4px; color:var(--muted) }
+#series .series-search:focus-within { outline:2px solid var(--link) }
+#series .series-search i { font-size:13px }
+#series input { min-width:0; width:100%; margin:0; border:none; outline:none; background:none; color:var(--ink); padding:0; font:400 15px/1.3 var(--sans); box-shadow:none }
+#series input::placeholder { color:var(--muted) }
+#series summary, #intro summary { cursor:pointer; display:flex; align-items:center; justify-content:space-between; padding:3px 0 }
+.dmar-intro summary::-webkit-details-marker { display:none }
+.dmar-intro summary::after { content:""; width:7px; height:7px; margin:0 4px; border:solid currentColor; border-width:0 1px 1px 0; transform:rotate(-45deg) }
+.dmar-intro details[open] > summary::after { transform:rotate(45deg) }
+#series > details > summary { font-weight:600 }
+#intro #toc { grid-column:2; grid-row:1 / 3; align-self:start; font:400 14.875px/18.7px var(--sans); margin-top:-11px }
+#intro #toc summary { font-weight:500; line-height:17.85px; padding:0; margin:0 0 3.4px }
+#intro #toc ul { padding:0; margin:0; list-style:none }
+#intro #toc #markdown-toc { margin-left:6.7px }
+#intro #toc a { display:block; color:inherit; border-left:1px solid var(--soft); padding:3.4px 0 3.4px 10.2px }
+#intro #toc ul ul a { padding-left:17.85px }
+#intro #toc a span { color:var(--muted) }
+#intro #toc a.nav-link span { white-space:nowrap }
+#intro #toc a.active, #intro #toc a:hover { color:var(--link); border-color:var(--link); text-decoration:none }
+#intro #toc a.active span { color:inherit }
+#intro #toc a.nav-link, #intro :is(h2,h3), #series .series-title { text-wrap:balance }
+#intro #toc a[href="#history"] { word-break:keep-all; overflow-wrap:break-word }
+#intro #toc .source { border-left:0; margin-top:17px; padding:0; font-size:13.6px }
+
+@media (max-width:1199.98px) {
+  #intro h1 { font-size:calc(22.525px + .9vw) }
+  #intro h2 { font-size:calc(21.93px + .48vw) }
+  #intro h3 { font-size:calc(21.59px + .24vw) }
+}
+@media (min-width:992px) and (max-width:1199.98px) {
+  #main.dmar-intro .sidebar { padding-inline:0 4px !important }
+}
+@media (max-width:991.98px) {
+  #main.dmar-intro { display:block; margin-top:21px; --rail:min(225px,(100vw - 452px) / 2) }
+  #main.dmar-intro .sidebar { position:relative; top:auto; max-height:none; padding:0 !important; margin-bottom:14px; overflow:visible; z-index:2 }
+  #series { padding:6px 0; margin-top:12px; border-bottom:1px solid var(--rule) }
+  #series > details > summary { padding:6px 0 }
+  #series a.chapter { line-height:1.7 }
+  #intro #toc { margin-top:0 }
+}
+@media (min-width:768px) and (max-width:991.98px) {
+  #main.dmar-intro { padding-left:51px }
+}
+@media (max-width:767.98px) {
+  #intro { display:block }
+  #intro #toc { margin-top:14px; position:static; max-height:none; overflow:visible }
+  #intro #toc summary { padding:10px 0; border-block:1px solid var(--rule) }
+  #intro #toc a.nav-link { padding-block:7px }
+  #intro :is(aside,blockquote) { padding-right:0 }
+  #intro table { font-size:15px }
+  #intro :is(th,td) { padding-inline:.35em }
+}
+@media print {
+  #main.dmar-intro, #intro { display:block; padding:0 }
+  #main.dmar-intro .sidebar, #intro #toc, #intro .anchor, #intro .next-prev { display:none }
+  #intro figure, #intro tr { break-inside:avoid }
+}
+
+/* The site's navigation script measures these links to fill the overflow menu. */
+body:has(.dmar-intro) #site-nav .visible-links .masthead__menu-item--lg a { white-space:nowrap }
+body:has(.dmar-intro) #site-nav button:not(.hidden) ~ .visible-links #theme-toggle a { margin-right:48px }
+@media (max-width:430px) {
+  body:has(.dmar-intro) #site-nav .visible-links .masthead__menu-item--lg { padding-right:.5rem }
+  body:has(.dmar-intro) #theme-toggle a { margin-left:4px }
+  body:has(.dmar-intro) #site-nav .visible-links .masthead__menu-item--lg a { white-space:normal }
+}
+@media (min-width:925px) and (max-width:991.98px) {
+  .dmar-intro .sidebar > div { display:flex; align-items:center; gap:18px }
+  .dmar-intro .sidebar .author__avatar { width:76px }
+  .dmar-intro .sidebar .author__content { width:auto }
+  .dmar-intro .sidebar .author__bio { margin:0 }
+  .dmar-intro .sidebar .author__urls { display:flex; gap:10px }
+}
