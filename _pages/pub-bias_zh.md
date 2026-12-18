@@ -62,9 +62,8 @@ layout: dmar-chapter
 </details>
 </nav>
 
-<div class="dmar-text" itemprop="text" markdown="0">
-<blockquote id="sec-9"><p id="9-发表偏倚">原书第 9 章 · <a href="https://doing-meta.guide/pub-bias" lang="en">Publication Bias</a></p></blockquote>
-<figure><a href="/assets/reading-notes/dmar-note-09/pub_bias.jpg"><img src="/assets/reading-notes/dmar-note-09/pub_bias.jpg" width="3342" height="1338" style="width:min(100%,749px)" alt="第 9 章题图，水面上下的冰山"></a></figure>
+<div class="dmar-text" id="sec-9" itemprop="text" markdown="0">
+<figure id="9-发表偏倚"><a href="/assets/reading-notes/dmar-note-09/pub_bias.jpg"><img src="/assets/reading-notes/dmar-note-09/pub_bias.jpg" width="3342" height="1338" style="width:min(100%,749px)" alt="第 9 章题图，水面上下的冰山"></a></figure>
 <p>前几章已经介绍了多种Meta分析方法。我们学会了如何合并效应量，也知道如何评估结果的稳健性、考察异质性的分布模式，以及检验有关效应差异成因的假设。</p>
 <p>这些方法都能帮助我们从Meta分析中得出有效的结论。不过，能否做到这一点，取决于一个我们此前一直没有质疑过的隐含假设。开展Meta分析时，我们通常默认，收集到的数据是<strong>全面的</strong>，至少也对所考察的研究领域<strong>具有代表性</strong>。</p>
 <p>我们在第 <a href="https://doing-meta.guide/intro#study-search">1.4.3</a> 节提到，Meta分析通常力求纳入<strong>所有</strong>可获得的证据，以便用一个效应量恰当地概括整个研究领域。从统计学角度看，分析中遗漏少数研究或许可以接受，但前提是这些研究的遗漏纯属偶然。</p>

@@ -52,9 +52,8 @@ layout: dmar-chapter
 </details>
 </nav>
 
-<div class="dmar-text" itemprop="text" markdown="0">
-<blockquote id="sec-8"><p id="8-元回归">原书第 8 章 · <a href="https://doing-meta.guide/metareg.html" lang="en">Meta-Regression</a></p></blockquote>
-<figure><a href="/assets/reading-notes/dmar-note-08/airplanes.jpg"><img src="/assets/reading-notes/dmar-note-08/airplanes.jpg" width="3342" height="1338" style="width:min(100%,749px)" alt="第 8 章题图，空中的飞机"></a></figure>
+<div class="dmar-text" id="sec-8" itemprop="text" markdown="0">
+<figure id="8-元回归"><a href="/assets/reading-notes/dmar-note-08/airplanes.jpg"><img src="/assets/reading-notes/dmar-note-08/airplanes.jpg" width="3342" height="1338" style="width:min(100%,749px)" alt="第 8 章题图，空中的飞机"></a></figure>
 <p>上一章中，我们为Meta分析的“工具箱”增添了一种新方法——亚组分析。我们已经了解到，亚组分析把关注的重点从寻找一个总体效应转向探究数据中的异质性模式及其成因。</p>
 <p>我们还提到，亚组分析是<strong>Meta回归</strong>（meta-regression）的一种特殊形式。你很可能早就听说过“回归”这个术语。回归分析是最常见的统计方法之一，广泛应用于各个学科。最简单的回归模型尝试用某个变量 \(x\) 的值来预测另一个变量 \(y\) 的值。回归模型通常基于个体或样本层面的数据，对每个个体或样本都测量了 \(x\) 和 \(y\) 的值。</p>
 <p>在Meta回归中，我们将这一思路应用于<strong>整项研究</strong>。变量 \(x\) 表示研究特征，例如研究开展的年份。Meta回归模型根据这些信息预测 \(y\)，即该研究的效应量。不过，将效应量作为被预测变量，会使问题稍微复杂一些。</p>
