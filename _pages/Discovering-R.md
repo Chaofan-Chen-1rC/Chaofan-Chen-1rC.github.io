@@ -58,7 +58,7 @@ layout: default
 <div class="dmar-text" itemprop="text">
 <ul>
   <li>学习 <code>R</code> 最好的方式是<em>练习</em>。</li>
-  <li>经过一段时间的 <em>练习</em>，最好通过在真实世界中对数据进行一系列预先指定的操作而更好地掌握R。</li>
+  <li>经过了一段时间的 <em>练习</em>，最好通过在真实世界中对数据进行一系列预先指定的操作而更好地掌握R。</li>
 </ul>
 <blockquote><p>你可以进一步的阅读 <em>Hadley Wickham</em> and Garrett Grolemund’s book <em>R for Data Science</em>：<a href="https://r4ds.hadley.nz/">R for Data Science (2e)</a></p></blockquote>
 <aside><p><b>S：练习（+真实世界的练习）+ 看书</b></p></aside>
