@@ -14,27 +14,12 @@ layout: default
 {% include sidebar.html %}
 <link rel="stylesheet" href="/assets/reading-notes/dmar-note-01/welcome.css">
 <link rel="stylesheet" href="/assets/reading-notes/dmar-note-05/effect-size.css">
-<style>
-  #effects .original { white-space:nowrap; margin-left:.7em }
-  #effects table { width:100% }
-  #effects :is(th,td) { padding-inline:.45em }
-  #effects figure img { max-width:100%; margin-inline:auto }
-  #effects .dmar-text pre :is(code,samp) { overflow-wrap:anywhere }
-  @container (max-width:550px) {
-    #effects h1 { font-size:clamp(24px,8.1cqi,36px) }
-    #effects .original { display:block; margin:4px 0 0 }
-    #effects .page__date strong { font-size:0 }
-    #effects .page__date i { font-size:.94em }
-    #effects .page__date strong i { font-size:.82rem }
-    #effects :is(th,td) { padding-inline:.23em }
-    #effects table { font-size:clamp(12px,3.35cqi,14px) }
-  }
-</style>
+<link rel="stylesheet" href="/assets/reading-notes/dmar-note-04/discovering-r.css">
 <article class="page dmar-page" id="effects" itemscope itemtype="http://schema.org/CreativeWork" lang="zh-CN">
 <div class="page__inner-wrap">
 <header class="dmar-text">
   <div>
-    <h1 itemprop="headline">{{ page.title }}</h1>
+    <h1 itemprop="headline">2 {{ page.title }}</h1>
     <p class="page__date"><strong><i aria-hidden="true" class="fa fa-fw fa-calendar"></i> Published:</strong> <time itemprop="datePublished" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}</time> <a class="original" href="/assets/pdf/Discovering-R.pdf"><i aria-hidden="true" class="fas fa-file-pdf"></i> 原始 PDF</a></p>
   </div>
   <svg viewBox="0 0 244 110" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -57,474 +42,529 @@ layout: default
 <details open>
 <summary>本页内容</summary>
 <ul id="markdown-toc">
-<li><a class="nav-link" href="#learning-r"><span>1</span>初学 R</a>
-</li>
-<li><a class="nav-link" href="#rstudio"><span>2</span>认识 RStudio</a>
-</li>
-<li><a class="nav-link" href="#packages"><span>3</span>函数与 R 包</a>
+<li><a class="nav-link" href="#learning-r">探索 R</a></li>
+<li><a class="nav-link" href="#rstudio">安装 R 和 Rstudio</a></li>
+<li><a class="nav-link" href="#packages">Packages</a>
 <ul>
-<li><a class="nav-link" href="#functions"><span>3.1</span>函数的输入与输出</a></li>
-<li><a class="nav-link" href="#libraries"><span>3.2</span>安装和载入 R 包</a></li>
+<li><a class="nav-link" href="#functions">function 的运作方式</a></li>
+<li><a class="nav-link" href="#libraries">安装与载入 packages</a></li>
 </ul>
 </li>
-<li><a class="nav-link" href="#import"><span>4</span>数据准备与导入</a>
+<li><a class="nav-link" href="#import">数据准备与导入</a>
 <ul>
-<li><a class="nav-link" href="#spreadsheet"><span>4.1</span>准备 Excel 工作表</a></li>
-<li><a class="nav-link" href="#read-excel"><span>4.2</span>导入工作簿</a></li>
+<li><a class="nav-link" href="#spreadsheet">在 Excel 中准备数据</a></li>
+<li><a class="nav-link" href="#read-excel">设置工作目录</a></li>
 </ul>
 </li>
-<li><a class="nav-link" href="#wrangling"><span>5</span>数据操作</a>
+<li><a class="nav-link" href="#wrangling">数据操作</a>
 <ul>
-<li><a class="nav-link" href="#types"><span>5.1</span>检查和转换数据类型</a></li>
-<li><a class="nav-link" href="#subset"><span>5.2</span>提取子集</a></li>
-<li><a class="nav-link" href="#replace"><span>5.3</span>替换数据与计算均值差</a></li>
-<li><a class="nav-link" href="#pipe"><span>5.4</span>管道符 %&gt;%</a></li>
+<li><a class="nav-link" href="#types"><span>2.5.1</span> 数据类别的转换</a></li>
+<li><a class="nav-link" href="#subset"><span>2.5.2</span> 数据取子集</a></li>
+<li><a class="nav-link" href="#replace"><span>2.5.3</span> 数据替换</a></li>
+<li><a class="nav-link" href="#pipe">Pipe operator</a></li>
+<li><a class="nav-link" href="#help">R Documentation</a></li>
+<li><a class="nav-link" href="#save"><span>2.5.4</span> Save</a></li>
 </ul>
 </li>
-<li><a class="nav-link" href="#help-save"><span>6</span>查帮助与保存数据</a>
-<ul>
-<li><a class="nav-link" href="#help"><span>6.1</span>查阅函数文档</a></li>
-<li><a class="nav-link" href="#save"><span>6.2</span>保存数据与工作区</a></li>
-</ul>
-</li>
-<li><a class="nav-link" href="#practice"><span>7</span>动手练习</a>
-</li>
-<li><a class="nav-link" href="#summary"><span>8</span>小结</a></li>
+<li><a class="nav-link" href="#practice">Practice more</a></li>
+<li><a class="nav-link" href="#summary">Summary</a></li>
 </ul>
 </details>
 </nav>
 
 <div class="dmar-text" itemprop="text">
-<blockquote>
-  <p>学习 R 最好的方式是练习。</p>
-  <p>给自己一个具体的问题，拿一份真实的数据，从头到尾做一遍。</p>
-</blockquote>
+<ul>
+  <li>学习 <code>R</code> 最好的方式是<em>练习</em>。</li>
+  <li>经过一段时间的 <em>练习</em>，最好通过在真实世界中对数据进行一系列预先指定的操作而更好地掌握R。</li>
+</ul>
+<blockquote><p>你可以进一步的阅读 <em>Hadley Wickham</em> and Garrett Grolemund’s book <em>R for Data Science</em>：<a href="https://r4ds.hadley.nz/">R for Data Science (2e)</a></p></blockquote>
+<aside><p><b>S：练习（+真实世界的练习）+ 看书</b></p></aside>
 
-<h2 id="learning-r"><span>1</span> 初学 R<a class="anchor" href="#learning-r" aria-label="链接到初学 R"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
-<p>第一次接触编程，面对空白的控制台，难免有点焦虑。用惯了统计软件的人，可能更习惯打开数据、勾选变量、点几下按钮，就得到一张结果表。</p>
-<p>这就是图形用户界面（Graphical User Interface，GUI）的便利。能选什么，取决于开发者把哪些功能放进了菜单。Hadley Wickham 在 Grolemund（2014）的前言里谈到了这种差别。R 是一门编程语言，我们可以自己把几个操作组合起来，也可以使用其他人写好的函数。</p>
-<p>过去二十多年里，世界各地的使用者为 R 写了许多工具。用起来灵活，学起来也确实需要时间。卡住了可以翻翻前言里的<a href="/reading-notes/dmar-note-02/#what-to-do-when-you-are-stuck">遇到困难时怎么办</a>，我现在也会拿着报错去问 ChatGPT。</p>
-<aside>
-  <p><strong>我的学习方法</strong>　练习，拿真实数据再练习，遇到问题再去看书。</p>
-  <p><a href="https://doing-meta.guide/discovering-r">原书第 2 章</a>　·　<a href="https://r4ds.hadley.nz/">延伸阅读 <em>R for Data Science</em>（第 2 版）</a></p>
-</aside>
+<h2 id="learning-r">本章节，我们将对R语言进行一系列的探索：<a class="anchor" href="#learning-r" aria-label="链接到探索 R"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>在这一章中，我们开始进入R宇宙的旅程。这可能是您第一次接触编程，您可能会感到有点焦虑。这是可以理解的，但没有理由担心。在过去的二十年里，世界各地成千上万的聪明人贡献了各种方法，让R的用户更容易、更方便地使用它。我们还将了解一个非常强大的计算机程序（Rstudio），我们可以使用它来编写和运行R代码，使其变得不那么麻烦。cumbersome</p>
+<p>然而，与您以前使用过的其他数据分析程序相比，使用R仍然比较困难。R社区最重要的人物之一Hadley Wickham曾经强调，R与基于图形用户界面（GUI）的统计软件有着根本的不同（Grolemund 2014，前言）。<b>gui允许您通过单击几个按钮来执行数据分析，但是您最终受到开发人员认为重要的功能的限制</b>。</p>
+<p>另一方面，<b>R没有这些限制</b>，但可能需要更多的背景知识。像任何语言一样，R需要学习，需要练习才能成为熟练的用户。挫折是令人不快的，但也是这个过程中很自然的一部分。在<a href="/reading-notes/dmar-note-02/#what-to-do-when-you-are-stuck">前言中</a>，你可以找到一个完整的部分，我们描述了一些你可以做的事情，如果你卡住了（最好的现在是问ChatGPT）。</p>
+<p>首先，我们要明白，<code>R</code> 不是一个 <em>图形用户界面</em>。</p>
+<blockquote><p><em>Graphical User Interface（GUI，图形用户界面）</em>是一种让用户通过图形方式（而不是纯文本命令）与计算机或电子设备进行交互的界面，数据分析通常通过点击一些按钮即可完成，但功能受限于界面提供的选项（开发者认为重要的功能）。</p></blockquote>
+<p>其次，<em>R语言</em>绝对是<em>值得学习的</em>（理由太多不赘述）。</p>
+<aside><p><b>S：R灵活且功能强大，但难度较大，需要学习。</b></p></aside>
 
-<h2 id="rstudio"><span>2</span> 认识 RStudio<a class="anchor" href="#rstudio" aria-label="链接到认识 RStudio"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
-<p>装好 <a href="https://cran.r-project.org/">R</a> 和 <a href="https://docs.posit.co/ide/user/download.html">RStudio</a> 后，先打开 RStudio。第一次使用时，窗口布局可能和图 2.1 很像。</p>
+<h2 id="rstudio">安装 <a href="https://cran.r-project.org/">R</a> 和 <a href="https://docs.posit.co/ide/user/download.html">Rstudio</a><a class="anchor" href="#rstudio" aria-label="链接到安装 R 和 Rstudio"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>网络发达，不再赘述安装方法。</p>
+<ol>
+  <li>第一次打开 R Studio 时，它可能看起来很像图2.1中所示。R Studio 中有三个窗格。在右上角，我们有“环境”窗格，它显示我们在 R 内部定义（即保存）的对象。在右下角，您可以找到“文件”、“绘图”、“包”和“帮助”窗格。此窗格具有多种功能：例如，它用于显示计算机上的文件、显示绘图和已安装的包以及访问帮助页面。然而，R Studio 的核心是左侧，您可以在其中找到控制台。控制台是输入所有 R 代码然后运行的地方。</li>
+</ol>
 <figure>
-  <a href="/assets/reading-notes/dmar-note-04/rstudio.png"><img src="/assets/reading-notes/dmar-note-04/rstudio.png" alt="RStudio 初始界面。左侧是控制台，右上方是环境，右下方是文件、绘图、包和帮助。" width="2380" height="1047"></a>
-  <figcaption>图 2.1　RStudio 的三个窗格。点击图片可放大查看。</figcaption>
+  <a href="/assets/reading-notes/dmar-note-04/rstudio.png"><img src="/assets/reading-notes/dmar-note-04/rstudio.png" alt="R Studio 的控制台、环境、文件、绘图、包和帮助窗格" loading="lazy" width="2380" height="1047"></a>
+  <figcaption>图 2.1：R Studio 中的窗格。</figcaption>
 </figure>
-<dl>
-  <dt>左侧</dt><dd>在 <strong>Console</strong> 输入并运行 R 代码，紧接着就能看到返回的结果。</dd>
-  <dt>右上</dt><dd><strong>Environment</strong> 列出当前环境里已经创建的对象，稍后导入的数据也会出现在这里。</dd>
-  <dt>右下</dt><dd>在 <strong>Files</strong> 查看文件，在 <strong>Plots</strong> 查看图形，在 <strong>Packages</strong> 查看已安装的包，在 <strong>Help</strong> 查阅帮助。</dd>
-</dl>
 
-<h2 id="packages"><span>3</span> 函数与 R 包<a class="anchor" href="#packages" aria-label="链接到函数与 R 包"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
-<p>我习惯从分析目标往回想。我要对数据做什么？哪个函数能做这件事？它在哪个包里？找到函数后，再看它需要什么输入、有哪些参数，以及会返回什么结果。</p>
+<h2 id="packages">Packages<small>（开始实践部分）</small><a class="anchor" href="#packages" aria-label="链接到Packages"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>首先，通过 <em>R code</em> 安装一些 <em>R packages</em>。</p>
+<blockquote><p><code>packages</code> 的存在是R为什么这么强大的原因之一。简单来说：R的核心是package，package的核心是 <code>function</code>，这允许我们使用 <code>function</code> 对我们的数据进行一系列<em>预先定义的操作</em>。</p></blockquote>
+<aside><p><strong>在下面的实操中，我们根据这个逻辑反推：先确定我们预先指定的操作是什么，然后确定什么function可以实现这个操作，最后找到内含这个function的package并安装和载入，输入数据和相应的参数给function，function返回我要的结果。</strong></p></aside>
 
-<h3 id="functions"><span>3.1</span> 函数的输入与输出<a class="anchor" href="#functions" aria-label="链接到函数的输入与输出"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
-<p>举个最简单的例子，9 的算术平方根是多少？把函数写成 \(f(x) = \sqrt{x}\)，代入 9。在 R 里，先写函数名 <code>sqrt</code>，再把输入放进括号。</p>
+<h3 id="functions">function 的运作方式与使用R的底层逻辑<a class="anchor" href="#functions" aria-label="链接到function 的运作方式"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>R 中 function的定义和数学公式保持一致。对 function 进行编码时，首先写下它的名称，然后加上括号，括号中包含函数的<em>输入</em>和/或<em>参数</em>：</p>
+<div class="equation-key">\[f(x)\]</div>
+<ol>
+  <li>我们预先指定我们想进行的分析：9 的平方根是什么？</li>
+  <li>接着，我们找到可实现该功能的函数：<code>sqrt()</code></li>
+  <li>只需要提供 9 作为 function 的输入就可以得到结果。</li>
+  <li>function 返回我们指定操作的结果。</li>
+</ol>
+<div class="r-example">
 {% highlight r %}
+## 1
 sqrt(9)
+
+## output
 {% endhighlight %}
 <pre class="output" aria-label="R 输出"><samp>[1] 3</samp></pre>
-<p>函数返回了 3。换成实际分析，输入可以是一整列样本量，输出可以是这列数据的平均值。</p>
+</div>
+<aside><p><strong>总的来说，所有 function 遵循同样的底层逻辑：</strong>你提供 function 需要的 parameter 和/或 input，function 为你执行你所期望的计算，并带回相应的output给你。</p></aside>
 
-<h3 id="libraries"><span>3.2</span> 安装和载入 R 包<a class="anchor" href="#libraries" aria-label="链接到安装和载入 R 包"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
-<p>整理和可视化数据会用到 <code>tidyverse</code>，其中包括 <code>ggplot2</code>、<code>dplyr</code>、<code>tidyr</code>、<code>readr</code>、<code>purrr</code>、<code>stringr</code> 和 <code>forcats</code>。后面的 Meta 分析还会用到 <code>meta</code>、<code>metafor</code> 和 <code>dmetar</code>。</p>
-<h4>第一次使用时安装</h4>
-<p>在 <code>install.packages()</code> 中，包名要放在引号里。这里先安装 <code>devtools</code>，再用它从 GitHub 安装<a href="https://dmetar.protectlab.org/">原书配套的 dmetar 包</a>。</p>
+<h3 id="libraries">安装与载入 packages<small>（确认为我们执行预先指定的操作的相应function包含在哪个/些R packages 后）</small><a class="anchor" href="#libraries" aria-label="链接到安装与载入 packages"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p><strong>首先，安装一些 helpful 的 R packages：</strong>之前先确定我们预先指定的操作是什么</p>
+<p>函数： <code>install.packages</code></p>
+<ol>
+  <li>tidyverse（我要进行数据整理和可视化）
+    <blockquote><p>当我们安装 <code>{tidyverse}</code> 包时，它同时为我们提供了 <code>{ggplot2}</code>、<code>{dplyr}</code>、<code>{tidyr}</code>、<code>{readr}</code>、<code>{purrr}</code>、<code>{stringr}</code> 和 <code>{forcats}</code> 包。</p></blockquote>
+  </li>
+  <li>meta（我要进行meta分析）</li>
+  <li>metafor（我要进行meta分析）</li>
+  <li><a href="https://dmetar.protectlab.org/">dmetar</a>（我要进行meta分析）</li>
+</ol>
+<div class="r-example">
 {% highlight r %}
 install.packages("tidyverse")
 install.packages("meta")
 install.packages("metafor")
 install.packages("devtools")
-devtools::install_github(
-  "MathiasHarrer/dmetar"
-)
+devtools::install_github("MathiasHarrer/dmetar")
 {% endhighlight %}
-<h4>开始新的 R 会话时载入</h4>
+</div>
+<aside><p>⚠️ Do not forget to put the package names into quotation marks <code>(" ")</code> . Otherwise, you will get an error message.</p></aside>
+<p><strong>然后，将 R packages 载入进环境中：</strong></p>
+<p>函数： <code>library()</code></p>
+<div class="r-example">
 {% highlight r %}
-library(tidyverse)
-library(meta)
-library(metafor)
-library(dmetar)
+library(tidyverse) ## manipulate and visualize data
+library(meta)      ## Doing meta analysis
+library(metafor)   ## Doing meta analysis
+library(dmetar)    ## Doing meta analysis
 {% endhighlight %}
-<p>本章的数据整理用到 <code>tidyverse</code>。读写 Excel 的两个包 <code>openxlsx</code> 和 <code>writexl</code> 也可以用上面的方法安装。</p>
+</div>
 
-<h2 id="import"><span>4</span> 数据准备与导入<a class="anchor" href="#import" aria-label="链接到数据准备与导入"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
-<p>假设我们要对自杀预防项目做 Meta 分析，关注的结局是问卷测量的自杀意念严重程度。现在已经完成了文献筛选和数据提取。打开 Excel，第一行该写些什么？</p>
+<h2 id="import">数据准备与导入<small>（为可实现预先指定操作的function提供<em>输入</em>）</small><a class="anchor" href="#import" aria-label="链接到数据准备与导入"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p><strong>本章关注如何使用</strong><em>R Studio</em> <strong>将数据导入</strong><code>R</code> :</p>
+<blockquote><p>你必须明白，数据准备是乏味和耗时的，但你必须经历，因为其对后续的步骤至关重要。</p></blockquote>
 
-<h3 id="spreadsheet"><span>4.1</span> 准备 Excel 工作表<a class="anchor" href="#spreadsheet" aria-label="链接到准备 Excel 工作表"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<h3 id="spreadsheet">将数据导入 R 前，需要正确的在 <em>Excel</em> 中将数据进行准备：<a class="anchor" href="#spreadsheet" aria-label="链接到在 Excel 中准备数据"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>将要被导入 <code>R</code> 的数据储存在 <code>Excel</code> 中，以下是一些注意事项，当在Excel中准备数据时：</p>
 <ol>
-  <li>首行写列名，导入时让 R 把这一行识别为变量名。</li>
-  <li>列名尽量不用空格。可以用下划线或点分隔单词，例如 <code>column_name</code> 和 <code>mean.e</code>。</li>
-  <li>列的顺序可以调整，但每一列都要标记清楚。</li>
-  <li>清理以前填过数据、现在已经不用的行和列，避免导入多余的空行和空列。</li>
+  <li>对数据列进行命名，R会自动将首行内容识别为变量名。</li>
+  <li>变量名中不能有空格，请使用 <code>_</code> 或 <code>.</code> （例如 “<code>column_name</code>”）。</li>
+  <li>变量的排列顺序不重要，只需要确保它们被正确地标记。</li>
+  <li>删除过去写入过数据的列或行，因为R可能会将其识别为有（缺失）数据存在而导入它们。</li>
 </ol>
-<p>这份练习数据中，<strong>一行对应一项研究</strong>。每组各记录样本量（n）、均值（mean）和标准差（SD）。后缀 <code>.e</code> 表示干预组，<code>.c</code> 表示对照组。<a href="/reading-notes/dmar-note-05/#md-data">第 3 章 Effect Size</a> 介绍了计算均值差需要哪些数据。</p>
-<h4>表 2.1　自杀预防项目的研究数据</h4>
-<table aria-label="表 2.1 两组的样本量、均值与标准差">
-  <thead><tr><th scope="col">author</th><th scope="col">n.e</th><th scope="col">mean.e</th><th scope="col">sd.e</th><th scope="col">n.c</th><th scope="col">mean.c</th><th scope="col">sd.c</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">Berry et al.</th><td>90</td><td>14.98</td><td>3.29</td><td>95</td><td>15.54</td><td>4.41</td></tr>
-    <tr><th scope="row">DeVries et al.</th><td>77</td><td>16.21</td><td>5.35</td><td>69</td><td>20.13</td><td>7.43</td></tr>
-    <tr><th scope="row">Fleming et al.</th><td>30</td><td>3.01</td><td>0.87</td><td>30</td><td>3.13</td><td>1.23</td></tr>
-    <tr><th scope="row">Hunt &amp; Burke</th><td>64</td><td>19.32</td><td>6.41</td><td>65</td><td>20.22</td><td>7.62</td></tr>
-    <tr><th scope="row">McCarthy et al.</th><td>50</td><td>4.54</td><td>2.75</td><td>50</td><td>5.61</td><td>2.66</td></tr>
-    <tr><th scope="row">Meijer et al.</th><td>109</td><td>15.11</td><td>4.63</td><td>111</td><td>16.46</td><td>5.39</td></tr>
-    <tr><th scope="row">Rivera et al.</th><td>60</td><td>3.44</td><td>1.26</td><td>60</td><td>3.42</td><td>1.88</td></tr>
-    <tr><th scope="row">Watkins et al.</th><td>40</td><td>7.10</td><td>0.76</td><td>40</td><td>7.38</td><td>1.41</td></tr>
-    <tr><th scope="row">Zaytsev et al.</th><td>51</td><td>23.74</td><td>7.24</td><td>56</td><td>24.91</td><td>10.65</td></tr>
-  </tbody>
-</table>
-<p>同一张工作表里还有三列，分别是发表年份、年龄组和对照条件。后面做亚组分析或考察调节变量时会用到它们。</p>
-<table aria-label="表 2.1 发表年份、年龄组和对照条件">
-  <thead><tr><th scope="col">author</th><th scope="col">pubyear</th><th scope="col">age_group</th><th scope="col">control</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">Berry et al.</th><td>2006</td><td>general</td><td>WLC</td></tr>
-    <tr><th scope="row">DeVries et al.</th><td>2019</td><td>older adult</td><td>no intervention</td></tr>
-    <tr><th scope="row">Fleming et al.</th><td>2006</td><td>general</td><td>no intervention</td></tr>
-    <tr><th scope="row">Hunt &amp; Burke</th><td>2011</td><td>general</td><td>WLC</td></tr>
-    <tr><th scope="row">McCarthy et al.</th><td>1997</td><td>general</td><td>WLC</td></tr>
-    <tr><th scope="row">Meijer et al.</th><td>2000</td><td>general</td><td>no intervention</td></tr>
-    <tr><th scope="row">Rivera et al.</th><td>2013</td><td>general</td><td>no intervention</td></tr>
-    <tr><th scope="row">Watkins et al.</th><td>2015</td><td>older adult</td><td>no intervention</td></tr>
-    <tr><th scope="row">Zaytsev et al.</th><td>2014</td><td>older adult</td><td>no intervention</td></tr>
-  </tbody>
-</table>
+<p>在Excel中准备一份<em>规范的数据</em>至关重要，这可以确保<em>下游分析</em>的顺利进行。</p>
+<p><strong>让我们从一个</strong><em><a href="https://raw.githubusercontent.com/MathiasHarrer/Doing-Meta-Analysis-in-R/4a1131910e792366e41b9214cabba4c4e1e253b3/data/SuicidePrevention.xlsx">示例数据集</a></em><strong>开始（上面部分的实际操作）：</strong></p>
+<p>假设你计划对 <em>自杀预防项目</em> 进行元分析。在你的研究中，你想要关注的 <em>结局指标</em> 是 <em>自杀意念的严重程度</em>（即个人认为、考虑或计划结束生命的程度），通过问卷进行评估。你已经完成了文献筛选和<em>数据提取</em>，现在想要在<code>R</code> 中导入 <em>meta分析数据</em>。</p>
+<p><strong>接下来的任务是将包含所有相关数据的 Excel 表格准备好：</strong></p>
+<p><em>表 2.1</em> 展示了我们想要导入进 <code>R</code> 的所有数据。在第一行，该表还展示了根据我们 <em>上面列出的规则</em>，如何在 Excel 文件中为各变量列命名。</p>
+<blockquote><p><em>上面列出的规则:</em> 变量名中不能有<u><em>空格</em></u>，请使用 <code>_</code> 或 <code>.</code> （例如 “<code>column_name</code>”）。</p></blockquote>
+<p><strong>我们可以看到（准备什么内容）：</strong></p>
+<ul>
+  <li>该电子表格将每项研究列在一行中；</li>
+  <li>对于每项研究，干预组和对照组的样本量（n）、平均值和标准差（SD）都包含在内。这是计算效应量所需的结果数据，我们将在第 3 章详细讨论；
+    <blockquote><p><em>第3章：</em><a href="https://chaofan-chen-1rc.github.io/reading-notes/dmar-note-05/">https://chaofan-chen-1rc.github.io/reading-notes/dmar-note-05/</a></p></blockquote>
+  </li>
+  <li>接下来的三列包含我们稍后作为元分析一部分想要分析的变量（调节变量 or 亚组分析）。</li>
+</ul>
+<figure>
+  <a href="/assets/reading-notes/dmar-note-04/table-2-1.png"><img src="/assets/reading-notes/dmar-note-04/table-2-1.png" alt="自杀预防项目数据表，按研究列出干预组和对照组的样本量、平均值、标准差及亚组变量" loading="lazy" width="1311" height="556"></a>
+  <figcaption>表 2.1: The suicide prevention dataset.</figcaption>
+</figure>
+<p><strong>当Excel 表格准备好后，我们想将数据导入 R ，首先需要设置</strong> <em>工作目录</em>，也就是一个文件夹，所有的<em>原始数据</em>和<em>输出结果</em>都被保存在里面，以保证 R 可以读取里面的数据进行分析并输出结果进里面。</p>
 
-<h3 id="read-excel"><span>4.2</span> 导入工作簿<a class="anchor" href="#read-excel" aria-label="链接到导入工作簿"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
-<p>把<a href="https://raw.githubusercontent.com/MathiasHarrer/Doing-Meta-Analysis-in-R/4a1131910e792366e41b9214cabba4c4e1e253b3/data/SuicidePrevention.xlsx">原书示例文件 SuicidePrevention.xlsx</a> 放进项目文件夹。在 RStudio 右下角的 <strong>Files</strong> 窗格找到这个文件夹，点击 <strong>More → Set As Working Directory</strong>。这样就可以直接用文件名读取数据，输出的文件也容易找到。</p>
-<h4>通过 RStudio 菜单导入</h4>
-<p>在 Files 中点击 Excel 文件，选择 <strong>Import Dataset…</strong>，检查预览中的列名和数据，再点击 <strong>Import</strong>。原笔记保留了<a href="/assets/pdf/Discovering-R.pdf#page=9">设置工作目录</a>和<a href="/assets/pdf/Discovering-R.pdf#page=10">导入窗口</a>的截图。</p>
-<h4>通过 R 代码导入</h4>
+<h3 id="read-excel">设置工作目录的方法是：<a class="anchor" href="#read-excel" aria-label="链接到设置工作目录"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<figure>
+  <a href="/assets/reading-notes/dmar-note-04/files.png"><img src="/assets/reading-notes/dmar-note-04/files.png" alt="在 Files 窗格按红色箭头打开目标文件夹" loading="lazy" width="1164" height="910"></a>
+</figure>
+<figure>
+  <a href="/assets/reading-notes/dmar-note-04/working-directory.png"><img src="/assets/reading-notes/dmar-note-04/working-directory.png" alt="在 More 菜单中选择 Set As Working Directory" loading="lazy" width="1162" height="910"></a>
+</figure>
+<h4>1. GUI操作</h4>
+<p>Then，点击相应的Excel，点击import dataset…紧接着import：</p>
+<figure>
+  <a href="/assets/reading-notes/dmar-note-04/import.png"><img src="/assets/reading-notes/dmar-note-04/import.png" alt="RStudio 导入工作簿时的预览窗口，红色箭头指向 Import" loading="lazy" width="2296" height="1291"></a>
+</figure>
+<h4>2. 也可使用代码块进行导入，代码如下：</h4>
+<div class="r-example">
 {% highlight r %}
 library(openxlsx)
-SuicidePrevention <- read.xlsx(
-  "SuicidePrevention.xlsx"
-)
+SuicidePrevention <- read.xlsx("SuicidePrevention.xlsx")
 View(SuicidePrevention)
 {% endhighlight %}
-<p>右上角的 Environment 出现 <code>SuicidePrevention</code>，就可以在代码里调用它了。这里读进来的是一个数据框（<code>data.frame</code>），和 Excel 工作表一样，有行也有列。</p>
-<aside>
-  <p>下面的例子沿用 <code>read.xlsx()</code> 读入的数据框。如果用菜单导入的是 tibble，取单个单元格时会得到一个小表。想得到和下文一致的结果，可以先运行 <code>SuicidePrevention &lt;- as.data.frame(SuicidePrevention)</code>。</p>
-</aside>
+</div>
+<p>然后，数据集应该在右上角的 <code>Environment</code> 中以“<code>SuicidePrevention</code>”的名称列出，这意味着你的数据现在<u>已经被加载进R环境</u>，并且可以被R代码调用。</p>
+<p>我们在这里导入的表格数据集在R中称为数据框（<code>data.frame</code>），其包含行与列，类似于<code>Excel</code> 的 <code>Spreadsheet</code>。</p>
+<p><strong>对于一个很棒的分析，应该将教程流程进行反推，明白所有的前置条件是什么，然后再推回去：</strong></p>
+<ol>
+  <li>Excel准备：内容是什么（以便有可用 <em>输入</em> 执行预先指定的操作）；数据格式是什么？（成功导入数据的前提）</li>
+  <li>导入数据：工作目录的设置。</li>
+  <li><b><a href="#wrangling">数据操作（下面）</a></b></li>
+  <li>确定预先制定的操作，找到实现这个操作的function，最后找到内含这个function的package并安装和载入，输入数据（先前准备并导入的Excel数据）和相应的参数给function，function返回我要的结果。</li>
+</ol>
 
-<h2 id="wrangling"><span>5</span> 数据操作<a class="anchor" href="#wrangling" aria-label="链接到数据操作"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
-<p>数据已经进了 R，能直接分析了吗？先检查每一列。数据整理（data wrangling）就是把原始数据整理成适合分析和可视化的形式。这一步很花时间，<code>tidyverse</code> 里的函数能帮上不少忙。</p>
+<h2 id="wrangling">数据操作<a class="anchor" href="#wrangling" aria-label="链接到数据操作"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>指（使用<u><code>Tidyverse</code> 狗头</u>）对数据进行各种处理、转换、整合等操作的过程。</p>
+<p><strong>已经做了什么？</strong></p>
+<ul>
+  <li>我们对数据进行了准备（根据 <code>R</code> 所定义的规则在 <code>Excel</code> 中准备数据）</li>
+  <li>我们将数据导入进了 <code>R</code> 作为 <code>data.frame</code> 待后续使用。</li>
+</ul>
+<p><strong>现在我们要做的是 —— 对导入进</strong> <code>R</code> <strong>的数据进行一系列的数据操作：</strong></p>
+<blockquote><p>数据整理（Data wrangling）：将数据从一种原始数据形式转换和映射到另一种格式的过程，旨在使其更适合于各种下游用途，如可视化和分析。</p></blockquote>
+<p>科学家会花费大量的时间在数据整理上，即将untidy的数据转换为tidy的数据，以便更好的进行后续的分析与可视化。</p>
+<p><strong>如何实现 Data wrangling？</strong></p>
+<p>R包 <code>{tidyverse}</code> 的 function 为数据整理提供了一个出色的 <em>工具箱</em>。</p>
 
-<h3 id="types"><span>5.1</span> 检查和转换数据类型<a class="anchor" href="#types" aria-label="链接到检查和转换数据类型"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
-<p>我习惯导入后先看一眼数据结构。书中用 <code>glimpse()</code>，我自己更喜欢 <code>str()</code>。下面只展开每列开头的几个值。</p>
+<h3 id="types"><span>2.5.1</span> 数据类别的转换<a class="anchor" href="#types" aria-label="链接到数据类别的转换"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p><strong>当将数据导入后，我们第一步应该做什么？</strong></p>
+<p><strong>观测数据（and Tidy your data），</strong>使用 <code>{tidyverse}</code> 包的 <code>glimpse()</code> function looks like：（其实<code>str()</code> 更好(*/ω＼*)）</p>
+<div class="r-example">
 {% highlight r %}
 glimpse(SuicidePrevention)
 {% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>Rows: 9
-Columns: 10
-$ author    &lt;chr&gt; "Berry et al.", "DeVries et al.", …
-$ n.e       &lt;chr&gt; "90", "77", "30", …
-$ mean.e    &lt;chr&gt; "14.98", "16.21", …
-$ sd.e      &lt;chr&gt; "3.29", "5.35", …
-$ n.c       &lt;dbl&gt; 95, 69, 30, …
-$ mean.c    &lt;chr&gt; "15.54", "20.13", …
-$ sd.c      &lt;chr&gt; "4.41", "7.43", …
-$ pubyear   &lt;dbl&gt; 2006, 2019, 2006, …
-$ age_group &lt;chr&gt; "general", "older adult", …
-$ control   &lt;chr&gt; "WLC", "no intervention", …</samp></pre>
-<dl>
-  <dt>数值型</dt><dd><code>&lt;dbl&gt;</code> 表示双精度数值。例如 <code>pubyear</code>，用 <code>str()</code> 查看时会看到 <code>num</code>。</dd>
-  <dt>字符型</dt><dd><code>&lt;chr&gt;</code> 表示文本。即便看起来像数字，也可能按文本存储。</dd>
-  <dt>逻辑型</dt><dd><code>&lt;lgl&gt;</code> 表示条件是否成立，取值为 <code>TRUE</code> 或 <code>FALSE</code>，也可能缺失。</dd>
-  <dt>因子型</dt><dd><code>&lt;fct&gt;</code> 用整数编码表示不同的水平，例如低、中、高。</dd>
-</dl>
-
-<h4>为什么样本量算不出均值？</h4>
-<p>用 <code>$</code> 取出干预组样本量 <code>n.e</code> 这一列，再用 <code>class()</code> 查看它的类型。</p>
+</div>
+<figure>
+  <a href="/assets/reading-notes/dmar-note-04/glimpse.png"><img src="/assets/reading-notes/dmar-note-04/glimpse.png" alt="glimpse(SuicidePrevention) 的原始输出，9 行、10 列及各列数据类型" loading="lazy" width="1360" height="442"></a>
+</figure>
+<p><strong>现在，</strong>我们看到，<code>glimpse</code> function为我们提供了存储在数据集中的每一列数据类型的详细信息。有不同的缩写表示不同类型的数据。在R语言中，它们被称为<em>类</em>：</p>
+<ul>
+  <li><code>&lt;num&gt;</code> 代表 数值型。这是所有以数字形式存储的数据（例如：1.02）。</li>
+  <li><code>&lt;chr&gt;</code> 代表 字符型。这是所有以文字形式存储的数据。</li>
+  <li><code>&lt;log&gt;</code> 代表 逻辑型。这些变量是二元的，意味着它们表示某个条件是否成立，其取值为 <code>TRUE</code> 或 <code>FALSE</code>。</li>
+  <li><code>&lt;factor&gt;</code> 代表 因子型。因子是以数字形式存储的，每个数字表示变量的一个不同水平。例如，变量的可能因子水平可以是：<em>1 = “低”</em>、<em>2 = “中”</em>、<em>3 = “高”</em>。</li>
+</ul>
+<p><strong>我们还可以使用</strong> <code>class</code> <strong>function 来检查列的类别。</strong>我们可以通过在列名前加上 $ operator 直接访问数据框中的列，然后加上列名。让我们来试一下。首先，让 R 为我们提供列 n.e 中的数据。之后，我们检查该列的类别：</p>
+<div class="r-example">
 {% highlight r %}
 SuicidePrevention$n.e
 {% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>[1] "90" "77" "30" "64" "50" "109" "60" "40" "51"</samp></pre>
+<pre class="output" aria-label="R 输出"><samp>## [1] "90"  "77"  "30"  "64"  "50"  "109" "60"  "40"  "51"</samp></pre>
 {% highlight r %}
 class(SuicidePrevention$n.e)
 {% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>[1] "character"</samp></pre>
-<p>注意数字两边的引号。这列被读成了字符，直接算平均值会出现警告。</p>
+<pre class="output" aria-label="R 输出"><samp>## [1] "character"</samp></pre>
+</div>
+<p><strong>我们看到，</strong>包含干预组的样本量的列 n.e 具有 " <code>character</code> " 特征。但是等等，这是错误的类！在导入过程中，该列被错误地归类为字符变量，而它实际上应该是 “numeric”。这对进一步的分析步骤有影响。例如，如果我们想计算平均样本量，我们会得到这样的警告：</p>
+<div class="r-example">
+<span class="prompt">&gt; </span>
 {% highlight r %}
 mean(SuicidePrevention$n.e)
 {% endhighlight %}
 <pre class="output" aria-label="R 输出"><samp>[1] NA
-警告信息：
-参数不是数值也不是逻辑值，返回 NA</samp></pre>
-<p>咋办？我会在检查完数据结构后，先把类型改好，省得后面再排查。常用的转换函数有 <code>as.numeric()</code>、<code>as.character()</code>、<code>as.logical()</code> 和 <code>as.factor()</code>。</p>
-<p>两组的样本量、均值、标准差都应该是数值。用赋值符号 <code>&lt;-</code> 把转换后的结果存回原列。</p>
+警告信息:
+In mean.default(SuicidePrevention$n.e) : 参数不是数值也不是逻辑值：返回NA</samp></pre>
+</div>
+<aside><p><strong>咋办！？</strong></p></aside>
+<p><strong>为了使我们的数据集可用，我们通常在观测完数据后必须先将列转换为正确的类：</strong>（也就是str()之后立马转换数据储存形式，省的后面一堆麻烦事儿，就像上面…）</p>
+<p>我们可以使用一组都以 <code>“as.”</code> 开头的函数：</p>
+<ul>
+  <li><code>as.numeric</code></li>
+  <li><code>as.character</code></li>
+  <li><code>as.logical</code></li>
+  <li><a href="https://search.r-project.org/R/refmans/base/html/factor.html"><code>as.factor</code></a></li>
+</ul>
+<p><strong>让我们来看几个例子：</strong></p>
+<ul>
+  <li>在之前 <code>glimpse</code> function 的输出中，我们看到有几列被赋予了 character 类型，而它们应该是numeric 类型的；</li>
+  <li>我们看到出版年份 pubyear 具有类 <code>&lt;dbl&gt;</code>。这代表双精度，意味着列是一个数字向量。在R中使用 double 和 numeric 来引用数值数据类型是一个历史遗留问题。然而，这通常没有实际的差异，<em>无需在意</em>。</li>
+</ul>
+<p>注意，<em>类</em>被错误的标记可能会导致下游问题，怎么办呢？</p>
+<p>我们在此例中使用 <code>as.numeric()</code> function 将类别转换为 numeric：</p>
+<p>我们为函数提供要更改的列，然后使用赋值操作符（&lt;-）将输出保存回原始位置。这将生成以下代码：</p>
+<blockquote><p>在前面的章节已经提到，我们想执行预先计划的分析，只需要先找到可实现该功能的 function，确定其属于哪个 R 包，安装和加载，调用该函数，接着给该函数进入参数和信息即可。</p></blockquote>
+<div class="r-example">
 {% highlight r %}
-SuicidePrevention$n.e <-
-  as.numeric(SuicidePrevention$n.e)
-SuicidePrevention$mean.e <-
-  as.numeric(SuicidePrevention$mean.e)
-SuicidePrevention$sd.e <-
-  as.numeric(SuicidePrevention$sd.e)
-
-SuicidePrevention$n.c <-
-  as.numeric(SuicidePrevention$n.c)
-SuicidePrevention$mean.c <-
-  as.numeric(SuicidePrevention$mean.c)
-SuicidePrevention$sd.c <-
-  as.numeric(SuicidePrevention$sd.c)
+SuicidePrevention$n.e <- as.numeric(SuicidePrevention$n.e)
+SuicidePrevention$mean.e <- as.numeric(SuicidePrevention$mean.e)
+SuicidePrevention$sd.e <- as.numeric(SuicidePrevention$sd.e)
+SuicidePrevention$n.c <- as.numeric(SuicidePrevention$n.c)
+SuicidePrevention$mean.c <- as.numeric(SuicidePrevention$mean.c)
+SuicidePrevention$sd.c <- as.numeric(SuicidePrevention$sd.c)
 {% endhighlight %}
-
-<h4>把分组变量转成因子</h4>
-<p>为了做亚组分析，先把年龄组和对照条件转成<a href="https://search.r-project.org/R/refmans/base/html/factor.html">因子（factor）</a>。<code>levels()</code> 可以查看水平的标签，<code>nlevels()</code> 可以查看水平的个数。</p>
+</div>
+<h4>为了进行亚组分析，将变量编码为因子类型：</h4>
+<p>我们还可以在输出中看到 age_group 和 control（数据中的子组）被编码为字符。然而，在现实中，将它们编码为因子更合适，每个因子有两个水平。我们可以用 <code>as.factor</code> 函数来改变类：</p>
+<div class="r-example">
 {% highlight r %}
-SuicidePrevention$age_group <-
-  as.factor(
-    SuicidePrevention$age_group
-  )
-SuicidePrevention$control <-
-  as.factor(
-    SuicidePrevention$control
-  )
+SuicidePrevention$age_group <- as.factor(SuicidePrevention$age_group)
+SuicidePrevention$control <- as.factor(SuicidePrevention$control)
 {% endhighlight %}
+</div>
+<p>使用 <code>levels</code> 和 <code>nlevels</code> function，我们还可以查看<em>因子标签</em>和<em>因子中的层数</em>：</p>
+<div class="r-example">
 {% highlight r %}
 levels(SuicidePrevention$age_group)
 {% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>[1] "general" "older adult"</samp></pre>
+<pre class="output" aria-label="R 输出"><samp>## [1] "general"     "older adult"</samp></pre>
 {% highlight r %}
 nlevels(SuicidePrevention$age_group)
 {% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>[1] 2</samp></pre>
-<p>想把这两个标签改短一些，先确认水平的顺序，再用 <code>c()</code> 把新标签组合成一个向量，按原来的顺序赋值。</p>
+<pre class="output" aria-label="R 输出"><samp>## [1] 2</samp></pre>
+</div>
+<p>通过 <code>levels</code> function 改变因子的 <em>标签</em>：</p>
+<p>在R中实现该目的，需要使用 <code>c</code> funtion，这个 function 可以将两个或多个单词或数字连接在一起并创建一个元素。让我们试一下：</p>
+<p>1. 先将新的因子标签储存进一个元素中：</p>
+<div class="r-example">
 {% highlight r %}
 new.factor.levels <- c("gen", "older")
 new.factor.levels
-levels(SuicidePrevention$age_group) <-
-  new.factor.levels
+{% endhighlight %}
+</div>
+<p>2. 很好，现在可以使用新创建的 <code>new.factor.levels</code> 对象，并将其分配给 <code>age_group</code> 列的因子标签：</p>
+<div class="r-example">
+{% highlight r %}
+levels(SuicidePrevention$age_group) <- new.factor.levels
+{% endhighlight %}
+</div>
+<p>3. 让我们检查一下重命名是否成功：</p>
+<div class="r-example">
+{% highlight r %}
 SuicidePrevention$age_group
 {% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>[1] "gen" "older"
-[1] gen older gen gen gen gen gen older older
-Levels: gen older</samp></pre>
-
-<h4>按发表年份分组</h4>
-<p>哪些研究发表于 2009 年之后？对每一行判断 <code>pubyear &gt;= 2010</code>，就会得到一列逻辑值。</p>
+<pre class="output" aria-label="R 输出"><samp>## [1] gen   older gen   gen   gen   gen   gen   older older
+## Levels: gen older</samp></pre>
+</div>
+<aside><p>注意，对 factor 进行新的 level 赋值时，一定要先将变量列转换为 factor 类别进行储存。</p></aside>
+<h4>为了进行亚组分析，将变量编码为逻辑类型：</h4>
+<p>还可以使用 <code>as.logical</code> 创建逻辑。假设我们想重新编码 <code>pubyear</code> 列，以便它只显示2009年之后发表的研究。要做到这一点，我们必须通过代码定义一个是/否规则。我们可以使用“大于或等于”操作符 <code>&gt;=</code> 来完成此操作，然后将其用作 <code>as.logical</code> function 的输入。</p>
+<div class="r-example">
 {% highlight r %}
 SuicidePrevention$pubyear
-as.logical(
-  SuicidePrevention$pubyear >= 2010
-)
+as.logical(SuicidePrevention$pubyear >= 2010)
 {% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>[1] 2006 2019 2006 2011 1997 2000 2013 2015 2014
-[1] FALSE TRUE FALSE TRUE FALSE FALSE TRUE TRUE TRUE</samp></pre>
-<p>保留原来的年份，另建一列 <code>pubyear.factor</code>。先看它的类型，再转为因子。</p>
+<pre class="output" aria-label="R 输出"><samp>## [1] FALSE  TRUE FALSE  TRUE FALSE FALSE  TRUE  TRUE  TRUE</samp></pre>
 {% highlight r %}
-SuicidePrevention$pubyear.factor <-
-  as.logical(
-    SuicidePrevention$pubyear >= 2010
-  )
-class(
-  SuicidePrevention$pubyear.factor
-)
+SuicidePrevention$pubyear.factor <- as.logical(SuicidePrevention$pubyear >= 2010)
+class(SuicidePrevention$pubyear.factor)
+SuicidePrevention$pubyear.factor <- as.factor(SuicidePrevention$pubyear.factor)
+levels(SuicidePrevention$pubyear.factor)
+nlevels(SuicidePrevention$pubyear.factor)
+new.pubfac.levels <- c("less than 2010", "2010 or later")
+new.pubfac.levels
+levels(SuicidePrevention$pubyear.factor) <- new.pubfac.levels
+levels(SuicidePrevention$pubyear.factor)
 {% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>[1] "logical"</samp></pre>
-{% highlight r %}
-SuicidePrevention$pubyear.factor <-
-  as.factor(
-    SuicidePrevention$pubyear.factor
-  )
-levels(
-  SuicidePrevention$pubyear.factor
-)
-nlevels(
-  SuicidePrevention$pubyear.factor
-)
-{% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>[1] "FALSE" "TRUE"
-[1] 2</samp></pre>
-<p>这里 <code>TRUE</code> 包括 2010 年，给它一个能看清分界的标签。</p>
-{% highlight r %}
-new.pubfac.levels <- c(
-  "before 2010", "2010 or later"
-)
-levels(
-  SuicidePrevention$pubyear.factor
-) <- new.pubfac.levels
-levels(
-  SuicidePrevention$pubyear.factor
-)
-{% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>[1] "before 2010" "2010 or later"</samp></pre>
+</div>
 
-<h3 id="subset"><span>5.2</span> 提取子集<a class="anchor" href="#subset" aria-label="链接到提取子集"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
-<p>用 <code>$</code> 可以取一列。想同时指定行和列，可以写成 <code>数据框[行, 列]</code>。逗号前后留空的一侧表示全部保留。</p>
-<h4>按位置或列名提取</h4>
-<p>先取第二行，也就是 DeVries 等人这项研究的全部信息。再只取第二行第一列，看看研究名称。</p>
+<h3 id="subset"><span>2.5.2</span> 数据取子集<a class="anchor" href="#subset" aria-label="链接到数据取子集"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>The <code>$</code> operator 可以取 <code>data.frame</code> 的 <code>column</code></p>
+<p><strong>但是：</strong></p>
+<img class="pointer" src="/assets/reading-notes/dmar-note-04/pointer.png" alt="" loading="lazy" width="48" height="48">
+<p><strong>the square bracket 也很常用：</strong><code>data.frame[rows, columns]</code>，仅使用dataframe 特定的行和列参数，即可取出相应的数据子集：</p>
+<div class="r-example">
 {% highlight r %}
-SuicidePrevention[2, ]
+SuicidePrevention[2,]
 {% endhighlight %}
+<pre class="output" aria-label="R 输出" tabindex="0"><samp>##      author n.e mean.e sd.e n.c mean.c sd.c pubyear age_group         control
+##  2 DeVries et al.  77  16.21 5.35  69  20.13 7.43    2019     older no intervention</samp></pre>
+</div>
+<p><strong>我们可以更具体地告诉R我们只想要第二行第一列的信息：</strong></p>
+<div class="r-example">
 {% highlight r %}
 SuicidePrevention[2, 1]
 {% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>[1] "DeVries et al."</samp></pre>
-<p>要取第 2、3 行和第 4、6 列，用 <code>c()</code> 分别把行号和列号放在一起。</p>
+<pre class="output" aria-label="R 输出"><samp>## [1] "DeVries et al."</samp></pre>
+</div>
+<p><strong>为了选择特定的切片，我们必须再次使用</strong> <em>concatenate (c)</em> 函数。例如，如果我们想提取第2行和第3行以及第4列和第6列，我们可以使用以下代码：</p>
+<div class="r-example">
 {% highlight r %}
-SuicidePrevention[c(2, 3), c(4, 6)]
+SuicidePrevention[c(2,3), c(4,6)]
 {% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>  sd.e mean.c
-2 5.35  20.13
-3 0.87   3.13</samp></pre>
-<p>如果知道变量名，就不用数列号了。比如，提取所有研究的作者和对照条件。</p>
+<pre class="output" aria-label="R 输出" tabindex="0"><samp>##   sd.e mean.c
+## 2 5.35  20.13
+## 3 0.87   3.13</samp></pre>
+</div>
+<p><strong>对于取列子集，我们不仅可以提供列序号</strong>，通常情况下，我们知道列的相应变量名，直接在列的参数位置输入列名进行相应提取：</p>
+<div class="r-example">
 {% highlight r %}
 SuicidePrevention[, c("author", "control")]
 {% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>           author         control
-1    Berry et al.             WLC
-2  DeVries et al. no intervention
-3  Fleming et al. no intervention
-4    Hunt &amp; Burke             WLC
-5 McCarthy et al.             WLC
-6   Meijer et al. no intervention
-7   Rivera et al. no intervention
-8  Watkins et al. no intervention
-9  Zaytsev et al. no intervention</samp></pre>
-
-<h4>按条件筛选研究</h4>
-<p>给 <code>filter()</code> 一个数据框和筛选条件。比如，只保留干预组样本量不超过 50 的研究。</p>
+<pre class="output" aria-label="R 输出" tabindex="0"><samp>##            author         control
+## 1    Berry et al.             WLC
+## 2  DeVries et al. no intervention
+## 3  Fleming et al. no intervention
+## 4    Hunt &amp; Burke             WLC
+## 5 McCarthy et al.             WLC
+## 6   Meijer et al. no intervention
+## 7   Rivera et al. no intervention
+## 8  Watkins et al. no intervention
+## 9  Zaytsev et al. no intervention</samp></pre>
+</div>
+<p><strong>另一种可能性是根据行值筛选数据集</strong>。我们可以使用 filter 函数来做到这一点。在函数中，我们需要指定数据集名称，以及filter 的逻辑。一个相对简单的例子是filter 所有n.e 等于或小于50 的研究：</p>
+<div class="r-example">
 {% highlight r %}
 filter(SuicidePrevention, n.e <= 50)
 {% endhighlight %}
-<p>符合条件的有 3 项，分别是 Fleming（30 人）、McCarthy（50 人）和 Watkins（40 人）。</p>
-<p>如果只想看 Meijer 和 Zaytsev 的研究，可以用 <code>%in%</code> 判断作者是否在给定的名单里。</p>
+<pre class="output" aria-label="R 输出" tabindex="0"><samp>##            author n.e mean.e sd.e n.c mean.c sd.c pubyear age_group
+## 1  Fleming et al.  30   3.01 0.87  30   3.13 1.23    2006       gen
+## 2 McCarthy et al.  50   4.54 2.75  50   5.61 2.66    1997       gen
+## 3  Watkins et al.  40   7.10 0.76  40   7.38 1.41    2015     older
+##           control
+## 1 no intervention
+## 2             WLC
+## 3 no intervention</samp></pre>
+</div>
+<p><strong>但也可以按名字 filter。</strong>假设我们想要提取 Meijer 和 Zaytsev 两位作者的研究。为此，我们必须使用 <code>%in%</code> operator 和 <code>c</code> 函数定义 filter 逻辑：</p>
+<div class="r-example">
 {% highlight r %}
-filter(
-  SuicidePrevention,
-  author %in% c(
-    "Meijer et al.", "Zaytsev et al."
-  )
-)
+filter(SuicidePrevention, author %in% c("Meijer et al.",
+"Zaytsev et al."))
 {% endhighlight %}
-<p>这两项研究的干预组分别有 109 人和 51 人。不想看这两项也行，在条件前加一个 <code>!</code>，就剩下另外 7 项研究。</p>
+<pre class="output" aria-label="R 输出" tabindex="0"><samp>##           author n.e mean.e sd.e n.c mean.c  sd.c pubyear age_group
+## 1  Meijer et al. 109  15.11 4.63 111  16.46  5.39    2000       gen
+## 2 Zaytsev et al.  51  23.74 7.24  56  24.91 10.65    2014     older
+##           control
+## 1 no intervention
+## 2 no intervention</samp></pre>
+</div>
+<p><strong>不想看见他俩也行，只需要添加</strong> <code>!</code> <strong>：</strong></p>
+<div class="r-example">
 {% highlight r %}
-filter(
-  SuicidePrevention,
-  !author %in% c(
-    "Meijer et al.", "Zaytsev et al."
-  )
-)
+filter(SuicidePrevention, !author %in% c("Meijer et al.",
+"Zaytsev et al."))
 {% endhighlight %}
+</div>
 
-<h3 id="replace"><span>5.3</span> 替换数据与计算均值差<a class="anchor" href="#replace" aria-label="链接到替换数据与计算均值差"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
-<p><strong>先索引，后赋值。</strong> 比如，假设要把第 2 项研究的发表年份从 2019 改成 2018，在方括号中指定位置，再用 <code>&lt;-</code> 更新这个值。这样可以在脚本里看见改过哪一项，原始工作簿也留了下来。</p>
+<h3 id="replace"><span>2.5.3</span> 数据替换（先索引，后赋值）<a class="anchor" href="#replace" aria-label="链接到数据替换"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p><strong>在</strong> <code>R</code> <strong>中可以对特定索引的数据进行切换</strong>，why we dont use the excel spreadsheet to change those of values?</p>
+<div class="r-example">
 {% highlight r %}
 SuicidePrevention[2, "pubyear"] <- 2018
 SuicidePrevention[2, "pubyear"]
 {% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>[1] 2018</samp></pre>
-<p>也可以一次对整列做运算。试着给每项研究的干预组均值加 5。这里没有赋值，原列保持不变。</p>
+</div>
+<p>我们索引位置 使用 assignment 符 <code>&lt;-</code> 进行数据替换。</p>
+<p><strong>统一对数据集进行批量操作：</strong></p>
+<div class="r-example">
 {% highlight r %}
 SuicidePrevention$mean.e + 5
 {% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>[1] 19.98 21.21 8.01 24.32 9.54 20.11 8.44 12.10 28.74</samp></pre>
-<p>更有用的例子是求<a href="/reading-notes/dmar-note-05/#md">组间均值差（MD）</a>。用每一行的干预组均值减去同一行的对照组均值。</p>
+<pre class="output" aria-label="R 输出"><samp>## [1] 19.98 21.21  8.01 24.32  9.54 20.11  8.44 12.10 28.74</samp></pre>
+</div>
+<p><strong>Do caculations：（其实使用metafor <a href="https://wviechtb.github.io/metafor/reference/escalc.html">escalc</a> func就可以）</strong></p>
+<p><strong>md：</strong></p>
+<div class="r-example">
 {% highlight r %}
-SuicidePrevention$mean.e -
-  SuicidePrevention$mean.c
+SuicidePrevention$mean.e - SuicidePrevention$mean.c
 {% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>[1] -0.56 -3.92 -0.12 -0.90 -1.07 -1.35 0.02 -0.28 -1.17</samp></pre>
-<p>以 Berry 等人的研究为例，\(14.98 - 15.54 = -0.56\)。要在后续分析中使用这些值，可以先存为向量 <code>md</code>，再添加到原数据框中。</p>
+<pre class="output" aria-label="R 输出"><samp>## [1] -0.56 -3.92 -0.12 -0.90 -1.07 -1.35  0.02 -0.28 -1.17</samp></pre>
+</div>
+<p>we want to use this mean difference later on, we need to save it as an extra data column called md：</p>
+<div class="r-example">
 {% highlight r %}
-md <- SuicidePrevention$mean.e -
-  SuicidePrevention$mean.c
-
-SuicidePrevention$md <- md
+md <- SuicidePrevention$mean.e - SuicidePrevention$mean.c
 {% endhighlight %}
-<p>做 Meta 分析时，也可以用 <code>metafor</code> 包的 <a href="https://wviechtb.github.io/metafor/reference/escalc.html">escalc()</a> 计算效应量。</p>
+</div>
+<div class="r-example">
+{% highlight r %}
+SuicidePrevention$md <- SuicidePrevention$mean.e - SuicidePrevention$mean.c
+{% endhighlight %}
+</div>
+<figure>
+  <a href="/assets/reading-notes/dmar-note-04/md.png"><img src="/assets/reading-notes/dmar-note-04/md.png" alt="原数据框中以红框和箭头标出的 SuicidePrevention$md 列" loading="lazy" width="1383" height="703"></a>
+</figure>
 
-<h3 id="pipe"><span>5.4</span> 管道符 %&gt;%<a class="anchor" href="#pipe" aria-label="链接到管道符 %&gt;%"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
-<p>管道符 <code>%&gt;%</code> 把左边的结果交给右边的函数。先试试求所有研究对照组样本量的平均值。</p>
+<h3 id="pipe">Pipe operator<a class="anchor" href="#pipe" aria-label="链接到Pipe operator"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>In R，Pipe are written as <code>%&gt;%</code></p>
+<blockquote><p>Pipes essentially allow us to apply a function to an object <em>without having to specify the object name directly in the function call</em> .</p></blockquote>
+<p><strong>举个栗子，caculate mean sample size：</strong></p>
+<div class="r-example">
 {% highlight r %}
 SuicidePrevention$n.c %>%
-  mean()
+mean()
 {% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>[1] 64</samp></pre>
-<p>如果只看 2009 年以后发表的研究，先算对照组的平均样本量，再对这个平均数开平方呢？管道可以把这一串操作按顺序写下来。</p>
+<pre class="output" aria-label="R 输出"><samp>## [1] 64</samp></pre>
+</div>
+<p>The special strength of pipes comes from the fact that <em>they allow us to chain many functions together</em>.</p>
+<p>求大于2009年以后研究的 squre root of the mean control sample size</p>
+<p><strong>Pipes let us do this conveniently in one step：</strong></p>
+<div class="r-example">
 {% highlight r %}
+## 管道符的chain操作，集成一系列的function call
 SuicidePrevention %>%
   filter(pubyear > 2009) %>%
   pull(n.c) %>%
   mean() %>%
   sqrt()
 {% endhighlight %}
-<pre class="output" aria-label="R 输出"><samp>[1] 7.615773</samp></pre>
-<aside>
-  <p><strong>跟着管道走一遍</strong>　筛选后剩下 5 项研究。<a href="https://dplyr.tidyverse.org/reference/pull.html">pull(n.c)</a> 在这里起到和 <code>$n.c</code> 一样的作用，取出 69、65、60、40、56 这 5 个数。它们的均值是 58，最后得到 \(\sqrt{58} \approx 7.615773\)。</p>
-</aside>
+<pre class="output" aria-label="R 输出"><samp>## [1] 7.615773</samp></pre>
+</div>
+<aside><p>the <a href="https://dplyr.tidyverse.org/reference/pull.html"><code>pull</code></a> function. This function can be seen as an equivalent of the <code>$</code> operator that we can use in pipes.</p></aside>
+<p>It simply “pulls out” the variable we specify in the function like <code>n.c</code>，这会使得管道下游调用我们pull后pipe的information。</p>
 
-<h2 id="help-save"><span>6</span> 查帮助与保存数据<a class="anchor" href="#help-save" aria-label="链接到查帮助与保存数据"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
-<h3 id="help"><span>6.1</span> 查阅函数文档<a class="anchor" href="#help" aria-label="链接到查阅函数文档"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
-<p>不可能记住每个函数的用法。比如想查 <code>ggplot2</code> 中 <a href="https://ggplot2.tidyverse.org/reference/theme.html">theme()</a> 的用法，可以在控制台输入下面的命令。</p>
+<h3 id="help"><span id="help-save">Accessing the R Documentation</span><a class="anchor" href="#help" aria-label="链接到R Documentation"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>it is <code>impossible</code> to remember how all functions are used correctly!!!</p>
+<div class="r-example">
+<p><a href="https://ggplot2.tidyverse.org/reference/theme.html">查看帮助文档</a></p>
 {% highlight r %}
 ?theme
 {% endhighlight %}
-<p>打开右下角的 Help 窗格，先看 <strong>Usage</strong> 里的函数写法，再看 <strong>Arguments</strong> 里每个参数的含义，最后试着运行 <strong>Examples</strong> 中的例子。</p>
+</div>
+<aside><p>The R documentation of a function usually at least contains a <code>Usage</code> , <code>Arguments</code> and <code>Examples</code> section. 有助于理解特定 <em>function call</em> 的用法。</p></aside>
 
-<h3 id="save"><span>6.2</span> 保存数据与工作区<a class="anchor" href="#save" aria-label="链接到保存数据与工作区"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
-<h4>保存 R 对象</h4>
-<p>想保留数据框及其列的类型，可以存成 <code>.rda</code> 文件。下次用 <code>load()</code> 读回。</p>
+<h3 id="save"><span>2.5.4</span> Save<a class="anchor" href="#save" aria-label="链接到Save"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<h4>1. 保存.rda</h4>
+<div class="r-example">
 {% highlight r %}
-save(
-  SuicidePrevention,
-  file = "suicideprevention.rda"
-)
+save(SuicidePrevention, file = "suicideprevention.rda")
 {% endhighlight %}
-<h4>写出 CSV</h4>
-<p>只想保留表格数据时，可以导出 CSV。这里省去行号，下次可用 <code>read.csv()</code> 读回。</p>
+</div>
+<h4>2. 写出.csv（方便下次直接load environment中的数据）</h4>
+<div class="r-example">
 {% highlight r %}
-write.csv(
-  SuicidePrevention,
-  file = "suicideprevention.csv",
-  row.names = FALSE
-)
+write.csv(SuicidePrevention, file = "suicideprevention.csv")
 {% endhighlight %}
-<h4>写出 Excel</h4>
-<p>用一个小数据框试试 <code>writexl</code> 包里的 <code>write_xlsx()</code>。</p>
+</div>
+<h4>3. 保存excel</h4>
+<div class="r-example">
 {% highlight r %}
 library(writexl)
 
+## 创建示例数据
 df <- data.frame(
-  Name = c("Tom", "Lucy", "Jack"),
-  Score = c(90, 85, 88)
+Name = c("Tom", "Lucy", "Jack"),
+Score = c(90, 85, 88)
 )
 
-write_xlsx(df, "output.xlsx")
+write_xlsx(df, "output.xlsx") ## 保存为 Excel 文件
 {% endhighlight %}
-<h4>保存 R 工作区</h4>
-<p>如果想把环境里创建的多个对象一起保存，可以点击 RStudio 的 Environment 窗格上方的软盘图标。</p>
+</div>
+<h4>4. 保存 R workspace</h4>
 <figure>
-  <a href="/assets/reading-notes/dmar-note-04/workspace.png"><img src="/assets/reading-notes/dmar-note-04/workspace.png" alt="RStudio 的 Environment 工具栏，保存工作区的软盘图标位于左上方第二个位置。" loading="lazy" width="436" height="474"></a>
-  <figcaption>Environment 窗格中的数据框和向量。</figcaption>
+  <a href="/assets/reading-notes/dmar-note-04/workspace.png"><img src="/assets/reading-notes/dmar-note-04/workspace.png" alt="RStudio 的 Environment 窗格和保存工作区图标" loading="lazy" width="436" height="474"></a>
 </figure>
 
-<h2 id="practice"><span>7</span> 动手练习<a class="anchor" href="#practice" aria-label="链接到动手练习"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
-<p>先创建一个包含 5 项研究、4 个变量的模拟数据集。</p>
+<h2 id="practice">Practice more<a class="anchor" href="#practice" aria-label="链接到Practice more"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p><strong>首先创建一个模拟dataset用于练习数据操作：</strong></p>
+<div class="r-example">
 {% highlight r %}
-data <- data.frame(
-  Author = c(
-    "Jones", "Goldman", "Townsend",
-    "Martin", "Rose"
-  ),
-  TE = c(
-    0.23, 0.56, 0.78, 0.23, 0.33
-  ),
-  seTE = c(
-    0.324, 0.235, 0.394, 0.275, 0.348
-  ),
-  subgroup = c(
-    "one", "one", "two", "two", "three"
-  )
-)
+#data manipulation exercises
+data <- data.frame("Author" = c("Jones", "Goldman", "Townsend",
+"Martin", "Rose"),
+                   "TE" = c(0.23, 0.56, 0.78, 0.23, 0.33),
+                   "seTE" = c(0.324, 0.235, 0.394, 0.275, 0.348),
+                   "subgroup" = c("one", "one", "two", "two", "three"))
 {% endhighlight %}
+</div>
+<p><strong>瞥一眼生成的dataset：</strong></p>
+<div class="r-example">
+<span class="prompt">&gt; </span>
 {% highlight r %}
 glimpse(data)
 {% endhighlight %}
@@ -534,31 +574,33 @@ $ Author   &lt;chr&gt; "Jones", "Goldman", "Townsend", "Martin", "Rose"
 $ TE       &lt;dbl&gt; 0.23, 0.56, 0.78, 0.23, 0.33
 $ seTE     &lt;dbl&gt; 0.324, 0.235, 0.394, 0.275, 0.348
 $ subgroup &lt;chr&gt; "one", "one", "two", "two", "three"</samp></pre>
-<ol>
-  <li>显示 <code>Author</code> 这一列。</li>
-  <li>把 <code>subgroup</code> 转换为因子。</li>
-  <li>提取 Jones 和 Martin 两项研究的全部数据。</li>
-  <li>将研究名称 Rose 改为 Bloom。</li>
-  <li>用 <code>TE</code> 减去 <code>seTE</code>，把结果作为新变量 <code>TE_seTE_diff</code> 存进 <code>data</code>。</li>
-  <li>用管道筛选 <code>subgroup</code> 为 <code>"one"</code> 或 <code>"two"</code> 的研究，提取 <code>TE_seTE_diff</code>，求均值，再对均值应用 <code>exp()</code>。查一查<a href="https://search.r-project.org/R/refmans/base/html/Log.html">帮助文档</a>，看看 <code>exp()</code> 做了什么。</li>
+</div>
+<p><strong>Here are the exercises for this data set.</strong></p>
+<ol lang="en">
+  <li>Show the variable <code>Author</code> .</li>
+  <li>Convert <code>subgroup</code> to a factor.</li>
+  <li>Select all the data of the “Jones” and “Martin” study.</li>
+  <li>Change the name of the study “Rose” to “Bloom”.</li>
+  <li>Create a new variable <code>TE_seTE_diff</code> by subtracting <code>seTE</code> from <code>TE</code> . Save the results in <code>data</code> .</li>
+  <li>Use a pipe to (1) filter all studies in <code>subgroup</code> “one” or “two”, (2) select the variable <code>TE_seTE_diff</code> , (3) take the mean of the variable, and then apply the <a href="https://search.r-project.org/R/refmans/base/html/Log.html"><code>exp</code></a> function to it. Access the R documentation to find out what the <code>exp</code> function does.</li>
 </ol>
 
-<h2 id="summary"><span>8</span> 小结<a class="anchor" href="#summary" aria-label="链接到小结"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<h2 id="summary">Summary<a class="anchor" href="#summary" aria-label="链接到Summary"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
 <ul lang="en">
-  <li>R is a widely used language for statistical programming.</li>
-  <li>People around the world extend R by sharing packages.</li>
-  <li>RStudio gives us a place to write code, run analyses and inspect the results.</li>
-  <li>Functions are the building blocks of R. Many come from packages we install.</li>
-  <li>We use functions to import, manipulate, analyze and save data.</li>
+  <li>R has become one of the most powerful and frequently used statistical programming languages in the world.</li>
+  <li>R is not a computer program with a graphical user interface and pre-defined functionality. It is a full programming language to which people all around the world can contribute freely available add-ons, so-called packages.</li>
+  <li>R Studio is a computer program which allows us to use R for statistical analyses in a convenient way.</li>
+  <li>The fundamental building blocks of R are functions. Many of these functions can be imported through packages which we can install from the internet.</li>
+  <li>Functions can be used to import, manipulate, analyze and save data using R.</li>
 </ul>
-<p><strong>对我来说，实践部分最重要的有四点。</strong></p>
+<p><strong>实践部分最重要的是：</strong></p>
 <ol>
-  <li>把原始数据导入 R，先弄清每一行和每一列代表什么，检查数据类型。</li>
-  <li>找到完成操作需要的函数，安装并载入相应的包。</li>
-  <li>从分析目标倒推需要准备什么，再顺着输入、参数和输出把分析做一遍。</li>
-  <li>想想怎么把这些知识用到真实场景里。讲课时可以拿哪份数据示范？自己的研究里，哪些重复操作可以交给 R？</li>
+  <li>导入数据进入R：因为需要将原始数据集进行预先指定的操作，也就是将导入后的数据集进入函数。</li>
+  <li>安装与载入包：因为需要包内的function执行操作。</li>
+  <li>确定好在R内进行数据的分析的底层逻辑，一切都遵循该逻辑进行。</li>
+  <li>要具有发散思维，这些知识如何被我应用在真实世界？（讲课 和 科学研究）</li>
 </ol>
-<p>下一章　<a href="/reading-notes/dmar-note-05/">3 效应量（Effect Size）</a></p>
+<p class="chapter-links"><a href="https://doing-meta.guide/discovering-r">原书第 2 章</a><a href="/reading-notes/dmar-note-05/">3 Effect Size →</a></p>
 <footer class="page__meta">{% include page__taxonomy.html %}</footer>
 </div>
 </div>
