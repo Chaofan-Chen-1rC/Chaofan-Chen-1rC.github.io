@@ -1,0 +1,32 @@
+/* Keep the original distinction between purple study notes and red terms. */
+#effects .dmar-text {
+  --red:#b32e42; --pink:#a52f67; --amber:#b45d15; --gold:#a57c13;
+}
+html[data-theme=dark] #effects .dmar-text {
+  --red:#ff9ba8; --pink:#ffa5cc; --amber:#ffb26f; --gold:#ffd46c;
+}
+#effects .byline {
+  display:flex; flex-wrap:wrap; gap:0 1.5em;
+  color:var(--pink); font-weight:600; font-style:italic;
+  background:color-mix(in srgb,var(--blue) 6%,var(--paper));
+}
+#effects aside.byline p { margin:0 }
+#effects .byline u { border-color:currentColor }
+#effects .red { --accent:var(--red) }
+#effects .orange { --accent:var(--amber) }
+#effects .yellow { --accent:var(--gold) }
+#effects aside:is(.red,.orange,.yellow) {
+  border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 8%,var(--paper));
+}
+#effects mark { color:inherit; background:color-mix(in srgb,var(--amber) 20%,var(--paper)); padding:0 }
+#effects mark.learned { color:var(--violet); background:none }
+#effects mark.warning { color:var(--red); background:none }
+#effects .dmar-text :not(pre) > code { color:var(--red) }
+#effects .dmar-text :is(h2,h3) small { display:block; margin-top:.2em }
+#effects .dmar-text ul ol { margin:.35em 0 }
+#effects .dmar-text aside ul { margin:0 }
+#effects .dmar-text table .shaded { background:color-mix(in srgb,var(--ink) 8%,var(--paper)) }
+#effects .step-label { white-space:nowrap }
+#effects #toc a span { min-width:1.9em }
+#effects #toc #markdown-toc li li a { padding-left:.85em }
