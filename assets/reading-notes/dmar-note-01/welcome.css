@@ -1,0 +1,98 @@
+@font-face {
+  font-family: 'Fira Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(fira.woff) format('woff');
+}
+
+@font-face {
+  font-family: 'Roboto Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(mono.woff) format('woff');
+}
+
+/* Article only. The masthead, profile, date and site footer keep their own theme. */
+#main .dmar-page{padding-right:0}
+.dmar-page .page__inner-wrap{
+  --paper:#fffefa;--ink:#000;--blue:#277db0;--rule:rgba(0,0,0,.1);
+  --active:#eee;--box:#f5f5f5;--code:#f8f8f8;--code-ink:#212529;
+  display:grid;grid-template-columns:minmax(0,690px) minmax(150px,1fr);
+  align-items:start;column-gap:clamp(28px,4vw,66px)
+}
+html[data-theme=dark] .dmar-page .page__inner-wrap{
+  --paper:#2b2b2b;--ink:#fff;--blue:#34a8ed;--rule:#575757;--active:#474747;
+  --box:#474747;--code:#474747;--code-ink:white
+}
+.dmar-page .dmar-text,.dmar-page #toc{
+  font:400 16px/1.6 "Fira Sans","Microsoft YaHei","PingFang SC",sans-serif;
+  color:var(--ink);min-width:0;text-align:left;
+}
+.dmar-page .dmar-text{
+  container-type:inline-size;background:var(--paper);position:relative;
+  box-shadow:0 0 0 15px var(--paper);min-width:0
+}
+@media(min-width:1200px){.dmar-page .dmar-text{font-size:18px}}
+.dmar-page .section{scroll-margin-top:var(--offset,84px)}
+.dmar-page .dmar-text p:not(.page__date){margin:0 0 16px;font:inherit;overflow-wrap:break-word;text-wrap:pretty;line-break:strict}
+.dmar-page #welcome>hr+p{ text-wrap:balance }
+.dmar-page .term{white-space:nowrap}
+.dmar-page .dmar-text img{transition:none}
+.dmar-page .dmar-text h1,.dmar-page .dmar-text h2{
+  font:500 40px/1.3 "Fira Sans","Microsoft YaHei","PingFang SC",sans-serif;
+  color:inherit;margin:0 0 8px;border:0;letter-spacing:normal
+}
+.dmar-page .dmar-text h2{font-size:24px;margin:32px 0 16px;clear:both}
+.dmar-page .dmar-text hr{border:0;border-top:1px solid var(--rule);height:0;margin:16px 0;width:auto}
+.dmar-page .dmar-text strong{font-weight:500}
+.dmar-page .dmar-text .page__date{
+  font:400 1rem/1.5 -apple-system,".SFNSText-Regular","San Francisco","Roboto","Segoe UI","Helvetica Neue","Lucida Grande",Arial,sans-serif;
+  margin:0 0 1.3em;color:var(--global-text-color)
+}
+.dmar-page .dmar-text .page__date strong{font-weight:700}
+.dmar-page a,.dmar-page a:visited{color:var(--blue);text-decoration:none;overflow-wrap:break-word}
+.dmar-page a:hover{color:#195171;text-decoration:underline}
+html[data-theme=dark] .dmar-page a:hover{color:#8dd5fc}
+.dmar-page .dmar-text .anchor{margin-left:8px;font-size:max(.5em,16px);opacity:0}
+.dmar-page .dmar-text :is(h1,h2):hover .anchor,.dmar-page .dmar-text .anchor:focus-visible{opacity:1}
+.dmar-page img.cover{
+  float:right;width:min(250px,37cqw);height:auto;
+  margin:0 16px;box-shadow:0 8px 16px #00000026;vertical-align:middle
+}
+.dmar-page .repo-link img{display:inline-block;vertical-align:middle}
+.dmar-page .dmar-text ul{list-style-type:square;padding-left:25px;margin:0}
+.dmar-page .dmar-text li{font:inherit;margin-bottom:8px}
+.dmar-page .dmar-text li:first-child{margin-top:8px}
+.dmar-page .dmar-text .boxempty{
+  padding:1em 1em 1em 1.1em;margin-bottom:10px;background:var(--box);
+  border:3px solid var(--active);border-radius:4px
+}
+.dmar-page .dmar-text code{
+  font:400 .875em/1.6 "Roboto Mono",monospace;color:var(--code-ink);background:var(--code);
+  padding:2px 4px;border:0;border-radius:3.2px;white-space:normal;overflow-wrap:anywhere
+}
+.dmar-page .dmar-video{
+  display:block;position:relative;width:min(580px,100%);aspect-ratio:580/327;
+  margin:0 auto 8px;overflow:hidden;border-radius:5px;box-shadow:0 8px 16px rgba(0,0,0,.15)
+}
+.dmar-page .dmar-video img{display:block;width:100%;height:100%;object-fit:cover}
+.dmar-page .dmar-video svg{position:absolute;inset:0;margin:auto;width:min(68px,16%);filter:drop-shadow(0 1px 4px #0004)}
+.dmar-page .dmar-video:is(:focus,:hover) rect{fill:#df0000}
+.dmar-page :is(h1,h2)[id]{scroll-margin-top:var(--offset,84px)}
+.dmar-page #toc{position:sticky;top:var(--offset,84px);background:var(--paper);max-width:210px;margin-top:5px;box-shadow:0 0 0 8px var(--paper)}
+.dmar-page #toc h2{color:inherit;font:500 14.4px/1.3 "Fira Sans","Microsoft YaHei",sans-serif;margin:0 0 8px}
+.dmar-page #toc ul,.dmar-page #toc li{list-style:none;padding:0;margin:0}
+.dmar-page #toc li{font:400 14.4px/1.5 "Fira Sans","Microsoft YaHei",sans-serif;margin-bottom:5px}
+.dmar-page #toc a{display:block;padding:3px}
+.dmar-page #toc a.active{background:var(--active)}
+.dmar-page #toc .book-extra{border-top:1px solid #ccc;margin-top:8px;padding-top:8px}
+@media(max-width:767.98px){
+  .dmar-page .page__inner-wrap{grid-template-columns:minmax(0,1fr)}
+  .dmar-page #toc{display:none}
+  .dmar-page .dmar-text{box-shadow:0 0 0 10px var(--paper)}
+  .dmar-page img.cover{display:block;float:none;width:min(250px,100%);margin:0 auto 16px}
+}
+@media print{.dmar-page #toc{display:none}.dmar-page .page__inner-wrap{display:block}}
+@media(max-width:350px){body:has(.dmar-page) #theme-toggle a{transform:translateX(-16px)}}
