@@ -88,7 +88,6 @@ layout: dmar-chapter
 <li>netmeta文章</li>
 <li>贝叶斯方法</li>
 </ul>
-<p><a href="https://doing-meta.guide/netwma#netwma">12 Network Meta-Analysis</a> Source from: <a href="https://doing-meta.guide/">Doing Meta-Analysis in R</a></p>
 <ul>
 <li>第12章系统介绍了Network meta analysis 的核心概念与 R 语言实现。内容涵盖：
 <ol>

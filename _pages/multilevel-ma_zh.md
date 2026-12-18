@@ -39,9 +39,8 @@ layout: dmar-chapter
 </details>
 </nav>
 
-<div class="dmar-text" itemprop="text" markdown="0">
-<blockquote id="sec-10"><p id="10-多层次meta-分析">原书第 10 章 · <a href="https://doing-meta.guide/multilevel-ma" lang="en">“Multilevel” Meta-Analysis</a></p></blockquote>
-<figure><a href="/assets/reading-notes/dmar-note-10/multilevel_felder.jpg"><img src="/assets/reading-notes/dmar-note-10/multilevel_felder.jpg" width="3342" height="1338" style="width:min(100%,749px)" alt="田野的航拍图"></a></figure>
+<div class="dmar-text" id="sec-10" itemprop="text" markdown="0">
+<figure id="10-多层次meta-分析"><a href="/assets/reading-notes/dmar-note-10/multilevel_felder.jpg"><img src="/assets/reading-notes/dmar-note-10/multilevel_felder.jpg" width="3342" height="1338" style="width:min(100%,749px)" alt="田野的航拍图"></a></figure>
 <p>欢迎来到“高级方法”部分。在本指南的上一部分，我们深入讨论了若干主题。在我们看来，这些主题与几乎每一项Meta分析都密切相关。有了这些基础，我们现在可以继续学习一些更高级的方法。</p>
 <p>接下来介绍的方法，有的数学基础更为复杂，有的在 <em>R</em> 中实现起来更为困难，所以我们把它们称为“高级”方法。不过，只要你已经认真学完前面几章，就完全有能力理解并应用接下来要介绍的内容。其中许多主题都值得单独写成一本书，这里只能做个简要介绍。因此，我们也会在适当的地方提供一些文献，供你进一步阅读。</p>
 <p>这一部分的第一章讨论的是“多水平”Meta分析。你也许会好奇，为什么要给“多水平”加上引号？把一项研究称为“多水平”Meta分析，似乎暗示着它与“标准”Meta分析相比有什么特别之处。</p>
