@@ -1,5 +1,6 @@
 ---
-title: "Multilevel Meta-Analysis"
+title: "“多水平”Meta分析"
+chapter: 10
 date: 2026-04-18
 permalink: /reading-notes/dmar-note-10/
 tags:
@@ -7,206 +8,157 @@ tags:
   - R
   - reading notes
   - doing-meta-analysis-in-r
+layout: dmar-chapter
 ---
 
-<a id="sec-10"></a>
-# 10 “多层次”Meta 分析
+<nav id="toc" aria-label="本页内容" markdown="0">
+<link rel="stylesheet" href="/assets/reading-notes/dmar-advanced.css">
+<details open>
+<summary id="本页内容">本页内容</summary>
+<ul id="markdown-toc">
+<li><a class="nav-link" href="#multilevel-nature"><span>10.1</span>Meta分析的多水平结构</a></li>
+<li><a class="nav-link" href="#multilevel-R"><span>10.2</span>在 R 中拟合三水平Meta分析模型</a>
+<ul>
+<li><a class="nav-link" href="#model-fitting"><span>10.2.1</span>模型拟合</a></li>
+<li><a class="nav-link" href="#distribution-of-variance-across-levels"><span>10.2.2</span>方差在各水平上的分布</a></li>
+<li><a class="nav-link" href="#comparing-models"><span>10.2.3</span>模型比较</a></li>
+</ul>
+</li>
+<li><a class="nav-link" href="#three-level-subgroup"><span>10.3</span>三水平模型中的亚组分析</a></li>
+<li><a class="nav-link" href="#rve"><span>10.4</span>稳健方差估计</a>
+<ul>
+<li><a class="nav-link" href="#sandwich"><span>10.4.1</span>三明治型方差估计量</a></li>
+<li><a class="nav-link" href="#fit-rve"><span>10.4.2</span>使用稳健方差估计拟合 CHE 模型</a></li>
+</ul>
+</li>
+<li><a class="nav-link" href="#cwb"><span>10.5</span>聚类 wild 自助法</a></li>
+<li><a class="nav-link" href="#questions-answers-9"><span>10.6</span>问题与答案</a></li>
+<li><a class="nav-link" href="#summary-9"><span>10.7</span>小结</a></li>
+<li><a class="nav-link" href="#notes">脚注与原书引用</a></li>
+</ul>
+</details>
+</nav>
 
-来源页面：[https://doing-meta.guide/multilevel-ma](https://doing-meta.guide/multilevel-ma)
+<div class="dmar-text" itemprop="text" markdown="0">
+<blockquote id="sec-10"><p id="10-多层次meta-分析">本页为 Mathias Harrer、Pim Cuijpers、Toshi A. Furukawa 和 David D. Ebert 所著 <em>Doing Meta-Analysis with R</em> 第 10 章 <a href="https://doing-meta.guide/multilevel-ma" lang="en">“Multilevel” Meta-Analysis</a> 的非官方中文翻译。</p></blockquote>
+<figure><a href="/assets/reading-notes/dmar-note-10/multilevel_felder.jpg"><img src="/assets/reading-notes/dmar-note-10/multilevel_felder.jpg" width="3342" height="1338" style="width:min(100%,749px)" alt="田野的航拍图"></a></figure>
+<p>欢迎来到“高级方法”部分。在本指南的上一部分，我们深入讨论了若干主题。在我们看来，这些主题与几乎每一项Meta分析都密切相关。有了这些基础，我们现在可以继续学习一些更高级的方法。</p>
+<p>接下来介绍的方法，有的数学基础更为复杂，有的在 <em>R</em> 中实现起来更为困难，所以我们把它们称为“高级”方法。不过，只要你已经认真学完前面几章，就完全有能力理解并应用接下来要介绍的内容。其中许多主题都值得单独写成一本书，这里只能做个简要介绍。因此，我们也会在适当的地方提供一些文献，供你进一步阅读。</p>
+<p>这一部分的第一章讨论的是“多水平”Meta分析。你也许会好奇，为什么要给“多水平”加上引号？把一项研究称为“多水平”Meta分析，似乎暗示着它与“标准”Meta分析相比有什么特别之处。</p>
+<p>其实并非如此。任何Meta分析模型在合并研究结果时，都预设数据具有多水平结构<span class="citation">（<a href="https://doing-meta.guide/references#ref-pastor2018multilevel">Pastor and Lazowski 2018</a>）</span>。在前面几章中，我们已经在不知不觉间多次拟合过多水平Meta分析模型。</p>
+<p>人们谈到多水平Meta分析时，通常指的是<strong>三水平Meta分析模型</strong>。这类模型确实与我们已经熟悉的固定效应模型和随机效应模型略有不同。因此，本章首先会说明为什么Meta分析本身就意味着数据具有多水平结构，以及如何把传统的Meta分析扩展为三水平模型。和以往一样，我们也会通过一个实操示例，看看如何在 <em>R</em> 中拟合这类模型。</p>
 
-## 本页内容
-
-- [10 “多层次”Meta 分析](#sec-10)
-- [10.1 Meta 分析的多层次本质](#sec-101)
-- [10.2 在 R 中拟合三层 Meta 分析模型](#sec-102)
-  - [10.2.1 模型拟合](#sec-1021)
-  - [10.2.2 各层级方差的分布](#sec-1022)
-  - [10.2.3 模型比较](#sec-1023)
-- [10.3 三层模型中的亚组分析](#sec-103)
-- [10.4 稳健方差估计](#sec-104)
-  - [10.4.1 三明治型方差估计量](#sec-1041)
-  - [10.4.2 在稳健方差估计下拟合 CHE 模型](#sec-1042)
-- [10.5 聚类 Wild Bootstrap](#sec-105)
-- [10.6 问答](#sec-106)
-- [10.7 小结](#sec-107)
-
-![第 10 章题图](https://doing-meta.guide/_figs/multilevel_felder.jpg)
-
-欢迎来到高级方法部分。在本指南前一部分中，我们已经深入讨论了那些几乎对每一项 Meta 分析都非常重要的主题。有了这些基础，我们现在可以继续学习一些更高级的方法。
-
-我们之所以把下面这些方法称为“高级”，是因为它们的数学基础更复杂，或者因为它们在 _R_ 中的实现更讲究一些。不过，只要你已经认真学完前面几章，就完全有能力理解并应用接下来要介绍的内容。下面许多主题其实都足以单独写成一本书，因此我们在这里给出的只能算是简要导论；在合适之处，我们也会提供进一步阅读的文献线索。
-
-高级方法部分的第一章讨论的是“多层次”Meta 分析（multilevel meta-analysis）。你也许会好奇，为什么我们要给 “multilevel” 加上引号。把某项研究称为“多层次”Meta 分析，似乎暗示着它相对于“标准”Meta 分析而言是一种特别或非同寻常的方法。
-
-然而事实并非如此。为了合并研究结果，任何 Meta 分析模型都预设我们的数据具有多层次结构。在前面几章中，我们其实已经在不知不觉间多次拟合过多层次的 Meta 分析模型。
-
-当人们谈到 multilevel meta-analysis 时，他们通常真正指的是 **三层 Meta 分析模型**（three-level meta-analysis models）。这类模型确实与我们已经熟悉的固定效应模型和随机效应模型略有不同。因此，本章首先会说明：为什么 Meta 分析天然就蕴含多层次结构，以及我们如何把传统的 Meta 分析扩展为三层模型。和以往一样，我们也会通过一个实操示例看看如何在 _R_ 中拟合这类模型。
-
-<a id="sec-101"></a>
-## 10.1 Meta 分析的多层次本质
-
-要理解为什么 Meta 分析天然具有多个层级，我们先回到第 4 章讨论过的随机效应模型公式：
-
-$$
+<h2 id="multilevel-nature"><span id="101-meta-分析的多层次本质"></span><span id="sec-101"></span><span class="section-number">10.1</span> Meta分析的多水平结构<a class="anchor" href="#multilevel-nature" aria-label="链接到 10.1 Meta分析的多水平结构"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>要理解为什么Meta分析本身就涉及多个水平，我们先回顾一下第 <a href="https://doing-meta.guide/pooling-es#rem">4.1.2</a> 节讨论过的随机效应模型公式。</p>
+<div class="formula" id="eq:mlm1">\begin{equation}
 \hat\theta_k = \mu + \epsilon_k + \zeta_k
 \tag{10.1}
-$$
-
-我们已经讨论过，在随机效应模型中之所以要引入 $$\epsilon_k$$ 和 $$\zeta_k$$，是因为我们假定数据存在两类变异来源。第一类是单个研究的抽样误差（$$\epsilon_k$$），它会使效应量估计偏离真实效应量 $$\theta_k$$。
-
-第二类是 $$\zeta_k$$，它代表研究间异质性。之所以会有这种异质性，是因为某项研究 $$k$$ 的真实效应量本身也只是从一个更高层次的 **真实效应量分布** 中抽取出来的。因此，在随机效应模型中，我们的目标是估计这个真实效应量分布的均值，也就是 $$\mu$$。
-
-两个误差项 $$\epsilon_k$$ 与 $$\zeta_k$$，恰好对应了 Meta 分析数据中的两个层级：一是“参与者”层级（第 1 层），二是“研究”层级（第 2 层）。下图形象地展示了这一结构。
-
-![传统随机效应模型的多层次结构。](https://doing-meta.guide/images/multilevel-model_col_sep.png)
-
-*图 10.1：传统随机效应模型的多层次结构。*
-
-在最低层（第 1 层），我们有参与者（或者病人、样本、标本等，具体取决于研究领域）。这些参与者又隶属于更大的单位，也就是被纳入 Meta 分析的各项研究；这一更高层次就构成了第 2 层。
-
-当我们开展 Meta 分析时，第 1 层的数据通常已经以“汇总”的形式到达我们手中。例如，论文作者给出的往往是样本均值和标准差，而不是原始个体数据。但第 2 层，也就是研究层面的合并，则需要由 Meta 分析本身来完成。传统上，这样的数据结构被称为 **嵌套**（nested）：也就是说，参与者“嵌套”在研究之中。
-
-再回到式（10.1）。实际上，这个公式已经隐含描述了 Meta 分析数据的多层次结构。为了让这一点更加直观，我们可以把它拆成两个公式，每个公式对应一个层级：
-
-**第 1 层（参与者）模型：**
-
-$$
+\end{equation}</div>
+<p>我们已经讨论过，在随机效应模型中引入 \(\epsilon_k\) 和 \(\zeta_k\) 两项，是因为我们假定变异有两个来源。第一个来源是各项研究的抽样误差（\(\epsilon_k\)），它使效应量估计值偏离真实效应量 \(\theta_k\)。</p>
+<p>第二项 \(\zeta_k\) 表示研究间异质性。之所以存在这种异质性，是因为研究 \(k\) 的真实效应量只是更高层次的<strong>真实效应量分布</strong>中的一个取值。该研究的真实效应量 \(\theta_k\) 就是从这个分布中抽取的。因此，在随机效应模型中，我们的目标是估计真实效应量分布的均值，记为 \(\mu\)。</p>
+<p>两个误差项 \(\epsilon_k\) 和 \(\zeta_k\) 分别对应Meta分析数据中的两个水平，即“参与者”层面（第 1 水平）和“研究”层面（第 2 水平）。下方的图 <a href="#fig:multilevel1">10.1</a> 展示了这一结构。</p>
+<figure id="fig:multilevel1"><a href="/assets/reading-notes/dmar-note-10/multilevel-model_col_sep.png"><img src="/assets/reading-notes/dmar-note-10/multilevel-model_col_sep.png" width="2502" height="816" style="width:min(100%,749px)" alt="传统随机效应模型中的参与者层面与研究层面" loading="lazy"></a><figcaption>图 10.1　传统随机效应模型的多水平结构。</figcaption></figure>
+<p>最低的一个水平（第 1 水平）是参与者（视研究领域而定，也可以是患者、标本等）。这些参与者隶属于更大的单位，也就是纳入Meta分析的各项研究。这些研究构成了第 2 水平。</p>
+<p>开展Meta分析时，我们拿到的第 1 水平数据通常已经“合并”过了。例如，论文作者提供的往往是所研究样本的均值和标准差，而非原始数据。第 2 水平，也就是研究层面的合并，则需要在Meta分析中完成。传统上，我们把这类数据称为<strong>嵌套</strong>数据。换句话说，参与者“嵌套”在各项研究中。</p>
+<p>再来看公式 <a href="#eq:mlm1">(10.1)</a> 所表示的随机效应模型。这个公式已经隐含了Meta分析数据的多水平结构。为了更直观地看出这一点，我们把它拆成两个公式，分别对应两个水平。结果如下。</p>
+<p><strong>第 1 水平（参与者）模型</strong></p>
+<div class="formula" id="eq:mlm2">\begin{equation}
 \hat\theta_k = \theta_k + \epsilon_k
 \tag{10.2}
-$$
-
-**第 2 层（研究）模型：**
-
-$$
+\end{equation}</div>
+<p><strong>第 2 水平（研究）模型</strong></p>
+<div class="formula" id="eq:mlm3">\begin{equation}
 \theta_k = \mu + \zeta_k
 \tag{10.3}
-$$
-
-你可能已经注意到，我们可以把第二个方程中对 $$\theta_k$$ 的定义代入第一个方程。这样得到的结果，就与前面的随机效应模型公式完全相同。固定效应模型也可以写成同样的形式，只不过把 $$\zeta_k$$ 设为 0 即可。由此可见，传统的 Meta 分析模型本身就“内建”了多层次属性；出现这种属性，是因为我们假定数据中的参与者嵌套于研究之内。
-
-这就说明，Meta 分析天然拥有多层次结构。为了更好地刻画生成数据的某些机制，我们还可以把这种结构进一步扩展。这时就轮到 **三层模型** 出场了。
-
-在 Meta 分析中合并效应量时，统计独立性是一项核心假设。如果效应量之间存在依赖关系，也就是效应量彼此相关，那么这会人为降低异质性，并可能导致假阳性结果。这类问题被称为 **分析单位错误**（unit-of-analysis error）。效应量之间的依赖可能来自不同来源：
-
-* **来自原始研究作者引入的依赖。** 例如，研究者可能在多个研究点收集数据，把多个干预组与同一个对照组合并比较，或者使用不同问卷测量同一结局。在这些情况下，我们都可以认为报告出的数据内部存在某种依赖性。
-
-* **来自 Meta 分析者自身引入的依赖。** 例如，你正在做一项关于某种心理机制的 Meta 分析，这项分析纳入了来自世界不同文化区域的研究（如东亚文化与西欧文化）。根据所研究机制的不同，来自同一文化区域的研究结果，可能会比来自不同文化区域的研究结果更为相似。
-
-我们可以通过在 Meta 分析模型结构中加入第三层，来处理这类依赖。例如，可以建立一个模型，把基于不同问卷得到的效应量视为嵌套在研究之内；也可以建立一个模型，把研究视为嵌套在不同文化区域之内。这样就形成了一个三层 Meta 分析模型，如下图所示。
-
-![三层 Meta 分析模型的示意图](https://doing-meta.guide/images/multilevel-model2_col_sep.png)
-
-我们看到，三层模型包含三个汇总步骤。首先，原始研究者先把单个参与者的结果进行“汇总”，并报告聚合后的效应量。随后，在第 2 层，这些效应量嵌套在若干 **簇**（cluster）之中，记作 $$\kappa$$。这些簇既可以是单个研究（也就是一项研究内嵌套多个效应量），也可以是研究的某种分组（也就是一个分组内嵌套多项研究，而每项研究只贡献一个效应量）。
-
-最后，再把各个簇的聚合效应汇总起来，得到总体真实效应 $$\mu$$。从概念上看，这个平均效应与固定效应模型或随机效应模型中的合并真实效应 $$\mu$$ 非常接近。不同之处在于，三层模型明确考虑了数据中存在相互依赖的效应量。
-
-我们也可以沿用前面的层级记号，把三层模型写成公式。与之前最大的不同在于，这次我们需要定义三个方程，而不是两个：
-
-**第 1 层模型：**
-
-$$
+\end{equation}</div>
+<p>你可能已经注意到，我们可以把第二个方程中 \(\theta_k\) 的表达式代入第一个方程。这样得到的公式与前面的随机效应模型公式完全相同。固定效应模型也可以写成这种形式，只需把 \(\zeta_k\) 设为零。可见，常规的Meta分析模型本身就具有多水平结构，因为我们假定数据中的参与者嵌套在研究之内。</p>
+<p>由此可见，Meta分析天然具有多水平结构。为了更好地刻画生成数据的某些机制，我们还可以进一步扩展这一结构。这时就要用到<strong>三水平模型</strong><span class="citation">（<a href="https://doing-meta.guide/references#ref-cheung2014modeling">Cheung 2014</a>，<a href="https://doing-meta.guide/references#ref-assink2016fitting">Assink, Wibbelink, et al. 2016</a>）</span>。</p>
+<p>在Meta分析中合并效应量时，统计独立性是一项核心假设。如果效应量之间存在依赖关系，也就是效应量彼此相关，就可能人为地降低异质性，从而导致假阳性结果。这类问题称为<strong>分析单位错误</strong>，我们之前已经讨论过（见第 <a href="https://doing-meta.guide/effects#unit-of-analysis">3.5.2</a> 节）。效应量之间的依赖关系可能有不同的来源<span class="citation">（<a href="https://doing-meta.guide/references#ref-cheung2014modeling">Cheung 2014</a>）</span>。</p>
+<ul>
+  <li><strong>原始研究的作者引入的依赖关系</strong>。例如，研究者可能在多个地点收集数据，将多种干预分别与同一个对照组进行比较，或者使用不同的问卷测量同一结局。在这些情况下，我们都可以认为研究报告的数据之间存在某种依赖关系。</li>
+  <li><strong>Meta分析者自身引入的依赖关系</strong>。举例来说，假设有一项Meta分析关注某种心理机制，纳入的研究来自世界上不同的文化区域（如东亚和西欧）。视所研究的心理机制而定，同一文化区域内各项研究的结果可能比不同文化区域之间的研究结果更为相似。</li>
+</ul>
+<p>我们可以在Meta分析模型中加入第 3 水平，以考虑这类依赖关系。例如，建模时可以把用不同问卷得到的效应量视为嵌套在研究之内，也可以把研究视为嵌套在不同的文化区域之内。这样就形成了一个三水平Meta分析模型，如下图所示。</p>
+<figure><a href="/assets/reading-notes/dmar-note-10/multilevel-model2_col_sep.png"><img src="/assets/reading-notes/dmar-note-10/multilevel-model2_col_sep.png" width="2526" height="1192" style="width:min(100%,749px)" alt="效应量、簇和总体平均效应构成的三水平模型" loading="lazy"></a></figure>
+<p>可以看到，三水平模型中的合并分为三步。首先，研究者在各自的原始研究中“合并”各位参与者的结果，并报告汇总后的效应量。接下来，在第 2 水平上，这些效应量分别嵌套在若干个<strong>簇</strong>中，簇用 \(\kappa\) 表示。每个簇可以是单项研究（多个效应量嵌套在同一项研究中），也可以是由多项研究组成的亚组（多项研究嵌套在同一亚组中，每项研究只贡献一个效应量）。</p>
+<p>最后，将各簇汇总后的效应合并起来，就得到总体真实效应量 \(\mu\)。从概念上看，这个平均效应与固定效应模型或随机效应模型中的合并真实效应 \(\mu\) 非常接近。不同之处在于，这里用来估计平均效应的模型明确考虑了数据中效应量之间的依赖关系。</p>
+<p>我们可以沿用前面按水平列式的记法，写出三水平模型的公式。最大的变化是，现在需要把原来的两个方程扩展为三个。</p>
+<p><strong>第 1 水平模型</strong></p>
+<div class="formula" id="eq:mlm4">\begin{equation}
 \hat\theta_{ij} = \theta_{ij} + \epsilon_{ij}
 \tag{10.4}
-$$
-
-**第 2 层模型：**
-
-$$
-\theta_{ij} = \kappa_j + \zeta_{(2)ij}
+\end{equation}</div>
+<p><strong>第 2 水平模型</strong></p>
+<div class="formula" id="eq:mlm5">\begin{equation}
+\theta_{ij} = \kappa_{j} + \zeta_{(2)ij}
 \tag{10.5}
-$$
-
-**第 3 层模型：**
-
-$$
-\kappa_j = \mu + \zeta_{(3)j}
+\end{equation}</div>
+<p><strong>第 3 水平模型</strong></p>
+<div class="formula" id="eq:mlm6">\begin{equation}
+\kappa_{j} = \mu + \zeta_{(3)j}
 \tag{10.6}
-$$
-
-其中，$$\hat\theta_{ij}$$ 是真实效应量 $$\theta_{ij}$$ 的估计。这里的下标 $$ij$$ 可以读作“嵌套在簇 $$j$$ 中的某个效应量 $$i$$”。参数 $$\kappa_j$$ 表示簇 $$j$$ 内的平均效应量，而 $$\mu$$ 则表示总体平均效应。和前面一样，我们可以把这些公式拼接起来，最终把模型写成一行：
-
-$$
+\end{equation}</div>
+<p>其中，\(\hat\theta_{ij}\) 是真实效应量 \(\theta_{ij}\) 的估计值。下标 \(ij\) 可以读作“某个效应量 \(i\) 嵌套在簇 \(j\) 中”。参数 \(\kappa_{j}\) 表示簇 \(j\) 内的平均效应量，\(\mu\) 表示总体平均效应。和前面一样，我们可以把这三个公式合并起来，将模型写成一行。</p>
+<div class="formula" id="eq:mlm7">\begin{equation}
 \hat\theta_{ij} = \mu + \zeta_{(2)ij} + \zeta_{(3)j} + \epsilon_{ij}
 \tag{10.7}
-$$
+\end{equation}</div>
+<p>可以看到，与随机效应模型相比，这个公式现在包含<strong>两个</strong>异质性项。第一项 \(\zeta_{(2)ij}\) 表示第 2 水平的<strong>簇内</strong>异质性，也就是说，簇 \(j\) 内的<strong>真实</strong>效应量服从均值为 \(\kappa_j\) 的分布。第二项 \(\zeta_{(3)j}\) 表示第 3 水平的<strong>簇间</strong>异质性。因此，拟合三水平Meta分析模型时，仅估计一个异质性方差参数 \(\tau^2\) 还不够。我们需要估计两个 \(\tau^2\) 值，一个对应第 2 水平，另一个对应第 3 水平。</p>
+<p><strong>{metafor}</strong> 包特别适合拟合三水平Meta分析模型。它采用（限制性）最大似然法来拟合这类模型。此前我们主要使用 <strong>{meta}</strong> 包中的函数开展Meta分析，因为这个包涉及的技术细节较少，更适合初学者。不过，正如我们在第 <a href="https://doing-meta.guide/metareg#multiple-metareg-R">8.3.3</a> 节看到的那样，只要数据整理得当，<strong>{metafor}</strong> 包也很容易使用。下一节我们将具体介绍如何借助 <strong>{metafor}</strong> 包在 <em>R</em> 中拟合三水平模型<sup id="fnref50"><a href="#fn50" role="doc-noteref" aria-label="脚注 50">50</a></sup>。</p>
 
-与随机效应模型相比，这个公式现在包含了 **两个** 异质性项。其一是 $$\zeta_{(2)ij}$$，它代表第 2 层的 **簇内** 异质性，也就是说，簇 $$j$$ 内各个 **真实** 效应量围绕均值 $$\kappa_j$$ 呈分布。其二是 $$\zeta_{(3)j}$$，也就是第 3 层的 **簇间** 异质性。因此，拟合三层 Meta 分析模型不再只是估计一个异质性方差参数 $$\tau^2$$，而是要估计两个 $$\tau^2$$：一个对应第 2 层，另一个对应第 3 层。
-
-**{metafor}** 包非常适合用于拟合 Meta 分析中的三层模型，它采用（限制）最大似然方法来完成估计。此前我们主要使用 **{meta}** 包的函数开展 Meta 分析，是因为这个包在技术细节上更简洁，也更适合初学者。不过，正如我们在前面章节已经看到的那样，只要数据整理得当，**{metafor}** 其实也并不难用。下一节我们就会具体看看，如何借助 **{metafor}** 在 _R_ 中拟合三层模型。
-
-补充说明：较新的 **{meta}** 包版本也支持三层 Meta 分析模型。在第 4 章介绍过的所有 Meta 分析合并函数中，现在都新增了一个 `cluster` 参数，用来定义数据集中每个效应量所属的第 3 层簇变量。如果指定了 `cluster`，函数就会自动拟合一个分层三层模型。例如，我们可以把前面某章中的 Meta 分析直接改写为三层模型：`metagen(TE, seTE, cluster = InterventionType, data = ThirdWave)`。不过，学习如何用 **{metafor}** 拟合三层模型依然很有价值：第一，**{meta}** 在后台也是借助 **{metafor}** 来拟合这类模型；第二，本章将要介绍的 `rma.mv` 函数用途非常广，不仅可以处理“简单”的分层三层模型，在后面的稳健方差估计部分我们还会继续看到它的扩展用途。
-
-<a id="sec-102"></a>
-## 10.2 在 R 中拟合三层 Meta 分析模型
-
-正如前面所提到的，我们需要 **{metafor}** 包来拟合三层 Meta 分析模型。因此，第一步就是先从库中加载它。
-
-```r
+<h2 id="multilevel-R"><span id="102-在-r-中拟合三层-meta-分析模型"></span><span id="sec-102"></span><span class="section-number">10.2</span> 在 <em>R</em> 中拟合三水平Meta分析模型<a class="anchor" href="#multilevel-R" aria-label="链接到 10.2 在 R 中拟合三水平Meta分析模型"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>如前所述，我们需要用 <strong>{metafor}</strong> 包来拟合三水平Meta分析模型。因此，第一步是从 R 包库中加载它。</p>
+<div class="r-example">
+{% highlight r %}
 library(metafor)
-```
-
-在下面的实操示例中，我们将使用 `Chernobyl` 数据集。这个数据集大体上基于一项真实的 Meta 分析：该研究考察了 1986 年切尔诺贝利反应堆灾难所造成的电离辐射（“核沉降”）与人类突变率之间的相关关系。
-
-> **“Chernobyl” 数据集**
->
-> `Chernobyl` 数据集是 **{dmetar}** 包的一部分。如果你已经安装并加载了 **{dmetar}**，运行 `data(Chernobyl)` 就会自动把该数据集保存到当前 _R_ 环境中，之后即可直接使用。
->
-> 如果你尚未安装 **{dmetar}**，也可以从[网络](https://www.protectlab.org/meta-analysis-in-r/data/Chernobyl.rda)下载该数据集对应的 `.rda` 文件，将其保存到工作目录中，然后在 RStudio 窗口中点击导入。
-
-```r
-# 从 'dmetar' 加载数据集
+{% endhighlight %}
+</div>
+<p>在实操示例中，我们将使用 <code>Chernobyl</code> 数据集。这个数据集是参照一项真实的Meta分析编制的。该研究考察了<a href="https://www.britannica.com/event/Chernobyl-disaster">1986 年切尔诺贝利核反应堆灾难</a>造成的电离辐射（“核沉降”）与人类突变率之间的相关性<span class="citation">（<a href="https://doing-meta.guide/references#ref-moller2015strong">Møller and Mousseau 2015</a>）</span>。</p>
+<aside class="boxdmetar">
+<p><strong>“Chernobyl”数据集</strong></p>
+<p><code>Chernobyl</code> 数据集是 <strong>{dmetar}</strong> 包的一部分。如果你已经安装并从 R 包库中加载了 <strong>{dmetar}</strong>，运行 <code>data(Chernobyl)</code> 就会自动把该数据集保存到当前 <em>R</em> 环境中，之后即可直接使用。</p>
+<p>如果你尚未安装 <strong>{dmetar}</strong>，可以从<a href="https://www.protectlab.org/meta-analysis-in-r/data/Chernobyl.rda">网上</a>下载该数据集的 <em>.rda</em> 文件，将其保存到工作目录中，然后在 RStudio 窗口中单击该文件将其导入。</p>
+</aside>
+<div class="r-example">
+{% highlight r %}
+# Load data set from 'dmetar'
 library(dmetar)
 data("Chernobyl")
-```
-
-为了查看数据的基本结构，我们可以使用 `head` 函数。它会打印出刚刚加载到全局环境中的数据框前六行。
-
-```r
+{% endhighlight %}
+</div>
+<p>为了查看数据的基本结构，我们可以使用 <code>head</code> 函数。它会打印出刚刚加载到全局环境中的数据框的前六行。</p>
+<div class="r-example">
+{% highlight r %}
 head(Chernobyl)
-```
-
-```
-##                       author  cor   n    z se.z var.z radiation es.id
-## 1 Aghajanyan & Suskov (2009) 0.20  91 0.20 0.10  0.01       low  id_1
-## 2 Aghajanyan & Suskov (2009) 0.26  91 0.27 0.10  0.01       low  id_2
-## 3 Aghajanyan & Suskov (2009) 0.20  92 0.20 0.10  0.01       low  id_3
-## 4 Aghajanyan & Suskov (2009) 0.26  92 0.27 0.10  0.01       low  id_4
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##                       author  cor   n    z se.z var.z radiation es.id
+## 1 Aghajanyan &amp; Suskov (2009) 0.20  91 0.20 0.10  0.01       low  id_1
+## 2 Aghajanyan &amp; Suskov (2009) 0.26  91 0.27 0.10  0.01       low  id_2
+## 3 Aghajanyan &amp; Suskov (2009) 0.20  92 0.20 0.10  0.01       low  id_3
+## 4 Aghajanyan &amp; Suskov (2009) 0.26  92 0.27 0.10  0.01       low  id_4
 ## 5     Alexanin et al. (2010) 0.93 559 1.67 0.04  0.00       low  id_5
-## 6     Alexanin et al. (2010) 0.44 559 0.47 0.04  0.00       low  id_6
-```
+## 6     Alexanin et al. (2010) 0.44 559 0.47 0.04  0.00       low  id_6</samp></pre>
+</div>
+<p>这个数据集包含八列。第一列 <code>author</code> 显示研究名称。<code>cor</code> 列给出辐射暴露与突变率之间未经转换的相关系数，<code>n</code> 表示样本量。<code>z</code>、<code>se.z</code> 和 <code>var.z</code> 三列分别给出经 Fisher's \(z\) 转换的相关系数（第 <a href="https://doing-meta.guide/effects#pearson-cors">3.2.3.1</a> 节）及其标准误和方差。<code>radiation</code> 列用作调节变量，按总体辐射暴露水平将效应量分为低暴露和高暴露两个亚组。<code>es.id</code> 列为每个效应量（即数据框中的每一行）提供一个唯一的 ID。</p>
+<p>这个数据集的特别之处在于，<code>author</code> 列中有重复的条目。这是因为该Meta分析中的大多数研究都贡献了不止一个观测效应量。有些研究采用多种方法测量突变，或选取了不同类型的研究对象（例如受到辐射暴露的父母及其子代），这都会使同一项研究产生多个效应量。</p>
+<p>从这种结构可以清楚地看出，数据集中的效应量并不相互独立。它们呈嵌套结构，即多个效应量嵌套在同一项研究之内。因此，为了恰当地刻画数据中的这些依赖关系，可以考虑拟合三水平Meta分析模型。</p>
 
-这个数据集包含 8 列。第一列 `author` 显示研究名称；`cor` 列给出辐射暴露与突变率之间未经变换的相关系数；`n` 表示样本量。`z`、`se.z` 与 `var.z` 三列分别是 Fisher-$$z$$ 变换后的相关系数，以及它们的标准误和方差。`radiation` 列是一个调节变量，用于把效应量划分为总体辐射暴露低、中、高三个亚组。`es.id` 列则只是为每个效应量（也就是数据框中的每一行）提供一个唯一 ID。
-
-这个数据集有一个很显著的特点：`author` 中存在重复条目。这是因为该 Meta 分析中的大多数研究都贡献了不止一个观测效应量。有些研究使用了多种突变测量方法，或者比较了不同类型的指标人群（例如暴露父母与其后代），这些情况都会导致同一研究产生多个效应。
-
-从这种结构可以很清楚地看出，我们数据集中的效应量并不是彼此独立的。它们呈现出一种嵌套结构：多个效应量嵌套在同一项研究之内。因此，为了恰当地处理这些依赖关系，拟合一个三层 Meta 分析模型是非常合理的。
-
-<a id="sec-1021"></a>
-### 10.2.1 模型拟合
-
-在 **{metafor}** 中，可以使用 `rma.mv` 函数来拟合三层 Meta 分析模型。下面列出这个函数最重要的一些参数，以及它们应如何指定：
-
-* **`yi`**：数据集中存放已计算效应量的那一列名称。在本例中，这一列是 `z`，因为 Fisher-$$z$$ 变换后的相关系数在数学性质上优于未经变换的相关系数。
-
-* **`V`**：数据集中存放效应量 **方差** 的那一列名称。在这里是 `var.z`。也可以直接使用效应量标准误的 **平方**，因为 $$SE_k^2 = v_k$$。
-
-* **`slab`**：数据集中存放研究标签的那一列，作用类似于 **{meta}** 中的 `studlab`。
-
-* **`data`**：数据集名称。
-
-* **`test`**：用于检验回归系数的方法。可选 `"z"`（默认）和 `"t"`（更推荐，使用与 Knapp-Hartung 方法相似的检验）。
-
-* **`method`**：估计模型参数的方法。可以选择 `"REML"`（推荐，限制最大似然）或 `"ML"`（最大似然）。需要注意的是，其他类型的研究间异质性估计量（例如 Paule-Mandel）在这里并不适用。
-
-不过，最重要的参数其实是 **`random`**，它也是最容易让人困惑的部分。在这个参数中，我们需要写一个公式，用来定义模型中的（嵌套）随机效应。对于三层模型，这个公式始终以 `~ 1` 开头，然后跟上一条竖线 `|`。在竖线之后，我们把一个 **随机效应** 赋给某个分组变量（例如研究、测量工具、地区等）。这个分组变量常被称为 **随机截距**（random intercept），因为它告诉模型：要为每个分组假定不同的效应，也就是不同的截距。
-
-在三层模型中，我们有两个分组变量：一个位于第 2 层，另一个位于第 3 层。我们假定这两个分组变量是嵌套关系，也就是多个第 2 层单位共同构成一个更大的第 3 层簇。
-
-`rma.mv` 有一种专门的写法可以表达这种嵌套随机效应：用斜杠 `/` 把高层级与低层级分组变量分开。斜杠左边放第 3 层（簇）变量，右边放嵌套在其中的低层级变量。因此，这个公式的一般形式是：`~ 1 | cluster/effects_within_cluster`。
-
-在我们的例子中，我们假定单个效应量（第 2 层，由 `es.id` 定义）嵌套在研究（第 3 层，由 `author` 定义）之内。因此，对应的公式是 `~ 1 | author/es.id`。完整的 `rma.mv` 调用如下：
-
-```r
+<h3 id="model-fitting"><span id="1021-模型拟合"></span><span id="sec-1021"></span><span class="section-number">10.2.1</span> 模型拟合<a class="anchor" href="#model-fitting" aria-label="链接到 10.2.1 模型拟合"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>我们可以使用 <strong>{metafor}</strong> 包中的 <code>rma.mv</code> 函数拟合三水平Meta分析模型。下面列出这个函数最重要的几个参数及其设置方法。</p>
+<ul>
+  <li><strong><code>yi</code></strong>。数据集中存放已计算效应量的列名。在本例中，这一列是 <code>z</code>，因为经 Fisher's \(z\) 转换的相关系数比“未经转换”的相关系数具有更好的数学性质。</li>
+  <li><strong><code>V</code></strong>。数据集中存放效应量<strong>方差</strong>的列名。在本例中，这一列是 <code>var.z</code>。也可以使用效应量标准误的<strong>平方</strong>，因为 \(SE_k^2 = v_k\)。</li>
+  <li><strong><code>slab</code></strong>。数据集中存放研究标签的列名，作用类似于 <strong>{meta}</strong> 包中的 <code>studlab</code>。</li>
+  <li><strong><code>data</code></strong>。数据集的名称。</li>
+  <li><strong><code>test</code></strong>。用于检验回归系数的方法。可以选择 <code>"z"</code>（默认值）或 <code>"t"</code>（推荐使用，采用与 Knapp-Hartung 法类似的检验）。</li>
+  <li><strong><code>method</code></strong>。用于估计模型参数的方法。可以选择 <code>"REML"</code>（推荐使用，限制性最大似然法）或 <code>"ML"</code>（最大似然法）。请注意，其他类型的研究间异质性估计量（如 Paule-Mandel 估计量）在这里并不适用。</li>
+</ul>
+<p>不过，最重要的参数是 <strong><code>random</code></strong>，它可能也是最难设置的一个参数。我们需要在这个参数中指定一个公式，用来定义（嵌套的）随机效应。对于三水平模型，公式总是以 <code>~ 1</code> 开头，后面紧跟一条竖线 <code>|</code>。在竖线之后，我们为某个分组变量（如研究、测量指标、地区等）指定一个<strong>随机效应</strong>。这个分组变量常被称为<strong>随机截距</strong>，因为它让模型假定各组有不同的效应（即截距）。</p>
+<p>三水平模型有两个分组变量，一个位于第 2 水平，另一个位于第 3 水平。我们假定这两个分组变量存在嵌套关系，即第 2 水平的多个效应共同构成第 3 水平上一个更大的簇。</p>
+<p>在 <code>rma.mv</code> 中，可以用一种特定的写法来指定这类嵌套随机效应。我们用斜杠（<code>/</code>）分隔较高和较低水平的分组变量。在 <code>/</code> 左边写上第 3 水平（簇）的变量，右边写上嵌套在这个较大簇内的较低水平变量。因此，公式的一般形式为 <code>~ 1 | cluster/effects_within_cluster</code>。</p>
+<p>在本例中，我们假定各个效应量（第 2 水平，由 <code>es.id</code> 定义）嵌套在研究（第 3 水平，由 <code>author</code> 定义）之内。因此，相应的公式是 <code>~ 1 | author/es.id</code>。完整的 <code>rma.mv</code> 函数调用如下。</p>
+<div class="r-example">
+{% highlight r %}
 full.model <- rma.mv(yi = z,
                      V = var.z,
                      slab = author,
@@ -214,16 +166,14 @@ full.model <- rma.mv(yi = z,
                      random = ~ 1 | author/es.id,
                      test = "t",
                      method = "REML")
-```
-
-我们把这个模型对象命名为 `full.model`。要打印结果概览，可以使用 `summary` 函数。
-
-```r
+{% endhighlight %}
+</div>
+<p>我们把输出命名为 <code>full.model</code>。要打印结果概览，可以使用 <code>summary</code> 函数。</p>
+<div class="r-example">
+{% highlight r %}
 summary(full.model)
-```
-
-```
-## Multivariate Meta-Analysis Model (k = 33; method: REML)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## Multivariate Meta-Analysis Model (k = 33; method: REML)
 ## [...]
 ## Variance Components:
 ##
@@ -232,84 +182,66 @@ summary(full.model)
 ## sigma^2.2  0.1194  0.3455     33     no  author/es.id
 ##
 ## Test for Heterogeneity:
-## Q(df = 32) = 4195.8268, p-val < .0001
+## Q(df = 32) = 4195.8268, p-val &lt; .0001
 ##
 ## Model Results:
 ##
 ## estimate      se    tval    pval   ci.lb   ci.ub
 ##   0.5231  0.1341  3.9008  0.0005  0.2500  0.7963  ***
-## [...]
-```
-
-先看 `Variance Components`。这里展示了模型各个层级对应的随机效应方差。第一项 `sigma^2.1` 表示第 3 层的 **簇间** 方差。在本例中，它等价于传统 Meta 分析中的研究间异质性方差 $$\tau^2$$，因为模型中的簇就是研究本身。
-
-第二个方差分量 `sigma^2.2` 表示簇 **内部** 的方差，也就是第 2 层方差。`nlvls` 一列显示了每个层级上的分组数。第 3 层有 14 个分组，也就是纳入的 14 项研究；而这 14 项研究总共贡献了 33 个效应量，这一点在第二行可以看到。
-
-在 `Model Results` 下，我们可以看到合并效应的估计值，也就是 $$z=0.52$$（95%CI：0.25--0.80）。为了便于解释，最好把这个效应量再转换回普通相关系数。这可以通过 **{esc}** 包中的 `convert_z2r` 函数完成：
-
-```r
+## [...]</samp></pre>
+</div>
+<p>先看 <code>Variance Components</code>。这里列出了模型在各水平上估计的随机效应方差。第一项 <code>sigma^2.1</code> 表示第 3 水平的<strong>簇间</strong>方差。在本例中，它等同于传统Meta分析中的研究间异质性方差 \(\tau^2\)，因为模型中的簇代表研究。</p>
+<p>第二个方差分量 <code>sigma^2.2</code> 表示<strong>簇内</strong>方差（第 2 水平）。<code>nlvls</code> 一列显示各水平上的组数。第 3 水平有 14 组，对应纳入的 \(K=\) 14 项研究。第二行显示，这 14 项研究共贡献了 33 个效应量。</p>
+<p>在 <code>Model Results</code> 下，我们可以看到合并效应的估计值为 \(z=\) 0.52（95% 置信区间（CI）为 0.25–0.80）。为了便于解释，建议把这个效应量还原为普通相关系数。可以使用 <strong>{esc}</strong> 包中的 <code>convert_z2r</code> 函数来完成这一转换。</p>
+<div class="r-example">
+{% highlight r %}
 library(esc)
 convert_z2r(0.52)
-```
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## [1] 0.4777</samp></pre>
+</div>
+<p>反向转换后得到的相关系数为 \(r \approx\) 0.48，可以认为这一相关系数较大。突变率与切尔诺贝利事故造成的辐射暴露之间似乎存在较强的关联。</p>
+<p>输出中的 <code>Test for Heterogeneity</code> 提示，数据中的真实效应量存在差异（\(p&lt;\) 0.001）。不过，这一结果能提供的信息有限。我们更关心的是模型的各个水平分别解释了多少异质性方差。具体来说，有多少异质性来自<strong>研究内</strong>差异（第 2 水平），又有多少来自<strong>研究间</strong>差异（第 3 水平）？</p>
 
-```
-## [1] 0.4777
-```
-
-可以看到，这对应的相关系数约为 $$r \approx 0.48$$，属于较大的相关程度。这说明，切尔诺贝利辐射暴露与突变率之间似乎存在相当强的关联。
-
-输出中的 `Test for Heterogeneity` 表明，我们的数据中确实存在真实效应差异（$$p < 0.001$$）。不过，这个结果本身信息量并不算大。我们更关心的是：模型中每一个层级究竟捕捉到了多少异质性方差。换句话说，我们想知道有多少异质性来自研究 **内部** 差异（第 2 层），又有多少来自 **研究之间** 的差异（第 3 层）。
-
-<a id="sec-1022"></a>
-### 10.2.2 各层级方差的分布
-
-我们可以通过计算多层次版本的 $$I^2$$ 来回答这个问题。在传统 Meta 分析中，$$I^2$$ 表示不归因于抽样误差的变异比例，也就是研究间异质性。在三层模型中，这部分异质性被拆分成两部分：一部分归因于簇 **内部** 的真实效应差异，另一部分归因于 **簇之间** 的变异。因此，这里会有两个 $$I^2$$ 值，分别量化第 2 层和第 3 层所对应的总变异百分比。
-
-> **`var.comp` 函数**
->
-> **{dmetar}** 中的 `var.comp` 函数可以用来计算多层次 $$I^2$$。如果你已经安装并加载了 **{dmetar}**，那么这个函数就可以直接使用。若你 **没有** 安装 **{dmetar}**，可以按下面步骤操作：
->
-> 1. 在线查看该函数的[源代码](https://raw.githubusercontent.com/MathiasHarrer/dmetar/master/R/mlm.variance.distribution.R)。
-> 2. 把完整源代码复制并粘贴到 _R_ 控制台（RStudio 左下窗格）中，然后按回车，让 _R_ “学会”这个函数。
-> 3. 确保 **{ggplot2}** 已经安装并加载。
-
-`var.comp` 函数只需要一个已经拟合好的 `rma.mv` 模型作为输入。这里我们把输出保存为 `i2`，然后再用 `summary` 函数打印结果。
-
-```r
+<h3 id="distribution-of-variance-across-levels"><span id="1022-各层级方差的分布"></span><span id="sec-1022"></span><span class="section-number">10.2.2</span> 方差在各水平上的分布<a class="anchor" href="#distribution-of-variance-across-levels" aria-label="链接到 10.2.2 方差在各水平上的分布"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>我们可以通过计算多水平 \(I^2\) 来回答这个问题<span class="citation">（<a href="https://doing-meta.guide/references#ref-cheung2014modeling">Cheung 2014</a>）</span>。在传统Meta分析中，\(I^2\) 表示总变异中不能归因于抽样误差的部分所占的比例，即研究间异质性所占的比例（见第 <a href="https://doing-meta.guide/heterogeneity#i-squared">5.1.2</a> 节）。在三水平模型中，异质性方差分为两部分，一部分来自<strong>簇内</strong>真实效应量的差异，另一部分来自<strong>簇间</strong>变异。因此，这里有两个 \(I^2\) 值，分别表示第 2 水平和第 3 水平的变异占总变异的百分比。</p>
+<aside class="boxdmetar">
+<p><strong>“var.comp”函数</strong></p>
+<p><strong>{dmetar}</strong> 包中的 <code>var.comp</code> 函数可以用来计算多水平 \(I^2\) 值。在计算机上安装并加载 <strong>{dmetar}</strong> 后，即可使用这个函数。如果你<strong>没有</strong>安装 <strong>{dmetar}</strong>，可以按以下步骤操作。</p>
+<ol>
+  <li>在<a href="https://raw.githubusercontent.com/MathiasHarrer/dmetar/master/R/mlm.variance.distribution.R">网上</a>查看该函数的源代码。</li>
+  <li>将完整的源代码复制并粘贴到控制台（RStudio 左下方的窗格）中，然后按回车键，让 <em>R</em> “学会”这个函数。</li>
+  <li>确保已经安装并加载 <strong>{ggplot2}</strong> 包。</li>
+</ol>
+</aside>
+<p><code>var.comp</code> 函数只需要一个已经拟合好的 <code>rma.mv</code> 模型作为输入。我们将输出保存为 <code>i2</code>，然后用 <code>summary</code> 函数打印结果。</p>
+<div class="r-example">
+{% highlight r %}
 i2 <- var.comp(full.model)
 summary(i2)
-```
-
-```
-##         % of total variance    I2
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##         % of total variance    I2
 ## Level 1            1.254966   ---
 ## Level 2           39.525499 39.53
 ## Level 3           59.219534 59.22
-## Total I2: 98.75%
-```
-
-从输出可以看到，总方差中有多少比例归属于三个层级中的每一个。第 1 层的抽样误差方差非常小，大约只占 1%。$$I^2_{\text{Level 2}}$$ 表示簇内异质性所占比例，大约为 40%。而最大的份额落在第 3 层：簇间异质性（在本例中也就是研究间异质性）约占总变异的 59%。
-
-总体来看，这说明第 3 层存在相当显著的研究间异质性。与此同时，我们也看到，总方差中有相当大一部分，超过三分之一，可以由 **研究内部** 的差异来解释。
-
-也可以把这种总方差分布可视化。只需把 `var.comp` 的输出传给 `plot` 函数即可。
-
-```r
+## Total I2: 98.75%</samp></pre>
+</div>
+<p>输出显示了三个水平的方差各占总方差的百分比。第 1 水平的抽样误差方差很小，仅占约 1%。表示簇内异质性方差所占比例的 \(I^2_{\text{Level 2}}\) 则高得多，约为 40%。占比最大的是第 3 水平，簇间异质性（本例中即研究间异质性）占数据总变异的比例为 \(I^2_{\text{Level 3}}=\) 59%。</p>
+<p>总体来看，第 3 水平的研究间异质性较大。不过，我们也看到，<strong>研究内</strong>差异可以解释相当大一部分总方差，所占比例超过三分之一。</p>
+<p>我们还可以用图形展示总方差在各水平上的分布。只需把 <code>var.comp</code> 的输出传给 <code>plot</code> 函数即可。</p>
+<div class="r-example">
+{% highlight r %}
 plot(i2)
-```
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-10/unnamed-chunk-279-1.png"><img src="/assets/reading-notes/dmar-note-10/unnamed-chunk-279-1.png" width="960" height="960" style="width:min(100%,412px)" alt="切尔诺贝利示例中各水平的方差占比" loading="lazy"></a></figure>
 
-![各层级方差分布图](https://doing-meta.guide/Doing_Meta_Analysis_in_R_files/figure-html/unnamed-chunk-279-1.png)
-
-<a id="sec-1023"></a>
-### 10.2.3 模型比较
-
-只有当三层模型比两层模型更好地反映了数据变异时，拟合三层模型才真正有意义。如果我们发现两层模型的拟合程度与三层模型相当，那么就应当遵循 **奥卡姆剃刀原则**：在解释能力相同的前提下，优先选择复杂度更低的两层模型。
-
-幸运的是，**{metafor}** 允许我们把三层模型与“删去一个层级”的模型进行比较。做法是再次使用 `rma.mv`，但这次把某个层级的方差分量固定为 0。这可以通过 `sigma2` 参数实现。我们需要提供一个一般形式为 `c(level 3, level 2)` 的向量：如果某个方差分量需要固定为 0，就写 `0`；如果该参数应由数据估计，则写 `NA`。
-
-在本例中，我们关心的是：把单个效应量嵌套在研究之内，是否真的改善了模型。因此，我们拟合一个把第 3 层方差固定为 0 的模型，也就是把研究间异质性设为零。这相当于拟合一个简单的随机效应模型，并假定所有效应量彼此独立，而我们明知事实并非如此。既然第 3 层被固定为 0，那么 `sigma2` 的输入就是 `c(0, NA)`。我们把结果保存为 `l3.removed`。
-
-```r
+<h3 id="comparing-models"><span id="1023-模型比较"></span><span id="sec-1023"></span><span class="section-number">10.2.3</span> 模型比较<a class="anchor" href="#comparing-models" aria-label="链接到 10.2.3 模型比较"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>只有当三水平模型比两水平模型更好地反映数据中的变异时，拟合三水平模型才有意义。如果我们发现两水平模型与三水平模型的拟合程度相当，就应当遵循<strong>奥卡姆剃刀原则</strong>。两者对数据的解释能力相同，两水平模型更为简单，因此我们优先选择两水平模型。</p>
+<p>好在 <strong>{metafor}</strong> 包允许我们将三水平模型与去掉一个水平后的模型进行比较。为此，我们再次使用 <code>rma.mv</code> 函数，这次把某个水平的方差分量固定为零。具体做法是为 <code>sigma2</code> 参数提供一个一般形式为 <code>c(level 3, level 2)</code> 的向量。要把某个方差分量固定为零，就在向量的相应位置填入 <code>0</code>。如果要根据数据估计该参数，则填入 <code>NA</code>。</p>
+<p>在本例中，值得检验一下将各个效应量嵌套在研究之内是否改善了模型。因此，我们拟合一个将第 3 水平的方差（代表研究间异质性）固定为零的模型。这相当于拟合一个简单的随机效应模型，并假定所有效应量相互独立（尽管我们知道它们并不独立）。由于第 3 水平的方差固定为零，<code>sigma2</code> 的取值就是 <code>c(0, NA)</code>。下面是相应的 <code>rma.mv</code> 函数调用，我们将输出保存为 <code>l3.removed</code>。</p>
+<div class="r-example">
+{% highlight r %}
 l3.removed <- rma.mv(yi = z,
                      V = var.z,
                      slab = author,
@@ -317,13 +249,11 @@ l3.removed <- rma.mv(yi = z,
                      random = ~ 1 | author/es.id,
                      test = "t",
                      method = "REML",
-                     sigma2 = c(0, NA))
+                     sigma2 =  c(0, NA))
 
 summary(l3.removed)
-```
-
-```
-## [...]
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## [...]
 ## Variance Components:
 ##
 ##             estim    sqrt  nlvls  fixed        factor
@@ -331,54 +261,40 @@ summary(l3.removed)
 ## sigma^2.2  0.3550  0.5959     33     no  author/es.id
 ##
 ## Test for Heterogeneity:
-## Q(df = 32) = 4195.8268, p-val < .0001
+## Q(df = 32) = 4195.8268, p-val &lt; .0001
 ##
 ## Model Results:
 ##
 ## estimate      se    tval    pval   ci.lb   ci.ub
-##   0.5985  0.1051  5.6938  <.0001  0.3844  0.8126  ***
-## [...]
-```
-
-从输出可以看出，`sigma^2.1` 确实被成功固定为 0。总体效应的估计值也发生了变化。那么，这个结果是否比三层模型更好呢？要评估这一点，可以使用 `anova` 函数比较两个模型。
-
-```r
+##   0.5985  0.1051  5.6938  &lt;.0001  0.3844  0.8126  ***
+## [...]</samp></pre>
+</div>
+<p>从输出可以看出，<code>sigma^2.1</code> 已按预期固定为零。总体效应也发生了变化。那么，这个结果是否比三水平模型的结果更好呢？要评估这一点，可以使用 <code>anova</code> 函数比较两个模型。</p>
+<div class="r-example">
+{% highlight r %}
 anova(full.model, l3.removed)
-```
-
-```
-##         df   AIC   BIC  AICc logLik   LRT   pval      QE
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##         df   AIC   BIC  AICc logLik   LRT   pval      QE
 ## Full     3 48.24 52.64 49.10 -21.12              4195.82
-## Reduced  2 62.34 65.27 62.76 -29.17 16.10 <.0001 4195.82
-```
+## Reduced  2 62.34 65.27 62.76 -29.17 16.10 &lt;.0001 4195.82</samp></pre>
+</div>
+<p>可以看到，<code>Full</code> 模型（三水平）的拟合确实优于 <code>Reduced</code> 模型（两水平）。三水平模型的 Akaike信息准则（AIC）和贝叶斯信息准则（BIC）都更低，表明该模型的表现更好。比较两个模型的似然比检验（<code>LRT</code>）结果也具有统计学显著性（\(\chi^2_1=\) 16.1，\(p&lt;\) 0.001），同样支持这一结论。</p>
+<p>三水平模型多引入了一个参数（即自由度从 2 增加到 3），因此更为复杂，但从结果来看，这样做似乎是值得的。把数据的嵌套结构纳入模型看来是个不错的选择，这样做改善了我们对合并效应的估计。</p>
+<p>不过请注意，即使三水平模型在拟合上的改善<strong>没有</strong>达到统计学显著性，我们也常常有充分的理由保留三水平结构。尤其是当我们认为三水平模型有坚实的理论依据时，保留这个模型是合理的。</p>
+<p>例如，数据中有些研究贡献了多个效应量，我们<strong>知道</strong>这些效应不可能相互独立。保留嵌套模型是合理的，因为它更准确地反映了数据是如何“生成”的。在本例中，如果 <code>anova</code> 的结果支持两水平模型，我们就会得出结论，认为同一项研究内的效应<strong>大体上</strong>是同质的。不过，即便如此，我们很可能仍会报告三水平模型的结果，因为我们知道三水平模型能更好地反映数据生成过程。</p>
+<p>如果簇变量的重要性尚不明确，情况就有所不同。假设在某个三水平模型中，第 3 水平的簇代表不同的文化区域。如果发现所研究的现象在不同文化之间没有变异，那么去掉第 3 水平、改用两水平模型就完全合理。</p>
 
-我们看到，相比只有两层的 `Reduced` 模型，`Full` 三层模型的拟合确实更好。该模型的 AIC 与 BIC 都更低，说明它表现更优。用于比较两模型的似然比检验（`LRT`）也显著（$$\chi^2_1 = 16.1, p < 0.001$$），同样支持这一结论。
-
-换言之，尽管三层模型多引入了一个参数，也就是自由度从 2 增加到 3，但这部分额外复杂度看起来是值得的。对嵌套数据结构进行建模，很可能改善了我们对合并效应的估计。
-
-不过请注意，即便三层模型 **没有** 显著优于两层模型，也常常仍然有充分理由保留三层结构。尤其是当我们相信三层结构具有坚实的理论依据时，更是如此。
-
-例如，当数据中包含一项研究贡献多个效应量的情况时，我们 **知道** 这些效应不可能彼此独立。因此，保留嵌套模型仍然是合理的，因为它更贴近数据真正的“生成机制”。假如我们这个例子中的 `anova` 结果支持两层模型，我们大概会得出这样的结论：同一研究内部的效应总体上 **大体** 是同质的。但即便如此，我们很可能仍会报告三层模型的结果，因为它更准确地反映了数据生成过程。
-
-当第 3 层簇变量的重要性并不明确时，情况就有所不同。比如说，在某个三层模型中，第 3 层簇代表不同文化区域。如果我们发现所研究的现象在文化之间根本没有差异，那么删除第三层、改用两层模型就是完全合理的。
-
-<a id="sec-103"></a>
-## 10.3 三层模型中的亚组分析
-
-一旦三层模型建立好，我们也可以进一步考察总体效应的潜在调节变量。前面我们已经学到，亚组分析可以表达为带有虚拟变量预测项的元回归模型。类似地，我们也可以把回归项加入“多层次”模型中，从而得到一个 **三层混合效应模型**：
-
-$$
+<h2 id="three-level-subgroup"><span id="103-三层模型中的亚组分析"></span><span id="sec-103"></span><span class="section-number">10.3</span> 三水平模型中的亚组分析<a class="anchor" href="#three-level-subgroup" aria-label="链接到 10.3 三水平模型中的亚组分析"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>建立三水平模型后，我们还可以考察哪些变量可能调节总体效应。前面我们已经学过，亚组分析可以表示为一个Meta回归模型，其中的预测变量采用哑变量编码（第 <a href="https://doing-meta.guide/metareg#the-metareg-model">8.1</a> 节）。同样，在“多水平”模型中加入回归项，就能得到一个<strong>三水平混合效应模型</strong>。</p>
+<div class="formula" id="eq:mlm8">\begin{equation}
 \hat\theta_{ij} = \theta + \beta x_i + \zeta_{(2)ij} + \zeta_{(3)j} + \epsilon_{ij}
 \tag{10.8}
-$$
-
-其中，$$\theta$$ 是截距，$$\beta$$ 是预测变量 $$x$$ 的回归系数。当我们把 $$x_i$$ 替换为虚拟变量时，就得到一个可用于亚组分析的模型；若 $$x$$ 是连续变量，上式则表示一个三层元回归模型。
-
-在 `rma.mv` 中，分类或连续预测变量都可以通过 `mods` 参数指定。这个参数需要一个以波浪线 `~` 开头的公式，后面接预测变量名称。也可以通过同时提供多个预测变量（例如 `~ var1 + var2`）来拟合多元元回归。
-
-在我们的 `Chernobyl` 示例中，我们想考察：相关系数是否会随着样本总体辐射暴露水平的不同而改变（低、中或高）。这些信息就存放在数据集的 `radiation` 列中。下面的代码可以拟合一个三层调节变量模型：
-
-```r
+\end{equation}</div>
+<p>其中，\(\theta\) 是截距，\(\beta\) 是预测变量 \(x\) 的回归系数。用哑变量替换 \(x_i\)（第 <a href="https://doing-meta.guide/metareg#the-metareg-model">8.1</a> 节），就得到一个可用于亚组分析的模型。若 \(x\) 是连续变量，上式则表示一个三水平Meta回归模型。</p>
+<p>在 <code>rma.mv</code> 中，分类预测变量和连续预测变量都可以通过 <code>mods</code> 参数指定。这个参数需要一个公式，以波浪号（<code>~</code>）开头，后接预测变量名。还可以指定多个预测变量（如 <code>~ var1 + var2</code>），进行多元Meta回归。</p>
+<p>在 <code>Chernobyl</code> 这个例子中，我们想考察相关系数是否因研究样本的总体辐射暴露水平（低、中或高）而异。数据集的 <code>radiation</code> 列记录了这一信息。我们可以用下面的代码拟合三水平调节变量模型。</p>
+<div class="r-example">
+{% highlight r %}
 mod.model <- rma.mv(yi = z, V = var.z,
                     slab = author, data = Chernobyl,
                     random = ~ 1 | author/es.id,
@@ -386,10 +302,8 @@ mod.model <- rma.mv(yi = z, V = var.z,
                     mods = ~ radiation)
 
 summary(mod.model)
-```
-
-```
-## [...]
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## [...]
 ## Test of Moderators (coefficients 2:3):
 ## F(df1 = 2, df2 = 28) = 0.4512, p-val = 0.6414
 ##
@@ -398,355 +312,288 @@ summary(mod.model)
 ## intrcpt             0.58  0.36   1.63  0.11  -0.14  1.32
 ## radiationlow       -0.19  0.40  -0.48  0.63  -1.03  0.63
 ## radiationmedium     0.20  0.54   0.37  0.70  -0.90  1.31
-## [...]
-```
+## [...]</samp></pre>
+</div>
+<p>首先要看的是 <code>Test of Moderators</code>。结果显示，\(F_{2, 28}=\) 0.45，\(p=\) 0.64，表明亚组间的差异无统计学意义。</p>
+<p><code>Model Results</code> 按Meta回归的形式列出结果，因此不能直接把其中的估计值当作各亚组的合并效应量。</p>
+<p>第一个值是截距（<code>intrcpt</code>），表示高辐射暴露组的 \(z\) 值（\(z=\) 0.58）。将低暴露组和中暴露组各自的 <code>estimate</code> 值分别加到截距上，就能得到这两组的效应。因此，低暴露组的效应为 \(z\) = 0.58 - 0.19 = 0.39，中暴露组的效应为 \(z\) = 0.58 + 0.20 = 0.78。</p>
+<aside class="boxreport">
+<p><strong>如何报告三水平（调节变量）模型的结果</strong></p>
+<p>报告三水平模型的结果时，除了合并效应外，至少还应报告各方差分量的估计值。<code>rma.mv</code> 函数用 \(\sigma^2_1\) 和 \(\sigma^2_2\) 分别表示第 3 水平和第 2 水平的随机效应方差。</p>
+<p>不过，报告方差估计值时，用 \(\tau^2_{\text{Level 3}}\) 和 \(\tau^2_{\text{Level 2}}\) 可能更合适，因为这能明确表明我们讨论的是<strong>各研究真实效应</strong>的方差，即异质性方差。同时报告多水平 \(I^2\) 值也有道理。只要先解释清楚这些指标的含义，读者就更容易解读结果。</p>
+<p>如果你用 <code>anova</code> 比较了模型，至少可以报告似然比检验的结果。调节变量分析的结果可以整理成表格，形式可参照第 <a href="https://doing-meta.guide/subgroup#subgroup-R">7.3</a> 节。对于本例，可以这样报告结果。</p>
+<blockquote>
+<p><em>“三水平Meta分析模型得到的合并相关系数为 \(r=\) 0.48（95% CI 为 0.25–0.66，\(p\) &lt; 0.001）。估计得到的方差分量分别为 \(\tau^2_{\text{Level 3}}=\) 0.179 和 \(\tau^2_{\text{Level 2}}=\) 0.119。这意味着，总变异中有 \(I^2_{\text{Level 3}}=\) 58.22% 可归因于簇间异质性，有 \(I^2_{\text{Level 2}}=\) 31.86% 可归因于簇内异质性。我们发现，与将第 3 水平的异质性限定为零的两水平模型相比，三水平模型拟合得更好，差异有统计学意义（\(\chi^2_1=\) 16.10，\(p\) &lt; 0.001）。”</em></p>
+</blockquote>
+</aside>
 
-首先要看的，是 `Test of Moderators`。我们看到 $$F_{2, 28} = 0.45$$，对应的 $$p = 0.64$$，这说明不同亚组之间并不存在显著差异。
+<h2 id="rve"><span id="104-稳健方差估计"></span><span id="sec-104"></span><span class="section-number">10.4</span> 稳健方差估计<a class="anchor" href="#rve" aria-label="链接到 10.4 稳健方差估计"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>前面几节介绍了三水平Meta分析模型，以及如何用这类模型描述数据中效应量之间的依赖关系。“传统”Meta分析假定所有效应量都完全独立。相比之下，我们刚才拟合的分层模型显然更能反映这个数据集的结构。但它仍然是对<strong>现实的简化</strong>。在实际研究中，效应量之间的依赖关系往往比目前的嵌套模型所能描述的<strong>更复杂</strong>。</p>
+<p>回到 <code>Chernobyl</code> 数据集就能看出这一点。大多数研究都提供了多个效应量，但<strong>原因</strong>却<strong>因研究而异</strong>。有些研究比较了不同目标人群中的辐射效应，因此报告了多个效应量。另一些研究对同一样本采用了不同的方法，因而也提供了多个效应量。</p>
+<p>如果同一项研究中的多个效应量来自同一样本，我们就会预期它们的抽样误差（即第 <a href="#multilevel-nature">10.1</a> 节公式（10.7）和第 <a href="#three-level-subgroup">10.3</a> 节公式（10.8）中的 \(\epsilon_{ij}\) 项）彼此<strong>相关</strong>。然而，我们的三水平模型尚未考虑这一点。前面的模型假定，在同一个簇或同一项研究中，抽样误差之间的相关系数为零，因而协方差也为零。换句话说，模型假定，同一个簇或同一项研究<strong>内部</strong>的效应量估计彼此<strong>独立</strong>。</p>
+<figure id="fig:multilevel3"><a href="/assets/reading-notes/dmar-note-10/multilevel-model3_col_sep.png"><img src="/assets/reading-notes/dmar-note-10/multilevel-model3_col_sep.png" width="2872" height="1576" style="width:min(100%,749px)" alt="三水平模型对簇内效应量独立性的假设" loading="lazy"></a><figcaption>图 10.2　原始的三水平（分层）模型假定，同一项研究或同一个簇内的效应量估计彼此独立。</figcaption></figure>
+<p>因此，本节将花些时间介绍一种扩展的三水平结构，即<strong>相关且分层效应</strong>（CHE）模型<span class="citation">（<a href="https://doing-meta.guide/references#ref-pustejovsky2021meta">J. E. Pustejovsky and Tipton 2021</a>）</span>。与前面的三水平（分层）模型一样，CHE 模型允许我们根据某些共同特征，把多个效应量归入更大的簇。例如，这些效应量可能来自同一项研究、同一个工作团队或同一个文化区域等。</p>
+<p>此外，这个模型还明确考虑到，簇内的一些效应量可能来自同一样本（例如进行了多次测量），因此它们的抽样误差彼此相关。在许多实际情形下，CHE 模型应该是一个<strong>很好的起点</strong>，尤其是当数据中的依赖结构较为复杂，或我们只了解其中一部分时<span class="citation">（<a href="https://doing-meta.guide/references#ref-pustejovsky2021meta">J. E. Pustejovsky and Tipton 2021</a>）</span><sup id="fnref51"><a href="#fn51" role="doc-noteref" aria-label="脚注 51">51</a></sup>。</p>
+<p>除了 CHE 模型，我们还会讨论Meta分析中的<strong>稳健方差估计</strong>（RVE）<span class="citation">（<a href="https://doing-meta.guide/references#ref-hedges2010robust">L. Hedges, Tipton, and Johnson 2010</a>，<a href="https://doing-meta.guide/references#ref-tipton2015small">Tipton and Pustejovsky 2015</a>，<a href="https://doing-meta.guide/references#ref-tipton2015small2">Tipton 2015</a>）</span>。过去，人们经常使用这组方法来处理Meta分析中相互依赖的效应量。RVE 的核心是所谓的<strong>三明治估计量</strong>。将这一估计量与 CHE 模型或其他Meta分析模型结合使用，即使所选模型未能完全刻画数据中复杂的依赖结构，我们仍能得到稳健的置信区间和 \(p\) 值。</p>
+<p>因此，在拟合第一个 CHE 模型之前，我们先概括地了解一下Meta分析中的 RVE 和三明治估计量，看看后者为什么有个如此令人垂涎的名字。</p>
 
-`Model Results` 的呈现方式属于元回归框架，因此我们不能直接从这里读出各亚组内部的合并效应量。
-
-第一个值，也就是截距（`intrcpt`），表示当总体辐射暴露水平为高时的 $$z$$ 值（$$z = 0.58$$）。低暴露组和中暴露组的效应，则需要把它们各自的 `estimate` 加到截距上。因此，低暴露组的效应是 $$z = 0.58 - 0.19 = 0.39$$，中等暴露组的效应则是 $$z = 0.58 + 0.20 = 0.78$$。
-
-> **如何报告三层（调节）模型的结果**
->
-> 报告三层模型结果时，除了合并效应外，至少还应报告估计得到的方差分量。`rma.mv` 用 $$\sigma^2_1$$ 和 $$\sigma^2_2$$ 分别表示第 3 层和第 2 层的随机效应方差。
->
-> 不过在正式撰写结果时，使用 $$\tau^2_{\text{Level 3}}$$ 与 $$\tau^2_{\text{Level 2}}$$ 往往更合适，因为这样更明确地表明我们讨论的是 **真实（研究）效应** 的方差，也就是异质性方差。如果同时报告多层次 $$I^2$$ 值，也会更便于读者理解，当然前提是你先解释清楚这些指标所表示的含义。
->
-> 如果你使用了 `anova` 做模型比较，那么至少应报告似然比检验的结果。调节变量分析的结果，则可以像前面亚组分析章节中那样整理成表格。对于我们这个例子，一种可能的写法如下：
->
-> “基于三层 Meta 分析模型得到的合并相关为 $$r = 0.48$$（95%CI：0.25-0.66；$$p < 0.001$$）。估计得到的方差分量分别为 $$\tau^2_{\text{Level 3}} = 0.179$$ 与 $$\tau^2_{\text{Level 2}} = 0.119$$。这意味着，总变异中的 $$I^2_{\text{Level 3}} = 58.22\%$$ 可归因于簇间异质性，而 $$I^2_{\text{Level 2}} = 31.86\%$$ 可归因于簇内异质性。我们发现，三层模型相比于将第 3 层异质性限制为 0 的两层模型，拟合显著更优（$$\chi^2_1 = 16.10; p < 0.001$$）。”
-
-<a id="sec-104"></a>
-## 10.4 稳健方差估计
-
-前面几节中，我们介绍了三层 Meta 分析模型，以及如何利用它处理数据中效应量之间的依赖。刚才拟合的分层模型显然比把所有效应量都看作完全独立的“传统”Meta 分析，更能反映数据的真实结构。但它仍然只是对现实的 **简化**。在实际研究中，效应量之间的依赖往往比我们的嵌套模型所能捕捉的关系 **更复杂**。
-
-回到 `Chernobyl` 数据集就能看出这一点。大多数研究都报告了多个效应量，但这些重复效应量出现的 **原因** 在不同研究之间并不相同。有的研究比较了不同目标人群中的辐射效应，因此报告了多个效应量；另一些研究则是在同一样本上使用了不同测量方法，因此同样产生了多个效应量。
-
-当同一研究中的多个效应量基于同一样本时，我们通常预期它们的抽样误差会彼此 **相关**。但这一点还没有被前面的三层模型纳入。此前的模型实际上假定：在同一簇或研究内部，抽样误差之间的相关（从而协方差）为 0。换句话说，它假定同一研究内部的效应量估计彼此 **独立**。
-
-![原始三层（分层）模型假定研究或簇内部的效应量估计彼此独立。](https://doing-meta.guide/images/multilevel-model3_col_sep.png)
-
-*图 10.2：原始三层（分层）模型假定研究或簇内部的效应量估计彼此独立。*
-
-因此，在这一节中，我们将介绍一种扩展的三层结构，即所谓的 **相关且分层效应（CHE）模型**（Correlated and Hierarchical Effects model）。和前面的分层三层模型一样，CHE 模型同样允许我们基于某种共同特征，把多个效应量归并为更大的簇，例如它们来自同一研究、同一工作团队、同一文化区域等。
-
-但除此之外，这个模型还显式考虑到：同一簇内部有些效应量可能基于同一样本（例如进行了多次测量），因此它们的抽样误差会相关。在许多实际情形下，CHE 模型都应当被视为一个 **很好的起点**，尤其当数据中的依赖结构比较复杂，或者我们只知道其中的一部分时。
-
-补充说明：Pustejovsky 和 Tipton 还提供了一棵决策树，用来判断 CHE 模型在什么情况下合适，你可以参考其论文中的 [Figure 1](https://link.springer.com/content/pdf/10.1007/s11121-021-01246-3.pdf)。这棵决策树可以帮助你判断：对于当前数据，CHE 模型是否是最合理的工作模型，或者是否应选择别的依赖结构假设。
-
-除了 CHE 模型之外，我们还会讨论在 Meta 分析中广泛使用的 **稳健方差估计**（Robust Variance Estimation, RVE）。这是一组在过去经常用于处理 Meta 分析中依赖效应量的方法。RVE 的核心围绕一个被称为 **三明治估计量**（Sandwich estimator）的工具展开。无论是结合 CHE 模型，还是结合其他 Meta 分析模型，它都可以帮助我们得到稳健的置信区间和 $$p$$ 值；即使我们选择的模型并没有完美刻画数据中复杂的依赖结构，也仍然如此。
-
-因此，在拟合第一个 CHE 模型之前，我们先整体了解一下 Meta 分析中的 RVE 和三明治估计量，并看看它为什么会有这样一个“令人垂涎”的名字。
-
-<a id="sec-1041"></a>
-### 10.4.1 三明治型方差估计量
-
-在已发表的 Meta 分析研究中，“稳健方差估计”这个术语有时会被以一种有点奇怪的方式使用，仿佛它是一种 **只适用于** 带有依赖效应量的 Meta 分析数据的特殊方法。事实恰恰相反。稳健方差估计量最初是为 **常规回归模型** 开发的方法，用于计算回归系数 $$\hat\beta$$ 的方差。
-
-之所以称它为“稳健”估计量，是因为即便线性模型的常规假设不完全成立，它仍然能给出渐近标准误的 **一致估计**。这些常规假设之一就是残差方差齐性，也就是 **同方差性**（homoskedasticity）。而回归系数方差的稳健估计非常关键：方差估计的平方根，就是回归系数的 **标准误**，即 $$\sqrt{V_{\hat\beta}} = SE_{\hat\beta}$$；它直接影响到置信区间和 $$p$$ 值的计算，因此会影响我们最终从模型中做出的推断。
-
-我们这里介绍的稳健方差估计量，只是常规回归中原始方法的一个 **特殊版本**。Hedges、Tipton 和 Jackson 提出了一种适用于 **带有依赖效应量的元回归模型** 的 RVE 方法，而这一方法近年来又得到了进一步扩展。
-
-要理解它，我们首先需要再次看一下元回归模型的公式。从概念上说，这个公式与前面章节中介绍的元回归方程非常相似。这里只是把它改写成 **矩阵记号**：
-
-$$
-\boldsymbol{T}_j = \boldsymbol{X}_j \boldsymbol{\beta} + \boldsymbol{u}_j + \boldsymbol{e}_j
+<h3 id="sandwich"><span id="1041-三明治型方差估计量"></span><span id="sec-1041"></span><span class="section-number">10.4.1</span> 三明治型方差估计量<a class="anchor" href="#sandwich" aria-label="链接到 10.4.1 三明治型方差估计量"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>在已发表的Meta分析中，“稳健方差估计”这个术语有时用得有些特别，容易让人误以为这种方法<strong>只适用于</strong>效应量相互依赖的Meta分析数据。其实恰恰相反，稳健方差估计量最初是为<strong>常规回归模型</strong>开发的，用来计算回归系数 \(\hat\beta\) 的方差<span class="citation">（例如，见 <a href="https://doing-meta.guide/references#ref-aronow2019foundations">Aronow and Miller 2019，第 4.2.2 节</a>）</span>。</p>
+<p>之所以称它为“稳健”估计量，是因为即使线性模型的常规假设不成立<sup id="fnref52"><a href="#fn52" role="doc-noteref" aria-label="脚注 52">52</a></sup>，它仍能给出渐近标准误的<strong>一致估计</strong>。在回归模型中，稳健地估计系数的方差至关重要。我们用方差估计值<sup id="fnref53"><a href="#fn53" role="doc-noteref" aria-label="脚注 53">53</a></sup>计算回归系数估计值的<strong>置信区间</strong>和 \(p\) 值，因此它直接影响我们根据模型作出的推断。</p>
+<p>这里介绍的稳健方差估计量只是“普通”回归模型原有方法的一个<strong>特殊版本</strong>。Hedges、Tipton 和 Jackson<span class="citation">（<a href="https://doing-meta.guide/references#ref-hedges2010robust">2010</a>）</span> 对 RVE 作了调整，使其适用于效应量相互依赖的<strong>Meta回归模型</strong>。近几年，这一方法又得到了进一步扩展。</p>
+<p>要理解这一方法，我们先来回顾一下Meta回归的公式。从概念上说，这个公式与第 <a href="https://doing-meta.guide/metareg#the-metareg-model">8.1</a> 节中的公式（8.2）非常相似。这里只是换用<strong>矩阵记号</strong>来表示<sup id="fnref54"><a href="#fn54" role="doc-noteref" aria-label="脚注 54">54</a></sup>。</p>
+<div class="formula" id="eq:mlm9">\begin{equation}
+\boldsymbol{T}_{j}=\boldsymbol{X}_{j}\boldsymbol{\beta} + \boldsymbol{u}_j +\boldsymbol{e}_j
 \tag{10.9}
-$$
-
-这个公式的含义很简单：$$\boldsymbol{T}$$ 中的若干效应量，是由协变量矩阵 $$\boldsymbol{X}$$ 与回归系数 $$\boldsymbol{\beta}$$ 共同预测得到的；除此之外，模型还包含抽样误差 $$\boldsymbol{e}_j$$，以及每项研究的随机效应 $$\boldsymbol{u}_j$$，因此它构成了一个混合效应元回归模型。
-
-这里特别值得注意的是公式中的下标 $$j$$，以及变量全部用 **粗体** 表示。这说明：数据集中每个研究或簇 $$j$$ 都可能贡献不止一个效应量。设某项研究 $$j$$ 中共有 $$n_j$$ 个效应量，那么该研究中的效应量可以写成如下列向量：$$\boldsymbol{T}_j = (T_{j,1}, \dots, T_{j,n_j})^\top$$。类似地，$$\boldsymbol{X}_j$$ 是研究 $$j$$ 的 **设计矩阵**（design matrix），其中包含了该研究内所有效应量对应的协变量取值：
-
-$$
+\end{equation}</div>
+<p>这个公式的含义很简单。要预测 \(\boldsymbol{T}\) 中的若干效应量，可以使用回归系数 \(\beta\) 及其在 \(\boldsymbol{X}\) 中对应的协变量。公式还表明，除了抽样误差（用 \(\boldsymbol{e}_j\) 表示）外，每项研究还有随机效应（用 \(\boldsymbol{u}_j\) 表示），因此我们得到的是一个（混合效应）Meta回归模型。</p>
+<p>这里特别值得注意的是公式中的下标 \(j\)。这些下标和公式中的<strong>粗体</strong>字母一起表明，数据集中的每项研究或每个簇 \(j\) 都可以提供多个效应量。设 \(n_j\) 是某项研究 \(j\) 提供的效应量个数，那么 \(j\) 中的效应量就可以写成公式中的列向量 \(\boldsymbol{T}_j = (T_{j,1}, \dots, T_{j,{n_j}})^\top\)。同样，\(\boldsymbol{X}_j\) 是包含研究 \(j\) 中各协变量取值的<strong>设计矩阵</strong>。</p>
+<div class="formula" id="eq:mlm10">\begin{equation}
 \boldsymbol{X}_j =
 \begin{bmatrix}
- x_{1,1}    & \cdots & x_{1,p}    \\
- \vdots     & \ddots & \vdots     \\
- x_{n_j,1}  & \cdots & x_{n_j,p}
+x_{1,1}    &amp; \cdots &amp; x_{1,p}    \\
+\vdots     &amp; \ddots &amp; \vdots     \\
+x_{n_j,1}  &amp; \cdots &amp; x_{n_j,p}
 \end{bmatrix}
 \tag{10.10}
-$$
-
-其中，$$p-1$$ 是协变量总数。向量 $$\boldsymbol{\beta} = (\beta_1, \dots, \beta_p)^\top$$ 不带下标 $$j$$，因为我们假定这些回归系数在所有研究之间都是固定的。
-
-补充说明：在线性回归中，**设计矩阵**（或模型矩阵）包含了用于估计回归系数的全部协变量取值。最简单的理解方式，是把它看作一个“协变量数据框”，只不过第一列额外加了一列全为 1 的数，用来拟合回归截距。假设我们的元回归中有三个协变量，而数据集中第 4 项研究贡献了 3 个效应量，那么它的设计矩阵可能写成：
-
-$$
-\boldsymbol{X}_4 =
+\end{equation}</div>
+<p>其中，\(p-1\) 是协变量总数<sup id="fnref55"><a href="#fn55" role="doc-noteref" aria-label="脚注 55">55</a></sup>。我们要估计的回归系数向量 \(\boldsymbol{\beta} = (\beta_1, \dots, \beta_{p})^\top\) 不带下标 \(j\)，因为我们假定这一向量在所有研究中都保持不变。</p>
+<p>总的来说，这种记号突出显示了数据的结构。当每项研究可以提供多个效应量时，整个数据集就像是把若干个较小的数据集<strong>上下堆叠</strong>起来。下式中，\(J\) 表示数据集中研究或簇的总数。</p>
+<div class="formula" id="eq:mlm11">\begin{equation}
 \begin{bmatrix}
- 1 & 4.5 & 0 & 2 \\
- 1 & 7.3 & 1 & 2 \\
- 1 & 2.4 & 0 & 2
-\end{bmatrix}
-$$
-
-总体来看，这种记号强调了一个事实：当研究可以贡献多个效应量时，我们的数据其实像是若干个较小的数据集 **纵向堆叠** 在一起；其中 $$J$$ 表示数据中研究或簇的总数：
-
-$$
-\begin{bmatrix}
- \boldsymbol{T}_1 \\
- \boldsymbol{T}_2 \\
- \vdots \\
- \boldsymbol{T}_J
+\boldsymbol{T}_1 \\
+\boldsymbol{T}_2 \\
+\vdots \\
+\boldsymbol{T}_J
 \end{bmatrix}
 =
 \begin{bmatrix}
- \boldsymbol{X}_1 \\
- \boldsymbol{X}_2 \\
- \vdots \\
- \boldsymbol{X}_J
+\boldsymbol{X}_1 \\
+\boldsymbol{X}_2 \\
+\vdots \\
+\boldsymbol{X}_J
 \end{bmatrix}
 \boldsymbol{\beta}
 +
 \begin{bmatrix}
- \boldsymbol{u}_1 \\
- \boldsymbol{u}_2 \\
- \vdots \\
- \boldsymbol{u}_J
+\boldsymbol{u}_1 \\
+\boldsymbol{u}_2 \\
+\vdots \\
+\boldsymbol{u}_J
 \end{bmatrix}
 +
 \begin{bmatrix}
- \boldsymbol{e}_1 \\
- \boldsymbol{e}_2 \\
- \vdots \\
- \boldsymbol{e}_J
+\boldsymbol{e}_1 \\
+\boldsymbol{e}_2 \\
+\vdots \\
+\boldsymbol{e}_J
 \end{bmatrix}.
 \tag{10.11}
-$$
-
-基于这个公式，我们可以估计元回归系数 $$\boldsymbol{\hat\beta}$$。而要计算这些系数的置信区间并进行显著性检验，我们就需要估计它们的方差 $$\boldsymbol{V_{\hat\beta}}$$。这可以通过稳健抽样方差估计量来实现，其公式如下：
-
-$$
-\boldsymbol{V}^{\text{R}}_{\boldsymbol{\hat\beta}} =
+\end{equation}</div>
+<p>根据这个公式，我们可以估计Meta回归系数 \(\boldsymbol{\hat\beta}\)。要计算这些系数的置信区间并进行显著性检验，就需要估计它们的方差 \(\boldsymbol{V_{\hat\beta}}\)。我们可以使用下面的稳健抽样方差估计量来估计这一方差<span class="citation">（<a href="https://doing-meta.guide/references#ref-hedges2010robust">L. Hedges, Tipton, and Johnson 2010</a>，<a href="https://doing-meta.guide/references#ref-pustejovsky2021meta">J. E. Pustejovsky and Tipton 2021</a>，补充材料 S1）</span>。</p>
+<div class="formula" id="eq:mlm12">\begin{equation}
+\scriptsize\boldsymbol{V}^{\text{R}}_{\boldsymbol{\hat\beta}} =
 \left(\sum^J_{j=1}\boldsymbol{X}_j^\top\boldsymbol{W}_j\boldsymbol{X}_j \right)^{-1}
 \left(\sum^J_{j=1}\boldsymbol{X}_j^\top\boldsymbol{W}_j \boldsymbol{A}_j\Phi_j \boldsymbol{A}_j \boldsymbol{W}_j \boldsymbol{X}_j \right)
 \left(\sum^J_{j=1}\boldsymbol{X}_j^\top\boldsymbol{W}_j\boldsymbol{X}_j \right)^{-1}
 \tag{10.12}
-$$
+\end{equation}</div>
+<p>这个公式看起来相当复杂，你无须理解其中的每一个细节。眼下重要的是它的<strong>结构</strong>和其中的几种<strong>“配料”</strong>。</p>
+<p>首先，我们看到公式由三部分组成。左右两边括号里的部分完全相同，中间夹着另一部分。它看起来就像一个三明治，外面两层是“面包”，中间是“肉”。这就是<strong>“三明治估计量”</strong>这个名称的由来。公式中的关键“配料”是 \(\boldsymbol{\Phi}_j\)、\(\boldsymbol{W}_j\) 和 \(\boldsymbol{A}_j\) 这三个矩阵。</p>
+<ul>
+  <li>第一个矩阵 \(\boldsymbol{\Phi}_j=\text{Var}(\boldsymbol{u}_j +\boldsymbol{e}_j)\) 是一个有 \(n_j\) 行、\(n_j\) 列的方差–协方差矩阵。它描述了某项研究 \(j\) 中效应量之间<strong>真实的依赖结构</strong><span class="citation">（<a href="https://doing-meta.guide/references#ref-pustejovsky2021meta">J. E. Pustejovsky and Tipton 2021</a>，补充材料 S1）</span>。遗憾的是，我们很少知道一项研究内的效应量究竟如何相关、相关程度有多大。要了解Meta分析中<strong>所有</strong>研究的这些情况就更难了。因此，我们有必要在模型中作一些简化假设<sup id="fnref56"><a href="#fn56" role="doc-noteref" aria-label="脚注 56">56</a></sup>。例如，CHE 模型假定同一项研究中效应量之间的<strong>相关系数已知</strong>，记为 \(\rho\)，而且 \(\rho\) 在每项研究内部都保持不变，在各项研究中也取相同的值<span class="citation">（“抽样相关系数恒定”假设，见 <a href="https://doing-meta.guide/references#ref-pustejovsky2021meta">J. E. Pustejovsky and Tipton 2021</a>）</span>。</li>
+  <li>矩阵 \(\boldsymbol{W}_j\) 包含各效应量的<strong>权重</strong>。前面几章（见第 <a href="https://doing-meta.guide/pooling-es#fem">4.1.1</a> 节和第 <a href="https://doing-meta.guide/metareg#metareg-model-fit">8.1.3</a> 节）已经介绍过，合并效应量之前，需要考虑各效应量估计值的精确度。最优的做法是取方差–协方差矩阵的逆，即令 \(\boldsymbol{W}_j = \boldsymbol{\Phi}^{-1}_j\)。如前所述，\(\boldsymbol{\Phi}_j\) 的真实值几乎总是未知的，因此我们使用基于模型得到的估计值 \((\boldsymbol{\hat\Phi}_j)^{-1}\)<sup id="fnref57"><a href="#fn57" role="doc-noteref" aria-label="脚注 57">57</a></sup>。</li>
+  <li>最后一部分 \(\boldsymbol{A}_j\) 是一个<strong>调整矩阵</strong>。即使Meta分析纳入的研究较少<span class="citation">（例如不超过 40 项，见 <a href="https://doing-meta.guide/references#ref-hedges2010robust">L. Hedges, Tipton, and Johnson 2010</a>，<a href="https://doing-meta.guide/references#ref-tipton2015small">Tipton and Pustejovsky 2015</a>）</span>，这个矩阵也能确保估计量给出有效的结果。推荐使用基于减小偏倚的线性化方法（即<strong>“CR2”法</strong>）的调整矩阵<span class="citation">（<a href="https://doing-meta.guide/references#ref-tipton2015small">Tipton and Pustejovsky 2015</a>）</span><sup id="fnref58"><a href="#fn58" role="doc-noteref" aria-label="脚注 58">58</a></sup>。</li>
+</ul>
 
-这个公式看起来确实相当复杂，而且你并不需要理解其中每一个细节。眼下真正重要的，是它的 **结构** 以及其中几个关键“配料”。
-
-首先，我们看到这个公式是一个三段式结构：左边和右边的括号内容完全相同，中间夹着另一部分。它看起来就像一个三明治，外层是“面包”，中间是“夹心”，这也正是它被称为 **三明治估计量** 的原因。公式中真正关键的“配料”，则是矩阵 $$\boldsymbol{\Phi}_j$$、$$\boldsymbol{W}_j$$ 和 $$\boldsymbol{A}_j$$：
-
-- 第一个矩阵 $$\boldsymbol{\Phi}_j = \text{Var}(\boldsymbol{u}_j + \boldsymbol{e}_j)$$ 是一个 $$n_j \times n_j$$ 的方差-协方差矩阵。它描述的是某项研究 $$j$$ 中效应量之间 **真实的依赖结构**。遗憾的是，我们很少真正知道同一研究内部效应量之间究竟以何种方式、在何种程度上相互相关；更不用说对 Meta 分析中的 **所有** 研究都了如指掌。因此，模型中通常必须做若干简化假设。举例来说，在 Hedges、Tipton 和 Jackson 的原始做法中，$$\boldsymbol{\Phi}_j$$ 会被模型残差的叉积 $$\boldsymbol{e}_j \boldsymbol{e}_j^\top$$ 所替代，因为这部分信息是现成可得的。它当然只是对真实依赖结构的一个粗略估计，但当 Meta 分析中的研究数足够多时，可以作为一种“最佳猜测”。而 CHE 模型则假定：同一研究内效应量之间存在一个 **已知相关系数** $$\rho$$，而且这一 $$\rho$$ 在各研究内、各研究之间都保持相同，这就是所谓的 “constant sampling correlation” 假设。
-
-- $$\boldsymbol{W}_j$$ 矩阵包含每个效应量的 **权重**。前面几章中我们已经学过，只有先考虑效应量估计的精确性，才可能合理地对它们进行合并。最优的做法是取方差的倒数，也就是令 $$\boldsymbol{W}_j = \boldsymbol{\Phi}^{-1}_j$$。但正如前面提到的，$$\boldsymbol{\Phi}_j$$ 的真实值几乎从来不可得，因此实践中使用的是基于模型得到的估计值 $$(\boldsymbol{\hat\Phi}_j)^{-1}$$。补充说明：Hedges、Tipton 和 Jackson 的原始方法使用的是另一套近似有效的、经过简化的对角权重矩阵。
-
-- 最后一部分 $$\boldsymbol{A}_j$$ 是一个 **调整矩阵**。它的作用是：即便 Meta 分析中研究数量较少（比如 40 项或更少），估计量仍能给出有效结果。通常推荐采用基于 bias-reduced linearization 的 **CR2 方法**。CR2 调整矩阵可写为：
-
-$$
-\boldsymbol{A}^{\text{CR2}}_j =
-\boldsymbol{W}_j^{-1/2}
-\left\{
-\boldsymbol{W}_j^{-1/2}
-\left[
-\boldsymbol{W}_j^{-1}
-- \boldsymbol{X}_j
-\left(\sum^J_{j=1}\boldsymbol{X}_j^\top\boldsymbol{W}_j\boldsymbol{X}_j \right)^{-1}
-\boldsymbol{X}_j^\top
-\right]
-\boldsymbol{W}_j^{-1/2}
-\right\}^{-1/2}
-\boldsymbol{W}_j^{-1/2}.
-$$
-
-这个表达式包含了对权重矩阵 $$\boldsymbol{W}_j$$ 的对称平方根计算。
-
-<a id="sec-1042"></a>
-### 10.4.2 在稳健方差估计下拟合 CHE 模型
-
-现在，是时候在 _R_ 中拟合我们的第一个相关且分层效应模型，并利用稳健方差估计来降低模型设定错误的风险了。和前面一样，我们仍然使用 **{metafor}** 中的 `rma.mv` 函数来拟合模型。不过，这次还需要 **{clubSandwich}** 包提供的一些附加函数，因此请先安装并加载该包。
-
-```r
+<h3 id="fit-rve"><span id="1042-在稳健方差估计下拟合-che-模型"></span><span id="sec-1042"></span><span class="section-number">10.4.2</span> 使用稳健方差估计拟合 CHE 模型<a class="anchor" href="#fit-rve" aria-label="链接到 10.4.2 使用稳健方差估计拟合 CHE 模型"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>现在，我们来用 <em>R</em> 拟合第一个相关且分层效应模型，同时利用稳健方差估计减轻模型设定错误对统计推断的影响。和前面一样，我们可以用 <strong>{metafor}</strong> 包中的 <code>rma.mv</code> 函数拟合模型。这次还需要用到 <strong>{clubSandwich}</strong> 包提供的一些其他函数<span class="citation">（<a href="https://doing-meta.guide/references#ref-clubSandwich">J. Pustejovsky 2022</a>）</span>，因此请先安装这个包，再从包库中加载它。</p>
+<div class="r-example">
+{% highlight r %}
 library(clubSandwich)
-```
-
-正如前面所说，CHE 模型假定：同一研究或簇内部的效应量彼此 **相关**，并且这种相关在研究内部与研究之间都是相同的。
-
-因此，我们首先要 **指定一个相关系数** 供模型使用。在 `Chernobyl` 数据中，我们暂时假定这种相关较高，因此设定 $$\rho = 0.6$$。这只是一个猜测，实际分析中强烈建议针对不同的 $$\rho$$ 值进行 **敏感性分析**。
-
-```r
-# 常数抽样相关假定
+{% endhighlight %}
+</div>
+<p>如前所述，CHE 模型假定同一项研究或同一个簇内的效应量彼此<strong>相关</strong>，而且研究内的相关系数恒定，各项研究的这一相关系数也相同。</p>
+<p>因此，我们需要为模型<strong>指定一个相关系数</strong>。对于 <code>Chernobyl</code> 数据，我们假定相关程度较高，设 \(\rho\)=0.6。这只是一个猜测，我们强烈建议对不同的 \(\rho\) 取值进行<strong>多次敏感性分析</strong>。</p>
+<div class="r-example">
+{% highlight r %}
+# constant sampling correlation assumption
 rho <- 0.6
-```
-
-在这个相关系数的基础上，我们就可以为每一项研究计算一个假定的方差-协方差矩阵。这可以通过 **{clubSandwich}** 中的 `impute_covariance_matrix` 函数实现：
-
-* `vi` 参数用于指定数据集中存放各效应量 **方差** 的变量名，也就是标准误的平方。
-* `cluster` 参数用于指定把每个效应量归属于某个 **研究** 或 **簇** 的变量。在 `Chernobyl` 数据集中，这个变量是 `author`。
-* `r` 参数则接收我们所假定的、效应量之间 **恒定不变的相关系数**。
-
-```r
-# 常数抽样相关工作模型
+{% endhighlight %}
+</div>
+<p>现在，我们可以根据这个相关系数，为每项研究计算假定的方差–协方差矩阵。为此，我们使用 <strong>{clubSandwich}</strong> 包中的 <code>impute_covariance_matrix</code> 函数。</p>
+<ul>
+  <li><code>vi</code> 参数用于指定数据集中存放各效应量<em>方差</em>（即标准误的平方）的变量名。</li>
+  <li><code>cluster</code> 参数用于指定标识每个效应量所属<strong>研究</strong>或<strong>簇</strong>的变量。在 <code>Chernobyl</code> 数据集中，这个变量是 <code>author</code>。</li>
+  <li><code>r</code> 参数用于指定我们假定的效应量之间的<strong>恒定相关系数</strong>。</li>
+</ul>
+<div class="r-example">
+{% highlight r %}
+# constant sampling correlation working model
 V <- with(Chernobyl,
           impute_covariance_matrix(vi = var.z,
                                    cluster = author,
                                    r = rho))
-```
-
-准备好 `V` 中的方差-协方差矩阵后，就可以拟合 `rma.mv` 模型了。假设我们要分析与[第 10.3 节](#sec-103)相同的元回归模型，也就是把 `radiation` 作为协变量。
-
-这一次，**参数写法稍有变化**：第一个参数是一个 `formula` 对象，我们在其中声明效应量 `z` 由截距（`1`）和协变量 `radiation` 来预测；`V` 参数接收刚刚建立好的方差-协方差矩阵列表；`sparse` 参数设为 `TRUE` 可以加快计算速度。
-
-只有 `random` 和 `data` 这两个参数与前面保持一致。我们把结果保存为 `che.model`。
-
-```r
+{% endhighlight %}
+</div>
+<p>有了 <code>V</code> 中准备好的方差–协方差矩阵，我们就可以用 <code>rma.mv</code> 拟合模型了。假设我们要拟合的Meta回归模型与第 <a href="#three-level-subgroup">10.3</a> 节相同，仍以 <code>radiation</code> 为协变量。</p>
+<p>这一次，<strong>参数</strong>的设置<strong>略有不同</strong>。第一个参数是一个 <code>formula</code> 对象，我们在其中指定用截距（<code>1</code>）和协变量 <code>radiation</code> 预测效应量 <code>z</code>。<code>V</code> 参数接收刚才创建的方差–协方差矩阵列表。将 <code>sparse</code> 参数设为 <code>TRUE</code> 可以加快计算速度。</p>
+<p>只有 <code>random</code> 和 <code>data</code> 这两个参数保持不变。我们把结果保存为 <code>che.model</code>。</p>
+<div class="r-example">
+{% highlight r %}
 che.model <- rma.mv(z ~ 1 + radiation,
                     V = V,
                     random = ~ 1 | author/es.id,
                     data = Chernobyl,
                     sparse = TRUE)
-```
-
-要计算元回归系数的 **置信区间**，可以使用 **{clubSandwich}** 中的 `conf_int` 函数。我们只需要提供已拟合的模型，并在 `vcov` 中指定所采用的小样本调整方式。按照推荐做法，这里使用 `"CR2"` 调整（见[第 10.4.1 节](#sec-1041)）。
-
-```r
+{% endhighlight %}
+</div>
+<p>要计算Meta回归系数的<strong>置信区间</strong>，可以使用 <strong>{clubSandwich}</strong> 包中的 <code>conf_int</code> 函数。我们只需提供拟合好的模型，并在 <code>vcov</code> 中指定要采用的<strong>小样本调整</strong>方法。按照前面的建议，这里采用 <code>"CR2"</code> 调整（见第 <a href="#sandwich">10.4.1</a> 节）。</p>
+<div class="r-example">
+{% highlight r %}
 conf_int(che.model,
          vcov = "CR2")
-```
-
-```
-##            Coef. Estimate    SE d.f. Lower 95% CI Upper 95% CI
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##            Coef. Estimate    SE d.f. Lower 95% CI Upper 95% CI
 ##          intrcpt    0.584 0.578 1.00        -6.76         7.93
 ##     radiationlow   -0.190 0.605 1.60        -3.52         3.14
-##  radiationmedium    0.207 0.603 1.98        -2.41         2.83
-```
-
-可以看到，`Estimate` 下的点估计与我们在[第 10.3 节](#sec-103)得到的结果大体相似；但估计的标准误与置信区间却大得多。若要进一步计算回归系数的 $$p$$ 值，可以使用 `coef_test` 函数：
-
-```r
+##  radiationmedium    0.207 0.603 1.98        -2.41         2.83</samp></pre>
+</div>
+<p>可以看到，<code>Estimate</code> 列中的点估计值与我们在第 <a href="#three-level-subgroup">10.3</a> 节得到的结果相近。不过，估计得到的标准误大得多，置信区间也宽得多。还可以用 <code>coef_test</code> 函数<strong>计算</strong>回归系数的 \(p\) <strong>值</strong>。</p>
+<div class="r-example">
+{% highlight r %}
 coef_test(che.model,
           vcov = "CR2")
-```
-
-```
-##            Coef. Estimate    SE t-stat d.f. (Satt) p-val (Satt) Sig.
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##            Coef. Estimate    SE t-stat d.f. (Satt) p-val (Satt) Sig.
 ##          intrcpt    0.584 0.578  1.010        1.00        0.497
 ##     radiationlow   -0.190 0.605 -0.315        1.60        0.789
-##  radiationmedium    0.207 0.603  0.344        1.98        0.764
-```
+##  radiationmedium    0.207 0.603  0.344        1.98        0.764 </samp></pre>
+</div>
+<p>可以看到，采用稳健方差估计时，各回归系数均未达到统计学显著性<sup id="fnref59"><a href="#fn59" role="doc-noteref" aria-label="脚注 59">59</a></sup>。</p>
+<aside class="boxinfo">
+<p><strong>稳健方差估计与模型设定错误</strong></p>
+<p>有些读者可能会问，为什么我们如此强调要在模型中使用稳健方差估计？主要原因在于，多变量模型和多水平模型都<strong>很容易出现设定错误</strong>。前面我们已经看到，即使是 CHE 模型，也作了一个比较粗略的假定，即研究内的相关系数恒定，且各项研究的相关系数相同。模型对<strong>数据中复杂依赖关系的近似描述</strong>是否<strong>足够准确</strong>，我们往往<strong>没有把握</strong>。</p>
+<p>稳健方差估计在这方面很有帮助。它可以减轻模型可能存在的<strong>设定错误</strong>对<strong>统计推断</strong>（即我们计算出的置信区间和 \(p\) 值）的影响。</p>
+</aside>
+<aside class="boxinfo">
+<p><strong>{robumeta} 包</strong></p>
+<p>本节讨论了如何将稳健方差估计与相关且分层效应模型结合使用。Pustejosky 和 Tipton<span class="citation">（<a href="https://doing-meta.guide/references#ref-pustejovsky2021meta">2021</a>）</span> 提出了这一模型和其他几项创新方法。</p>
+<p>Hedges、Tipton 和 Jackson<span class="citation">（<a href="https://doing-meta.guide/references#ref-hedges2010robust">2010</a>）</span> 提出的<strong>“原始”RVE 方法</strong>及其几种适用于小样本的扩展方法，都可以用 <strong>{robumeta}</strong> 包<span class="citation">（<a href="https://doing-meta.guide/references#ref-robumeta">Z. Fisher, Tipton, and Zhipeng 2017</a>）</span> 来实现。这个包允许我们采用 Hedges、Tipton 和 Jackson 最初提出的两类模型来拟合Meta回归，即<strong>分层效应模型</strong>和<strong>相关效应模型</strong>，但不能将两者结合使用。</p>
+</aside>
 
-我们看到，在使用稳健方差估计之后，这些系数都不再显著。默认情况下，`conf_int` 和 `coef_test` 使用的是经过 **Satterthwaite 修正** 的自由度，这通常也是推荐保留的默认设置。
-
-> **稳健方差估计与模型设定错误**
->
-> 有些读者可能会问：为什么我们如此强调要为模型使用稳健方差估计？最主要的原因在于，多变量模型和多层模型都 **很容易设定错误**。我们已经看到，即便是 CHE 模型，也只是通过假定研究内部与研究之间的相关完全相同，来对现实进行近似；而在很多时候，我们其实并不清楚所建立的模型是否 **足够合理地逼近了** 数据中复杂的依赖结构。
->
-> 稳健方差估计的价值正在于此：即便模型本身可能存在某种程度的设定错误，它仍然能够在一定程度上保护我们的 **统计推断**，也就是保护我们计算出的置信区间与 $$p$$ 值不至于因为模型失配而过于乐观。
-
-> **{robumeta} 包**
->
-> 在这一节里，我们讨论的是稳健方差估计与相关且分层效应模型的结合。这一模型连同其他一些扩展，是由 Pustejovsky 和 Tipton 提出的。
->
-> Hedges、Tipton 与 Jackson 最初提出的 **“原始版”RVE 方法**，以及一些小样本扩展，则可以通过 **{robumeta}** 包来实现。该包允许我们拟合 Hedges、Tipton 和 Jackson 最早提出的两类模型：**分层效应模型**（hierarchical effects model）和 **相关效应模型**（correlated effects model），但不能把二者同时结合起来。
-
-<a id="sec-105"></a>
-## 10.5 聚类 Wild Bootstrap
-
-在上一节中，我们已经看到如何拟合相关且分层效应模型，以及如何利用稳健方差估计来计算置信区间和系数检验。
-
-另一种有时更有优势的系数检验方式，是基于 bootstrap 的程序；其中一种特殊形式就叫做 **聚类 Wild Bootstrap**。当 Meta 分析中的研究总数 $$J$$ **较少** 时，这种方法尤其合适；相较之下，RVE 在小样本情况下可能会过于保守，这一点我们在 `Chernobyl` 例子里已经见过。
-
-当我们需要检验所谓的 **多重对比假设**（multiple-contrast hypotheses）时，这种方法也非常有用。例如，如果我们想检验某个经过虚拟编码的分类协变量的整体效应，就需要使用这样的假设检验。
-
-> **聚类 Wild Bootstrap 算法**
->
-> Wild bootstrap 是一种基于零模型残差的重抽样方法。这里所说的零模型，是指不含额外协变量的模型。在聚类 wild bootstrap 中，为了处理依赖效应量，需要先用某个调整矩阵 $$\boldsymbol{A}_j$$（例如基于 CR2 的调整矩阵；见[第 10.4.1 节](#sec-1041)）来变换残差。其一般算法如下：
->
-> 1. 基于原始数据拟合完整模型，并计算感兴趣的检验统计量（例如 $$t$$ 值或 $$F$$ 值）。
-> 2. 基于原始数据拟合零模型，并提取其残差 $$\boldsymbol{e}$$。
-> 3. 对每个研究或簇 $$j$$，从某个分布中抽取一个随机值；再用这个随机值去乘该簇的残差。在本章使用的 **{wildmeta}** 包中，这里采用的是 **Rademacher 分布**。
-> 4. 将变换后的残差加到零模型基于原始数据得到的预测值上，从而生成新的 bootstrap 效应量。
-> 5. 用这些 bootstrap 效应量重新拟合完整模型，并再次计算检验统计量。
->
-> 第 3 步到第 5 步会重复 $$R$$ 次。最终的 bootstrap $$p$$ 值，就是 bootstrap 检验统计量比原始数据对应统计量 **更极端** 的比例。
-
-为了用 bootstrap 检验多重对比假设，我们可以使用 **{wildmeta}** 包。这个包需要先安装并加载。除此之外，我们还会用到 **{tidyverse}** 中的函数，在 `Chernobyl` 数据集中新增一个变量，用来保存每项研究的发表年份。
-
-```r
-# 确保已经加载 {wildmeta} 和 {tidyverse}
+<h2 id="cwb"><span id="105-聚类-wild-bootstrap"></span><span id="sec-105"></span><span class="section-number">10.5</span> 聚类 wild 自助法<a class="anchor" href="#cwb" aria-label="链接到 10.5 聚类 wild 自助法"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>上一节中，我们学习了如何拟合相关且分层效应模型，以及如何用稳健方差估计计算置信区间、检验回归系数。</p>
+<p>检验模型系数的另一种方法是自助法，有时这种方法更有优势。其中一种特殊形式叫作<strong>聚类 wild 自助法</strong><span class="citation">（<a href="https://doing-meta.guide/references#ref-joshi2021clusterwild">Joshi, Pustejovsky, and Beretvas 2021</a>）</span>。当Meta分析中的研究总数 \(J\) <strong>较少</strong>时，这种方法尤其合适。与 RVE 相比，它的优势更加明显，因为 RVE 在小样本中可能给出过于保守的结果，正如我们在 <code>Chernobyl</code> 这个例子中看到的那样。</p>
+<p>当我们想检验所谓的<strong>多重对比假设</strong>时，这种方法也很合适。例如，要检验采用哑变量编码的分类协变量的总体效应，就需要用到多重对比假设。</p>
+<aside class="boxinfo">
+<p><strong>聚类 wild 自助法的算法</strong></p>
+<p>wild 自助法基于零模型的残差，这里的零模型是指拟合时不含任何额外协变量的模型。为了处理相互依赖的效应量，聚类 wild 自助法用调整矩阵 \(\boldsymbol{A}_j\) 变换残差。例如，这一矩阵可以基于 CR2 法构建（见第 <a href="#sandwich">10.4.1</a> 节）。wild 自助法的一般步骤如下<span class="citation">（<a href="https://doing-meta.guide/references#ref-joshi2021clusterwild">Joshi, Pustejovsky, and Beretvas 2021</a>）</span>。</p>
+<ol>
+  <li>用原始数据拟合完整模型，计算我们关心的检验统计量（如 \(t\) 值或 \(F\) 值）。</li>
+  <li>用原始数据拟合零模型，提取其残差 \(\boldsymbol{e}\)。</li>
+  <li>对每项研究或每个簇 \(j\)，从某个分布中抽取一个随机值<sup id="fnref60"><a href="#fn60" role="doc-noteref" aria-label="脚注 60">60</a></sup>，再将 \(j\) 中的所有残差乘以这个随机值。</li>
+  <li>将变换后的残差加到零模型根据原始数据得到的预测值上，生成一组新的自助抽样效应量。</li>
+  <li>用自助抽样得到的效应量重新拟合完整模型，再次计算检验统计量。</li>
+</ol>
+<p>接着将第 3 至第 5 步重复 \(R\) 次。计算自助抽样所得检验统计量比原始数据所得统计量<strong>更极端</strong>的<strong>次数占总重复次数的比例</strong>，即可得到自助法的 \(p\) 值。</p>
+</aside>
+<p>要用自助法检验多重对比假设，可以使用 <strong>{wildmeta}</strong> 包<span class="citation">（<a href="https://doing-meta.guide/references#ref-wildmeta">Joshi and Pustejovsky 2022</a>）</span>。在进行下一个示例前，请先安装这个包，并从包库中加载它。此外，我们还会用 <strong>{tidyverse}</strong> 中的函数在 <code>Chernobyl</code> 数据集里创建一个新变量，用来保存每项研究的年份。</p>
+<div class="r-example">
+{% highlight r %}
+# Make sure {wildmeta} and {tidyverse} is loaded
 library(wildmeta)
 library(tidyverse)
 
-# 新增年份变量
+# Add year as extra variable
 Chernobyl$year <- str_extract(Chernobyl$author,
                               "[0-9]{4}") %>% as.numeric()
-```
-
-接下来，我们把这个变量作为 **新的预测变量** 加入 `rma.mv` 元回归模型。做法很简单：在第一个参数的公式里把 `year` 加进去，并用 `scale` 函数对它做中心化与标准化。这里还有一个小变化：我们把截距中的 `1` 改成了 `0`。这意味着模型 **不再包含截距项**，从而使 `year` 的预测在不同 `radiation` 水平下 **分层呈现**。这样做的结果是：我们不再得到“以某一组为参照”的回归系数，而是得到三个分别对应不同 `radiation` 水平的合并效应估计。我们把结果保存为 `che.model.bs`。
-
-```r
+{% endhighlight %}
+</div>
+<p>接下来，我们把这个变量作为<strong>新的预测变量</strong>加入用 <code>rma.mv</code> 拟合的Meta回归模型。只需在第一个参数的公式中加入 <code>year</code>，同时用 <code>scale</code> 函数对该协变量进行中心化和标准化。我们还对公式作了另一处改动，把表示截距的 <code>1</code> 改为 <code>0</code>。这意味着模型不含截距项，基于 <code>year</code> 的预测按不同的辐射水平<strong>分层</strong><sup id="fnref61"><a href="#fn61" role="doc-noteref" aria-label="脚注 61">61</a></sup>。我们把结果保存为 <code>che.model.bs</code>。</p>
+<div class="r-example">
+{% highlight r %}
 che.model.bs <- rma.mv(z ~ 0 + radiation + scale(year),
                        V = V,
                        random = ~ 1 | author/es.id,
                        data = Chernobyl,
                        sparse = TRUE)
-```
-
-在正式开始 bootstrap 之前，我们还需要为想要检验的假设定义一个 **线性对比**。假设我们想检验 `radiation` 变量的 **整体调节效应**。这时，可以使用 **{clubSandwich}** 中的 `constrain_equal` 函数，为检验创建一个约束矩阵。原假设是：`radiation` 的三个水平对应的效应彼此相等，因此把 `constraints` 设为 `1:3`。同时，我们还要通过 `coefs` 参数传入刚刚拟合模型的系数。结果保存为 `rad.constraints`。
-
-```r
+{% endhighlight %}
+</div>
+<p>开始自助抽样前，我们需要为这项检验定义一个<strong>线性对比</strong>。假设我们想检验 <code>radiation</code> 变量的<strong>总体调节效应</strong>，就需要用 <strong>{clubSandwich}</strong> 包中的 <code>constrain_equal</code> 函数为检验创建约束矩阵。零假设是 <code>radiation</code> 三个水平对应的效应均相等，因此将 <code>constraints</code> 参数设为 <code>1:3</code>。此外，还要通过 <code>coefs</code> 参数传入刚才拟合的模型的系数。我们把结果保存为 <code>rad.constraints</code>。</p>
+<div class="r-example">
+{% highlight r %}
 rad.constraints <- constrain_equal(constraints = 1:3,
                                    coefs = coef(che.model.bs))
 rad.constraints
-```
-
-```
-##      [,1] [,2] [,3] [,4]
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##      [,1] [,2] [,3] [,4]
 ## [1,]   -1    1    0    0
-## [2,]   -1    0    1    0
-```
-
-现在，我们就可以使用 **{wildmeta}** 中的 `Wald_test_cwb` 函数来计算这一多重对比假设的 bootstrap $$p$$ 值了。我们需要提供完整模型、约束矩阵、想要使用的小样本调整类型，以及 `R`（bootstrap 重复次数）。通常建议使用 **较高的重复次数**（例如 1000 次或更多），因为这样可以提高检验效能。在这个例子里，我们使用 2000 次重复，并把结果保存为 `cw.boot`。请注意，根据迭代次数的多少，这个过程 **可能需要几分钟** 才能完成。
-
-```r
+## [2,]   -1    0    1    0</samp></pre>
+</div>
+<p>现在，我们可以用 <strong>{wildmeta}</strong> 包中的 <code>Wald_test_cwb</code> 函数计算多重对比假设检验的自助法 \(p\) 值。需要指定拟合好的完整模型、约束矩阵、要采用的小样本调整方法，以及自助抽样的重复次数 <code>R</code>。建议采用<strong>较多的重复次数</strong>（例如 1000 次或更多），因为这样可以提高统计功效。本例中，我们重复 2000 次，把结果保存为 <code>cw.boot</code>。请注意，视迭代次数而定，这个过程<strong>可能需要几分钟才能完成</strong>。</p>
+<div class="r-example">
+{% highlight r %}
 cw.boot <- Wald_test_cwb(full_model = che.model.bs,
                          constraints = rad.constraints,
                          adjust = "CR2",
                          R = 2000)
 cw.boot
-```
-
-```
-##           Test Adjustment CR_type Statistic    R  p_val
-## 1 CWB Adjusted        CR2     CR0   Naive-F 2000 0.3595
-```
-
-可以看到，我们对调节效应所做检验的 $$p$$ 值为 0.36，结果 **不显著**。这与我们在[第 10.3 节](#sec-103)中对辐射强度所做的调节变量分析结论是一致的。
-
-此外，还可以用 `plot` 函数把所有 bootstrap 重复中的 **检验统计量密度分布** 可视化出来。
-
-```r
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##           Test Adjustment CR_type Statistic    R  p_val
+## 1 CWB Adjusted        CR2     CR0   Naive-F 2000 0.3595</samp></pre>
+</div>
+<p>可以看到，调节效应检验的 \(p\) 值为 0.36，结果<strong>无统计学意义</strong>。我们在第 <a href="#three-level-subgroup">10.3</a> 节以辐射强度为调节变量进行分析时，也得到了类似的结果。</p>
+<p>我们还可以用 <code>plot</code> 函数，绘制各次自助抽样所得<strong>检验统计量的密度</strong>曲线。</p>
+<div class="r-example">
+{% highlight r %}
 plot(cw.boot,
      fill = "lightblue",
      alpha = 0.5)
-```
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-10/unnamed-chunk-299-1.png"><img src="/assets/reading-notes/dmar-note-10/unnamed-chunk-299-1.png" width="960" height="576" style="width:min(100%,562px)" alt="聚类 wild 自助法的检验统计量分布" loading="lazy"></a></figure>
 
-![聚类 Wild Bootstrap 检验统计量密度图](https://doing-meta.guide/Doing_Meta_Analysis_in_R_files/figure-html/unnamed-chunk-299-1.png)
+<h2 id="questions-answers-9"><span id="106-问答"></span><span id="sec-106"></span><span class="section-number">10.6</span> 问题与答案<a class="anchor" href="#questions-answers-9" aria-label="链接到 10.6 问题与答案"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<aside class="boxquestion">
+<p><strong>检验一下你的掌握程度！</strong></p>
+<ol>
+  <li>为什么用“三水平”来描述这类模型比用“多水平”更准确？</li>
+  <li>三水平Meta分析模型在哪些情况下有用？</li>
+  <li>请说出效应量相互依赖的两个常见原因。</li>
+  <li>如何解读多水平 \(I^2\) 统计量？</li>
+  <li>如何扩展三水平模型，以纳入调节变量的作用？</li>
+</ol>
+<p><strong>这些问题的答案列在书末的<a href="https://bookdown.org/MathiasHarrer/Doing_Meta_Analysis_in_R/qanda.html#qanda10">附录 A</a> 中。</strong></p>
+</aside>
+<div class="end-symbol" aria-hidden="true">■</div>
 
-<a id="sec-106"></a>
-## 10.6 问答
+<h2 id="summary-9"><span id="107-小结"></span><span id="sec-107"></span><span class="section-number">10.7</span> 小结<a class="anchor" href="#summary-9" aria-label="链接到 10.7 小结"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<ul>
+  <li>所有随机效应Meta分析都以多水平模型为基础。加上第三个水平后，我们就称之为三水平Meta分析模型。这类模型很适合处理<strong>成簇</strong>的效应量数据。</li>
+  <li>三水平模型可用于处理相互依赖的效应量。例如，当一项研究提供多个效应量时，我们通常不能假定这些结果彼此独立。三水平模型通过假定效应量<strong>嵌套</strong>在更大的簇（如研究）中，来处理这一问题。</li>
+  <li>与常规Meta分析不同，三水平模型估计两个异质性方差，分别是<strong>簇内</strong>随机效应方差和<strong>簇间</strong>异质性方差。</li>
+  <li>我们还可以用三水平模型检验分类预测变量或连续预测变量的作用。这样就得到了一个三水平混合效应模型。</li>
+</ul>
 
-**检验一下你的掌握程度！**
-
-1. 为什么说“**三层**模型”比“**多层次**模型”这个说法更准确？
-2. 在什么情况下，三层 Meta 分析模型特别有用？
-3. 请说出效应量依赖的两个常见来源。
-4. 多层次 $$I^2$$ 统计量应如何解释？
-5. 如何把三层模型扩展为能够纳入调节变量效应的模型？
-
-这些问题的答案列在本书末尾的 [附录 A](https://bookdown.org/MathiasHarrer/Doing_Meta_Analysis_in_R/qanda.html#qanda10) 中。
-
-<a id="sec-107"></a>
-## 10.7 小结
-
-- 所有随机效应 Meta 分析都建立在一个多层次模型之上。当再增加一层时，我们就得到三层 Meta 分析模型。这类模型尤其适合处理 **成簇**（clustered）的效应量数据。
-
-- 三层模型可用于处理 **相互依赖** 的效应量。例如，当一项研究贡献多个效应量时，我们通常不能再假定这些结果彼此独立。三层模型通过假定效应量 **嵌套** 在更大的簇中（例如研究）来处理这一问题。
-
-- 与传统 Meta 分析不同，三层模型需要估计两个异质性方差：一个是簇 **内部** 的随机效应方差，另一个是 **簇之间** 的异质性方差。
-
-- 我们同样可以使用三层模型来检验分类或连续预测变量。这样得到的就是三层混合效应模型。
+<h2 id="notes">脚注与原书引用<a class="anchor" href="#notes" aria-label="链接到 脚注与原书引用"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<section class="chapter-notes" role="doc-endnotes" aria-label="原书脚注">
+<ol start="50">
+<li id="fn50">请注意，新版 <strong>{meta}</strong> 也支持拟合三水平Meta分析模型。第 <a href="https://doing-meta.guide/pooling-es#pooling-es-r">4.2</a> 节介绍的所有效应合并函数现在都有一个名为 <code>cluster</code> 的参数。用这个参数可以指定数据集中的变量名，该变量记录每个效应量所属的簇（第 3 水平）。一旦指定 <code>cluster</code>，函数便会自动拟合三水平层次模型。例如，运行 <code>metagen(TE, seTE, cluster = InterventionType, data = ThirdWave)</code>，就可以把第 <a href="https://doing-meta.guide/pooling-es#pre-calculated-es">4.2.1</a> 节的Meta分析改成三水平模型。尽管如此，学习如何用 <strong>{metafor}</strong> 拟合三水平模型仍然很有必要。首先，<strong>{meta}</strong> 在后台也会调用 <strong>{metafor}</strong> 拟合这类模型。其次，本章介绍的 <code>rma.mv</code> 函数用途很广。我们将在第 <a href="#rve">10.4</a> 节看到，它能拟合的模型远不止“简单”的三水平层次模型。 <a href="#fnref50" role="doc-backlink" aria-label="返回脚注 50 的引用处">↩</a></li>
+<li id="fn51">Pustejovsky 和 Tipton（<a href="https://doing-meta.guide/references#ref-pustejovsky2021meta">2021</a>）还提供了一棵决策树，帮助判断是否以及何时适合采用 CHE 模型（见<a href="https://link.springer.com/content/pdf/10.1007/s11121-021-01246-3.pdf">图 1</a>）。可以借助这一经验规则判断 CHE 模型所作的假设是否最适合你的数据，或者其他工作模型是否更合理。 <a href="#fnref51" role="doc-backlink" aria-label="返回脚注 51 的引用处">↩</a></li>
+<li id="fn52">其中一项假设是残差方差相等，即<strong>同方差性</strong>。要使“经典”的系数方差估计量有效，除了满足其他假设，还需要满足同方差性假设。 <a href="#fnref52" role="doc-backlink" aria-label="返回脚注 52 的引用处">↩</a></li>
+<li id="fn53">更确切地说，我们关心的是它的<strong>平方根</strong>，因为这就是系数的<strong>标准误</strong>，即 \(\sqrt{V_{\hat\beta}}={SE}_{\hat\beta}\)。 <a href="#fnref53" role="doc-backlink" aria-label="返回脚注 53 的引用处">↩</a></li>
+<li id="fn54">本章讨论Meta分析中的 RVE 时，主要沿用 Hedges、Tipton 和 Jackson（<a href="https://doing-meta.guide/references#ref-hedges2010robust">2010</a>）及其后续论文的符号。 <a href="#fnref54" role="doc-backlink" aria-label="返回脚注 54 的引用处">↩</a></li>
+<li id="fn55">在线性回归模型中，<strong>设计矩阵</strong>（或称<strong>模型矩阵</strong>）包含估计回归系数所用的全部<strong>协变量取值</strong>。在最简单的情况下，可以将设计矩阵看作一个<strong>协变量数据框</strong>，在最左侧加上<strong>一列 1</strong>。这一列用于对回归模型的<strong>截距</strong>建模。假设我们的Meta回归包含三个协变量，数据集中的第 4 项研究贡献了三个效应量，那么该研究的设计矩阵可能如下所示。\[\boldsymbol{X}_4 = \begin{bmatrix} 1  &amp; 4.5 &amp; 0 &amp; 2  \\  1  &amp; 7.3 &amp; 1 &amp; 2 \\ 1  &amp; 2.4 &amp; 0 &amp; 2 \end{bmatrix}.\] <a href="#fnref55" role="doc-backlink" aria-label="返回脚注 55 的引用处">↩</a></li>
+<li id="fn56">例如，在 Hedges、Tipton 和 Jackson（<a href="https://doing-meta.guide/references#ref-hedges2010robust">2010</a>）最初提出的方法中，由于模型残差很容易得到，便用<strong>模型残差向量与自身的外积</strong>代替 \(\boldsymbol{\Phi}_j\)，即 \(\boldsymbol{\Phi}_j=\boldsymbol{e}_j{\boldsymbol{e}_j}^\top\)。这只是对真实依赖结构的粗略估计，但当Meta分析纳入的研究数量很多时，可以将其作为“最佳猜测”。 <a href="#fnref56" role="doc-backlink" aria-label="返回脚注 56 的引用处">↩</a></li>
+<li id="fn57">Hedges、Tipton 和 Jackson（<a href="https://doing-meta.guide/references#ref-hedges2010robust">2010</a>）最初采用了另一种方法，使用简化的对角权重矩阵，近似达到最优效率。 <a href="#fnref57" role="doc-backlink" aria-label="返回脚注 57 的引用处">↩</a></li>
+<li id="fn58">CR2 调整矩阵的形式如下。\[\scriptsize \boldsymbol{A}^{\text{CR2}}_j = \boldsymbol{W}_j^{-1/2}\left\{\boldsymbol{W}_j^{-1/2} \left[\boldsymbol{W}_j^{-1}-\boldsymbol{X}_j \left(\sum^J_{j=1}\boldsymbol{X}_j^\top\boldsymbol{W}_j\boldsymbol{X}_j \right)^{-1} \boldsymbol{X}_j^\top \right] \boldsymbol{W}_j^{-1/2}\right\}^{-1/2} \boldsymbol{W}_j^{-1/2}.\]计算时需要求权重矩阵 \(\boldsymbol{W}_j\) 的对称平方根。 <a href="#fnref58" role="doc-backlink" aria-label="返回脚注 58 的引用处">↩</a></li>
+<li id="fn59">默认情况下，<code>cont_int</code> 和 <code>coef_test</code> 函数使用经 <strong>Satterthwaite 校正</strong>的自由度（<a href="https://doing-meta.guide/references#ref-tipton2015small2">Tipton 2015</a>）。建议保留这一默认设置。 <a href="#fnref59" role="doc-backlink" aria-label="返回脚注 59 的引用处">↩</a></li>
+<li id="fn60">本书使用的 <strong>R</strong> 包 <strong>{wildmeta}</strong> 在这一步采用 <strong>Rademacher</strong> 分布。 <a href="#fnref60" role="doc-backlink" aria-label="返回脚注 60 的引用处">↩</a></li>
+<li id="fn61">这一改动会影响 <code>radiation</code> 各水平结果的<strong>呈现方式</strong>。我们会得到三个分别估计的合并效应量，每个水平各有一个。此前得到的则是以其中一个水平为参照组的回归系数。 <a href="#fnref61" role="doc-backlink" aria-label="返回脚注 61 的引用处">↩</a></li>
+</ol>
+<p><a href="https://doing-meta.guide/citing-this-guide-1">原书推荐引用</a></p>
+<p lang="en">Harrer, M., Cuijpers, P., Furukawa, T. A., &amp; Ebert, D. D. (2021). <em>Doing Meta-Analysis with R: A Hands-On Guide.</em> Boca Raton, FL and London: Chapman &amp; Hall/CRC Press. ISBN 978-0-367-61007-4.</p>
+</section>
+<footer class="page__meta">{% include page__taxonomy.html %}</footer>
+</div>

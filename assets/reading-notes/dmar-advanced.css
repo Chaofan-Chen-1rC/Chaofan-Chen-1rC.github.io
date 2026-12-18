@@ -1,0 +1,30 @@
+@import url("dmar-08-09.css");
+
+#effects .dmar-text a.chapter-link { color:inherit; text-decoration:none }
+#effects .chapter-link::after { content:"↗"; font-size:.7em; color:var(--muted); margin-left:.3em }
+#effects .dmar-text a.chapter-link:is(:hover,:focus-visible) { color:var(--blue); text-decoration:underline }
+#effects .dmar-text h5 { overflow-wrap:anywhere }
+#effects .dmar-text .end-symbol { text-align:right; font-size:.8em }
+#effects .dmar-text figure img { background:white }
+#effects .chapter-notes { border-top:1px solid var(--rule); padding-top:1em; margin-top:2em }
+#effects #notes + .chapter-notes { border:0; margin:0; padding:0 }
+#effects .dmar-text :is(ul,ol) :is(ul,ol) { margin:.4em 0 0 }
+#effects .dmar-text .table-wrap td { white-space:normal }
+#effects .dmar-text .wide-math { display:inline-block; max-width:100%; overflow-x:auto; vertical-align:middle; padding:.25em 0; scrollbar-width:thin }
+#effects .dmar-text .table-wrap .text-table { min-width:0 }
+#effects .dmar-text .text-table :is(td,th) { overflow-wrap:anywhere }
+#effects .dmar-text .symbols :is(td,th):first-child { width:4.7em }
+#effects .dmar-text .symbols :is(td,th):nth-child(2) { width:6.5em; white-space:nowrap }
+#effects .dmar-text > ul:first-child { margin-top:1em }
+#effects .dmar-text .marginal { display:block; color:var(--muted); border-left:3px solid var(--rule); padding-left:1em; margin:.65em 0 }
+#effects .dmar-text .formula mjx-container[display] { padding-block:.55em }
+#effects .dmar-text .note-tag { color:var(--muted); font-size:.9em }
+#effects .note-tag + ul { display:flex; flex-wrap:wrap; list-style:none; padding:0; gap:.2em 1.3em; font-size:.9em; color:var(--muted) }
+#effects .dmar-text .note-tag + ul li { margin:0 }
+#effects .dmar-text .note-tag:has(+ ul) { margin:0 }
+@media (min-width:768px) {
+  #effects #markdown-toc:has(.active) li li li:not(:has(.active)) > ul { display:none }
+}
+@container (max-width:520px) {
+  #effects .dmar-text :is(ul,ol):not(.note-tag + ul) { padding-left:1.45em }
+}

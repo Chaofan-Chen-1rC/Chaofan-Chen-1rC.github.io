@@ -1,0 +1,712 @@
+---
+title: "结构方程模型Meta分析"
+chapter: 11
+date: 2026-12-18
+permalink: /reading-notes/dmar-note-11/
+tags:
+  - meta-analysis
+  - R
+  - reading notes
+  - doing-meta-analysis-in-r
+layout: dmar-chapter
+---
+
+<nav id="toc" aria-label="本页内容" markdown="0">
+<link rel="stylesheet" href="/assets/reading-notes/dmar-advanced.css">
+<details open>
+<summary>本页内容</summary>
+<ul id="markdown-toc">
+<li><a class="nav-link" href="#what-is-meta-sem"><span>11.1</span>什么是结构方程模型Meta分析？</a>
+<ul>
+<li><a class="nav-link" href="#model-specification"><span>11.1.1</span>模型设定</a>
+<ul>
+<li><a class="nav-link" href="#path-diagrams"><span>11.1.1.1</span>路径图</a></li>
+<li><a class="nav-link" href="#matrix-representation"><span>11.1.1.2</span>矩阵表示法</a></li>
+</ul>
+</li>
+<li><a class="nav-link" href="#meta-analysis-from-a-sem-perspective"><span>11.1.2</span>从结构方程模型的角度看Meta分析</a></li>
+<li><a class="nav-link" href="#the-two-stage-meta-analytic-sem-approach"><span>11.1.3</span>两阶段结构方程模型Meta分析</a></li>
+</ul>
+</li>
+<li><a class="nav-link" href="#multivariate-ma"><span>11.2</span>多变量Meta分析</a>
+<ul>
+<li><a class="nav-link" href="#specifying-the-model"><span>11.2.1</span>设定模型</a></li>
+<li><a class="nav-link" href="#evaluating-the-results"><span>11.2.2</span>评估结果</a></li>
+<li><a class="nav-link" href="#visualizing-the-results"><span>11.2.3</span>结果可视化</a></li>
+</ul>
+</li>
+<li><a class="nav-link" href="#cfa"><span>11.3</span>验证性因子分析</a>
+<ul>
+<li><a class="nav-link" href="#data-preparation"><span>11.3.1</span>数据准备</a></li>
+<li><a class="nav-link" href="#model-specification-1"><span>11.3.2</span>模型设定</a>
+<ul>
+<li><a class="nav-link" href="#stage-1"><span>11.3.2.1</span>第一阶段</a></li>
+<li><a class="nav-link" href="#stage-2"><span>11.3.2.2</span>第二阶段</a></li>
+</ul>
+</li>
+<li><a class="nav-link" href="#model-fitting-1"><span>11.3.3</span>模型拟合</a></li>
+<li><a class="nav-link" href="#path-diagrams-1"><span>11.3.4</span>路径图</a></li>
+</ul>
+</li>
+<li><a class="nav-link" href="#questions-answers-10"><span>11.4</span>问题与答案</a></li>
+<li><a class="nav-link" href="#summary-10"><span>11.5</span>小结</a></li>
+<li><a class="nav-link" href="#notes">脚注与原书引用</a></li>
+</ul>
+</details>
+</nav>
+
+<div class="dmar-text" itemprop="text" markdown="0">
+<blockquote id="sec-11"><p>本页为 Mathias Harrer、Pim Cuijpers、Toshi A. Furukawa 和 David D. Ebert 所著 <em>Doing Meta-Analysis with R</em> 第 11 章 <a href="https://doing-meta.guide/sem" lang="en">Structural Equation Modeling Meta-Analysis</a> 的非官方中文翻译。</p></blockquote>
+<figure><a href="/assets/reading-notes/dmar-note-11/semtitle_leaf.jpg"><img src="/assets/reading-notes/dmar-note-11/semtitle_leaf.jpg" width="3342" height="1338" style="width:min(100%,749px)" alt="叶脉的分支结构"></a></figure>
+<p>上一章我们已经看到，Meta分析模型本身就具有多水平结构。例如，利用这一特点，我们可以把常规Meta分析扩展为三水平模型。</p>
+<p>说起统计方法，有个颇为有趣的现象。人们常把不同的方法放进各自的“盒子”里。在研究和实践中，原本有内在联系的方法就这样被视为彼此无关。例如，许多社会科学专业的学生得知<strong>方差分析</strong>（ANOVA）与含有一个分类预测变量的线性回归本质上做的是同一件事时，往往会感到惊讶<sup id="fnref62"><a href="#fn62" role="doc-noteref" aria-label="脚注 62">62</a></sup>。这通常是因为两种方法历来用于不同的场合，教学时也分开讲授。</p>
+<p>同样，直到不久前，研究者才开始把多水平模型看作<strong>结构方程模型</strong>（SEM）的一种特殊形式<span class="citation">（<a href="https://doing-meta.guide/references#ref-mehta2005people">Mehta and Neale 2005</a>，<a href="https://doing-meta.guide/references#ref-bauer2003estimating">Bauer 2003</a>）</span>。我们已经知道，每一项Meta分析都以多水平模型为基础。因此，我们也可以把Meta分析看作结构方程模型，其中合并效应量是一个潜变量（即未观测变量）<span class="citation">（<a href="https://doing-meta.guide/references#ref-cheung2015meta">Cheung 2015a，第 4.6 节</a>）</span>。简言之，Meta分析模型属于多水平模型，因而也能用结构方程模型来表示。</p>
+<p>这意味着，我们既可以从结构方程建模的角度来理解前面介绍的各类Meta分析，也可以用 SEM 构建更复杂的Meta分析模型。借助结构方程模型<strong>Meta分析</strong>，我们可以检验<strong>因子分析</strong>模型，也可以针对多个感兴趣的结局开展<strong>多变量Meta分析</strong>。这些只是其中的几种应用。</p>
+<p>综合考虑所有可用证据后，文献中提出的某些模型是否依然成立？结构方程模型Meta分析有助于回答这个问题。反过来，我们也可以用它来考察某个理论是否缺乏证据支持，甚至探讨一个更有意思的问题，即这一理论是否只适用于个体或其他实体中的某个亚组。</p>
+<p>当然，应用结构方程模型Meta分析方法，需要对结构方程建模有基本的了解。因此，下一节将简要介绍结构方程建模的基本思路，以及如何将其扩展到Meta分析中。</p>
+
+<h2 id="what-is-meta-sem"><span class="section-number">11.1</span> 什么是结构方程模型Meta分析？<a class="anchor" href="#what-is-meta-sem" aria-label="链接到 11.1 什么是结构方程模型Meta分析？"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>结构方程建模是一种统计方法，用于检验有关<strong>显变量</strong>（观测变量）与<strong>潜变量</strong>之间关系的假设<span class="citation">（<a href="https://doing-meta.guide/references#ref-kline2015principles">Kline 2015，第 1 章</a>）</span>。潜变量可能未被观测到，也可能根本无法直接<strong>观测</strong>。以人格为例，这一构念只能间接测量，常用的办法是借助问卷中的不同条目。在 SEM 中，我们利用实际测得的显变量，对假设的显变量与潜变量之间的关系（即“结构”）建模，同时考虑显变量的测量误差。</p>
+<p>SEM 分析与“常规”的统计假设检验（如 \(t\) 检验）有所不同。统计检验通常针对某个<strong>零假设</strong>，例如 \(H_0: \mu_1 = \mu_2\)（其中 \(\mu_1\) 和 \(\mu_2\) 是两组的均值）。在这类检验中，研究者“希望”能<strong>拒绝</strong>零假设，因为这样就可以得出两组有差异的结论。而在 SEM 中，研究者会事先提出一个具体的结构模型，并“希望”在拟合优度足够高时<strong>接受</strong>这个模型<span class="citation">（<a href="https://doing-meta.guide/references#ref-cheung2015meta">Cheung 2015a，第 2.4.6 节</a>）</span>。</p>
+
+<h3 id="model-specification"><span class="section-number">11.1.1</span> 模型设定<a class="anchor" href="#model-specification" aria-label="链接到 11.1.1 模型设定"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>在数学上，我们通常用一系列<strong>矩阵</strong>来设定和表示结构方程模型。你可以把矩阵想成一张有行有列的简单表格，很像 <em>R</em> 中的 <code>data.frame</code> 对象（事实上，用 <code>as.matrix</code> 函数就能轻松地把大多数数据框转换为矩阵）。我们还可以用<strong>路径图</strong>来表示结构方程模型。路径图通常很直观，也容易解读。因此，我们先用<strong>图形</strong>来设定一个结构方程模型，再介绍矩阵表示法。</p>
+
+<h4 id="path-diagrams"><span class="section-number">11.1.1.1</span> 路径图<a class="anchor" href="#path-diagrams" aria-label="链接到 11.1.1.1 路径图"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
+<p>路径图以图形的形式呈现结构方程模型。虽然人们对路径图的画法还没有完全达成共识，但已有一些约定俗成的做法。下表列出了路径图的主要组成部分及其含义。</p>
+<div class="table-wrap" tabindex="0"><table class="text-table symbols">
+<thead>
+<tr><th>符号</th><th>名称</th><th>含义</th></tr>
+</thead>
+<tbody>
+<tr><td>\(\square\)</td><td>矩形</td><td>显变量（观测变量）。</td></tr>
+<tr><td>\(\circ\)</td><td>圆形</td><td>潜变量（未观测变量）。</td></tr>
+<tr><td>\(\triangle\)</td><td>三角形</td><td>截距（所有元素均为 1 的固定向量）。</td></tr>
+<tr><td>\(\rightarrow\)</td><td>单向箭头</td><td>预测。箭头起点的变量用于预测终点的变量，即预测变量 \(\rightarrow\) 目标变量。</td></tr>
+<tr><td>\(\leftrightarrow\)</td><td>双向箭头</td><td>方差或协方差。双向箭头连接两个变量（矩形或圆形）时，表示两者的协方差或相关性。双向箭头在同一个变量上方形成回环时，表示该变量的方差。</td></tr>
+</tbody>
+</table></div>
+<p>举例来说，我们来为一个简单的线性回归模型（“非Meta分析”模型）绘制路径图。在这个模型中，\(y\) 是我们要预测的变量，\(x\) 是预测变量。模型公式如下。</p>
+<div class="formula" id="eq:sem1">\begin{equation}
+y_i = \beta_0 + \beta_1x_i + e_i
+\tag{11.1}
+\end{equation}</div>
+<p>现在，我们来“拆解”这个公式。模型中的 \(x_i\) 和 \(y_i\) 都是观测变量，模型中没有未观测变量（潜变量）。\(y\) 的真实总体均值就是回归截距 \(\beta_0\)，而 \(\mu_x\) 表示 \(x\) 的总体均值。观测到的预测变量 \(x\) 的方差记为 \(\sigma^2_x\)。只要 \(x\) 不能完全预测 \(y\)，就会有一定的残差方差 \(\sigma^2_{e_y}\)，反映 \(y\) 中未能预测的那部分变异。模型有两个回归系数，\(\beta_0\) 是截距，\(\beta_1\) 是 \(x\) 的斜率系数。</p>
+<p>有了这些组成部分，我们就可以画出下图所示的线性回归模型路径图。</p>
+<figure><a href="/assets/reading-notes/dmar-note-11/regression_path_sep.png"><img src="/assets/reading-notes/dmar-note-11/regression_path_sep.png" width="1193" height="922" style="width:min(100%,322px)" alt="用 x 预测 y 的线性回归路径图" loading="lazy"></a></figure>
+<p>我们还可以从这张图出发，重新写出回归模型的方程。从图中可以看出，影响 \(y\) 的有两项，分别为 \(x \times \beta_1\) 和 \(1 \times \beta_0\)。把这两项相加，就又得到了前面给出的 \(y\) 的公式。</p>
+
+<h4 id="matrix-representation"><span class="section-number">11.1.1.2</span> 矩阵表示法<a class="anchor" href="#matrix-representation" aria-label="链接到 11.1.1.2 矩阵表示法"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
+<p>用矩阵表示结构方程模型的方法有好几种<span class="citation">（<a href="https://doing-meta.guide/references#ref-joreskog2006lisrel">Jöreskog and Sörbom 2006</a>，<a href="https://doing-meta.guide/references#ref-muthen2012mplus">Muthén and Muthén 2012</a>，<a href="https://doing-meta.guide/references#ref-mcardle1984some">McArdle and McDonald 1984</a>）</span>。这里我们重点介绍<strong>网状作用模型</strong>（Reticular Action Model，简称 RAM）表示法<span class="citation">（<a href="https://doing-meta.guide/references#ref-mcardle1984some">McArdle and McDonald 1984</a>）</span>，因为稍后要介绍的 <strong>{metaSEM}</strong> 包采用的就是这种表示法。RAM 用到四个矩阵，分别是 \(\boldsymbol{F}\)、\(\boldsymbol{A}\)、\(\boldsymbol{S}\) 和 \(\boldsymbol{M}\)。本章介绍的结构方程模型Meta分析无须使用 \(\boldsymbol{M}\) 矩阵，因此这里略去不谈<span class="citation">（更详细的介绍见 <a href="https://doing-meta.guide/references#ref-cheung2015meta">Cheung 2015a</a>）</span>。</p>
+<p>现在，我们为前面的线性回归模型设定其余三个矩阵 \(\boldsymbol{A}\)、\(\boldsymbol{F}\) 和 \(\boldsymbol{S}\)。这三个矩阵的行数和列数都相同，各行和各列分别对应模型中的两个变量 \(x\) 和 \(y\)。因此，这个回归模型的矩阵都具有如下基本结构。</p>
+<figure><a href="/assets/reading-notes/dmar-note-11/M1.png"><img src="/assets/reading-notes/dmar-note-11/M1.png" width="327" height="225" style="width:min(100%,135px)" alt="回归模型中按 x、y 排列的矩阵" loading="lazy"></a></figure>
+<p><strong>\(\boldsymbol{A}\) 矩阵中的单向箭头</strong></p>
+<p>\(\boldsymbol{A}\) 矩阵表示路径模型中的非对称箭头（单向箭头）。填写矩阵时，先找到箭头起点变量（\(x\)）所在的<strong>列</strong>，再找到箭头终点变量（\(y\)）所在的<strong>行</strong>。将箭头对应的值 \(\beta_1\) 填在所选列与行的交点（\(i_{y,x}\)）。由于模型中的变量之间没有其他路径，其余位置都填 0。这样，本例的 \(\boldsymbol{A}\) 矩阵就如下图所示。</p>
+<figure><a href="/assets/reading-notes/dmar-note-11/M2.png"><img src="/assets/reading-notes/dmar-note-11/M2.png" width="547" height="305" style="width:min(100%,150px)" alt="用矩阵 A 表示 x 对 y 的预测路径" loading="lazy"></a></figure>
+<p><strong>\(\boldsymbol{S}\) 矩阵中的单向箭头</strong></p>
+<p>\(\boldsymbol{S}\) 矩阵表示我们要为模型中各变量估计的方差和协方差。对于预测变量 \(x\)，我们需要估计其方差 \(\sigma^2_x\)。对于被预测的变量 \(y\)，我们想知道的是预测误差方差 \(\sigma^2_{e_y}\)。因此，\(\boldsymbol{S}\) 矩阵的设定如下。</p>
+<figure><a href="/assets/reading-notes/dmar-note-11/M4.png"><img src="/assets/reading-notes/dmar-note-11/M4.png" width="592" height="314" style="width:min(100%,150px)" alt="用矩阵 S 表示方差与协方差" loading="lazy"></a></figure>
+<p><strong>\(\boldsymbol{F}\) 矩阵中的单向箭头</strong></p>
+<p>\(\boldsymbol{F}\) 矩阵用于指定模型中的<strong>观测</strong>变量。要指明某个变量已经观测到，只需在矩阵对角线上对应的位置填入 1。在我们的模型中，\(x\) 和 \(y\) 都是观测变量，因此对角线上的两个位置都填 1。</p>
+<figure><a href="/assets/reading-notes/dmar-note-11/M3.png"><img src="/assets/reading-notes/dmar-note-11/M3.png" width="511" height="299" style="width:min(100%,150px)" alt="用矩阵 F 选取两个观测变量" loading="lazy"></a></figure>
+<p>设定好这些矩阵后，就可以估计结构方程模型中的参数，并评估所设定的模型与数据的拟合程度。这一步涉及一些矩阵代数运算，还要用最大似然法估计参数。具体的数学细节这里就略去了。有兴趣深入了解这一步的读者，可以参阅<span class="citation">Cheung （<a href="https://doing-meta.guide/references#ref-cheung2015meta">2015a</a>）</span> 第 4.3 节。</p>
+
+<h3 id="meta-analysis-from-a-sem-perspective"><span class="section-number">11.1.2</span> 从结构方程模型的角度看Meta分析<a class="anchor" href="#meta-analysis-from-a-sem-perspective" aria-label="链接到 11.1.2 从结构方程模型的角度看Meta分析"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>接下来，我们把已经学过的Meta分析模型和 SEM 知识结合起来，用结构方程模型来表示Meta分析<span class="citation">（<a href="https://doing-meta.guide/references#ref-cheung2008model">Cheung 2008</a>）</span>。</p>
+<p>先回到随机效应模型的公式。前面已经介绍过，Meta分析模型具有多水平结构（见第 <a href="/reading-notes/dmar-note-10/#multilevel-nature">10.1</a> 节），可表示如下。</p>
+<p><strong>第 1 水平</strong></p>
+<div class="formula" id="eq:sem2">\begin{equation}
+\hat\theta_k = \theta_k + \epsilon_k
+\tag{11.2}
+\end{equation}</div>
+<p><strong>第 2 水平</strong></p>
+<div class="formula" id="eq:sem3">\begin{equation}
+\theta_k = \mu + \zeta_k
+\tag{11.3}
+\end{equation}</div>
+<p>在第 1 水平，我们假设效应量 \(\hat\theta_k\)（由研究 \(k\) 报告）是该研究真实效应量 \(\theta_k\) 的估计量。观测效应量之所以偏离真实效应，是因为存在抽样误差 \(\epsilon_k\)，其大小用方差 \(\widehat{\text{Var}}(\hat\theta_k)=v_k\) 表示。</p>
+<p>在随机效应模型中，我们假设，即使是各项研究的真实效应量，也只是从第 2 水平的真实效应量总体中抽取的。我们要估计的是这个总体的均值 \(\mu\)，因为它代表合并效应量。为此，我们还需要估计真实效应量的方差 \(\widehat{\text{Var}}(\theta)=\tau^2\)（即研究间异质性）。固定效应模型是随机效应模型的一种特例，它假设 \(\tau^2\) 为零。</p>
+<p>把这个模型画成结构方程模型的路径图很简单。我们把第 1 水平的参数作为潜变量，用来“解释”我们观测到的效应量是如何产生的<span class="citation">（<a href="https://doing-meta.guide/references#ref-cheung2015meta">Cheung 2015a，第 4.6.2 节</a>）</span>。</p>
+<figure><a href="/assets/reading-notes/dmar-note-11/REM_SEM_sep.png"><img src="/assets/reading-notes/dmar-note-11/REM_SEM_sep.png" width="1398" height="1366" style="width:min(100%,337px)" alt="从路径图看随机效应Meta分析模型" loading="lazy"></a></figure>
+<p>从图中可以看出，观测效应量 \(\hat\theta_k\) 在某项研究 \(k\) 中受到两条路径的“影响”。一条是抽样误差 \(\epsilon_k\)，其方差为 \(v_k\)。另一条是真实效应量 \(\theta_k\)，其方差为 \(\tau^2\)。</p>
+
+<h3 id="the-two-stage-meta-analytic-sem-approach"><span class="section-number">11.1.3</span> 两阶段结构方程模型Meta分析<a class="anchor" href="#the-two-stage-meta-analytic-sem-approach" aria-label="链接到 11.1.3 两阶段结构方程模型Meta分析"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>上面我们从 SEM 的角度定义了（随机效应）Meta分析模型。尽管这种表述在理论上很有意思，但它和前面介绍的Meta分析方法能做的事情是一样的，都是在随机效应模型的假设下合并效应量。</p>
+<p>要充分发挥结构方程模型Meta分析的灵活性，就需要分两步进行<span class="citation">（<a href="https://doing-meta.guide/references#ref-tang2016testing">Tang and Cheung 2016</a>，<a href="https://doing-meta.guide/references#ref-cheung2015meta">Cheung 2015a，第 7 章</a>）</span>。在<strong>两阶段结构方程建模</strong>（TSSEM）中，我们先合并各项研究的效应量。这些效应量通常是我们打算用来建模的几个变量之间的相关系数。每项研究 \(k\) 都提供一组相关系数，可以用向量 \(\boldsymbol{r_k} = (r_1, r_2, \dots, r_p)\) 表示，其中 \(p\) 是不重复的相关系数总数。与常规随机效应模型一样，我们假设研究 \(k\) 中观测到的每个相关系数之所以偏离真实平均相关系数 \(\rho\)，是因为存在抽样误差 \(\epsilon_k\) 和研究间异质性 \(\zeta_k\)。</p>
+<p>考虑到 \(\boldsymbol{r_k}\) 代表一项研究中的<strong>多个</strong>相关系数，我们就可以把随机效应模型写成下面的方程。</p>
+<div class="formula" id="eq:sem4">\begin{align}
+  \boldsymbol{r_k} &amp;= \boldsymbol{\rho} + \boldsymbol{\zeta_k} + \boldsymbol{\epsilon_k} \notag \\
+  \begin{bmatrix} r_1 \\ r_2 \\ \vdots \\ r_p \end{bmatrix} &amp;=
+  \begin{bmatrix} \rho_1 \\ \rho_2 \\ \vdots \\ \rho_p \end{bmatrix} +
+  \begin{bmatrix} \zeta_1 \\ \zeta_2 \\ \vdots \\ \zeta_p \end{bmatrix} +
+  \begin{bmatrix} \epsilon_1 \\ \epsilon_2 \\ \vdots \\ \epsilon_p \end{bmatrix} \tag{11.4}
+\end{align}</div>
+<p>利用这个模型，我们可以计算出由<strong>合并</strong>相关系数组成的向量 \(\boldsymbol{r}\)。在第一步合并时，我们可以评估效应的研究间异质性，并判断是否应采用随机效应模型或进行亚组分析。由于 <strong>{metaSEM}</strong> 包采用了基于最大似然的方法，即便是部分数据缺失的研究也可以纳入这一步分析。</p>
+<p>第二步，我们用<strong>加权最小二乘法</strong>（见第 <a href="https://doing-meta.guide/metareg#metareg-model-fit">8.1.3</a> 节）拟合事先设定的结构方程模型。对于设定的模型 \(\rho(\hat\theta)\)，所用的函数如下<span class="citation">（<a href="https://doing-meta.guide/references#ref-cheung2009two">Cheung and Chan 2009</a>，<a href="https://doing-meta.guide/references#ref-cheung2015meta">Cheung 2015a，第 7.4.2 节</a>）</span>。</p>
+<div class="formula" id="eq:sem5">\begin{equation}
+F_{\text{WLS}}(\hat\theta) =  (\boldsymbol{r} - \rho(\hat\theta))^\top \boldsymbol{V}^{-1} ({r} - \rho(\hat\theta))
+\tag{11.5}
+\end{equation}</div>
+<p>其中，\(\boldsymbol{r}\) 是合并相关系数向量。公式中的关键是 \(\boldsymbol{V}^{-1}\)，它是 \(\boldsymbol{r}\) 的协方差矩阵的逆矩阵，用于加权。重要的是，无论采用随机效应模型还是固定效应模型，第二步所用的公式都一样。即使存在研究间异质性，在第 1 步也已加以处理。</p>
+
+<h2 id="multivariate-ma"><span class="section-number">11.2</span> 多变量Meta分析<a class="anchor" href="#multivariate-ma" aria-label="链接到 11.2 多变量Meta分析"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>现在，我们来看第一个结构方程模型Meta分析的实操示例。我们先用 SEM 的方法开展前面还没有介绍过的<strong>多变量Meta分析</strong>。在多变量Meta分析中，我们尝试同时估计多个效应。如果某个研究主题涉及多个主要结局，这类Meta分析就很有用。</p>
+<p>假设我们正在考察某种治疗的效果。对于这种治疗，大多数专家可能都认为有两类结局很重要，因此大多数研究都对这两类结局进行了评估。多变量Meta分析可以在同一个模型中<strong>联合</strong>估计这两个结局的效应量，还可以考虑两个结局之间的相关性。这样，我们就能考察在一个结局上效应量较大的研究，在另一个结局上的效应量是否也较大。当然，我们也可能发现，两个结局之间存在负相关，或者根本没有关联。</p>
+<p>值得一提的是，在 SEM 框架之外也可以开展多变量Meta分析<span class="citation">（<a href="https://doing-meta.guide/references#ref-schwarzer2015meta">Schwarzer, Carpenter, and Rücker 2015，第 7 章</a>，<a href="https://doing-meta.guide/references#ref-mvmeta">Gasparrini, Armstrong, and Kenward 2012</a>）</span>。这里我们将演示如何从 SEM 的角度开展这项分析。在本例和接下来的示例中，我们都会用到 <strong>{metaSEM}</strong>。这是 Mike Cheung<span class="citation">（<a href="https://doing-meta.guide/references#ref-metasem">2015b</a>）</span> 为结构方程模型Meta分析开发的一个出色的R包。和往常一样，我们首先要安装 <strong>{metaSEM}</strong> 包，再从包库中加载它。</p>
+<div class="r-example">
+{% highlight r %}
+library(metaSEM)
+{% endhighlight %}
+</div>
+<p>本例将再次用到 <strong>{dmetar}</strong> 包中的 <code>ThirdWave</code> 数据集（见第 <a href="https://doing-meta.guide/pooling-es#pre-calculated-es">4.2.1</a> 节）。原始数据集只包含一个结局的效应，即对感知压力的效应。现在，假设这项Meta分析中的大多数研究还测量了对<strong>焦虑</strong>的效应。焦虑是另一个与心理健康有关的重要结局。这样，我们就可以通过多变量Meta分析联合估计对压力和焦虑的效应，以及这两个效应之间的关系。</p>
+<p>为此，我们需要先创建一个包含两个结局数据的新数据框。首先，分别定义两个向量，存放各项研究报告的焦虑效应量（以 Hedges’ \(g\) 表示）及其标准误。还需要定义一个向量，存放各项研究报告的压力与焦虑之间的<strong>协方差</strong>。有一项研究没有评估焦虑这一结局，因此我们在三个向量的相应位置都用 <code>NA</code> 表示信息缺失。</p>
+<div class="r-example">
+{% highlight r %}
+# Define vector with effects on anxiety (Hedges g)
+Anxiety <- c(0.224,0.389,0.913,0.255,0.615,-0.021,0.201,
+             0.665,0.373,1.118,0.158,0.252,0.142,NA,
+             0.410,1.139,-0.002,1.084)
+
+# Standard error of anxiety effects
+Anxiety_SE <- c(0.193,0.194,0.314,0.165,0.270,0.233,0.159,
+                0.298,0.153,0.388,0.206,0.256,0.256,NA,
+                0.431,0.242,0.274,0.250)
+
+# Covariance between stress and anxiety outcomes
+Covariance <- c(0.023,0.028,0.065,0.008,0.018,0.032,0.026,
+                0.046,0.020,0.063,0.017,0.043,0.037,NA,
+                0.079,0.046,0.040,0.041)
+{% endhighlight %}
+</div>
+<p>接着，我们把这些数据与 <code>ThirdWave</code> 中的信息合在一起，创建一个名为 <code>ThirdWaveMV</code> 的新数据框。这个数据集还包含效应量的<strong>方差</strong> <code>Stress_var</code> 和 <code>Anxiety_var</code>，分别将相应的标准误平方即可得到。</p>
+<div class="r-example">
+{% highlight r %}
+ThirdWaveMV <- data.frame(Author = ThirdWave$Author,
+                          Stress = ThirdWave$TE,
+                          Stress_var = ThirdWave$seTE^2,
+                          Anxiety = Anxiety,
+                          Anxiety_var = Anxiety_SE^2,
+                          Covariance = Covariance)
+
+format(head(ThirdWaveMV), digits = 2)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##            Author Stress Stress_var Anxiety Anxiety_var Covariance
+## 1     Call et al.   0.71      0.068   0.224       0.037      0.023
+## 2 Cavanagh et al.   0.35      0.039   0.389       0.038      0.028
+## 3   DanitzOrsillo   1.79      0.119   0.913       0.099      0.065
+## 4  de Vibe et al.   0.18      0.014   0.255       0.027      0.008
+## 5  Frazier et al.   0.42      0.021   0.615       0.073      0.018
+## 6  Frogeli et al.   0.63      0.038  -0.021       0.054      0.032</samp></pre>
+</div>
+<p>可以看到，新的数据集包含了压力和焦虑两个结局的效应量及其各自的抽样方差。<code>Covariance</code> 列存放各项研究测得的压力与焦虑之间的协方差。</p>
+<p>实践中常见的一个问题是，原始研究没有报告两个结局之间的协方差（或相关系数）。遇到这种情况，我们需要对两个结局之间的相关性作出合理假设，并据此<strong>估计</strong>协方差。</p>
+<p>假设我们还不知道各项研究中的协方差，该怎样估计呢？一个好办法是查找以往评估过这两个结局之间相关性的文献，最好是研究情境与当前研究相同的文献。假设我们从文献中得知，在临床试验的后测中，压力与焦虑高度相关，\(r_{\text{S,A}} \approx\) 0.6。根据这一假设的相关系数，我们可以用下面的公式近似估计某项研究 \(k\) 中的协方差<span class="citation">（<a href="https://doing-meta.guide/references#ref-schwarzer2015meta">Schwarzer, Carpenter, and Rücker 2015，第 7 章</a>）</span>。</p>
+<div class="formula" id="eq:sem6">\begin{equation}
+\widehat{\text{Cov}}(\theta_{1},\theta_{2}) = SE_{\theta_{1}} \times SE_{\theta_{2}} \times \hat\rho_{1, 2}
+\tag{11.6}
+\end{equation}</div>
+<p>使用本例的数据，并假设 \(r_{\text{S,A}} \approx\) 0.6，我们就可以在 <em>R</em> 中用以下代码实现这个公式。</p>
+<div class="r-example">
+{% highlight r %}
+# We use the square root of the variance since SE = sqrt(var)
+cov.est <- with(ThirdWaveMV,
+                sqrt(Stress_var) * sqrt(Anxiety_var) * 0.6)
+{% endhighlight %}
+</div>
+<p>请注意，用这种方法计算协方差时，假设的相关系数取多大，可能对结果产生很大影响。因此，我们强烈建议（1）务必报告所假设的相关系数，（2）进行敏感性分析，考察选取不同的相关系数时结果如何变化。</p>
+
+<h3 id="specifying-the-model"><span class="section-number">11.2.1</span> 设定模型<a class="anchor" href="#specifying-the-model" aria-label="链接到 11.2.1 设定模型"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>设定多变量Meta分析模型时，我们既不必编写代码逐步执行 TSSEM 流程（见上一章），也不必设定任何 RAM 矩阵。对于这样相对简单的模型，利用 <strong>{metaSEM}</strong> 包中的 <code>meta</code> 函数，只需一步就能拟合用于Meta分析的结构方程模型。使用 <code>meta</code> 时，我们只需指定以下三个关键参数。</p>
+<ul>
+  <li><strong><code>y</code></strong>　数据集中存放效应量的列。在多变量Meta分析中，需要用 <code>cbind</code> 把准备纳入分析的各个效应量列合并起来。</li>
+  <li><strong><code>v</code></strong>　数据集中存放效应量方差的列。在多变量Meta分析中，需要用 <code>cbind</code> 把准备纳入分析的各个方差列合并起来，还要加上存放效应量之间协方差的那一列。这个参数的结构应为 <code>cbind(variance_1, covariance, variance_2)</code>。</li>
+  <li><strong><code>data</code></strong>　存放效应量和方差的数据集。</li>
+</ul>
+<p>我们把拟合好的模型保存为 <code>m.mv</code>。特别要注意，在运行 <code>meta</code> 之前，请确保 <strong>{meta}</strong> 包<strong>未</strong>加载。<strong>{meta}</strong> 和 <strong>{metaSEM}</strong> 中有些函数同名，因而在 <em>R</em> 中运行代码时可能会出错。可以使用 <code>detach</code> 函数将已加载的R包从搜索路径中移除。</p>
+<p>生成的 <code>m.mv</code> 对象可以用 <code>summary</code> 查看。</p>
+<div class="r-example">
+{% highlight r %}
+m.mv <- meta(y = cbind(Stress, Anxiety),
+             v = cbind(Stress_var, Covariance, Anxiety_var),
+             data = ThirdWaveMV)
+
+summary(m.mv)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## [...]
+## Coefficients:
+##            Estimate Std.Error lbound ubound z value Pr(&gt;|z|)
+## Intercept1    0.570     0.087  0.399  0.740  6.5455  5.9e-13 ***
+## Intercept2    0.407     0.083  0.244  0.570  4.9006  9.5e-09 ***
+## Tau2_1_1      0.073     0.049 -0.023  0.169  1.4861   0.1372
+## Tau2_2_1      0.028     0.035 -0.041  0.099  0.8040   0.4214
+## Tau2_2_2      0.057     0.042 -0.025  0.140  1.3643   0.1725
+## ---
+## Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+## [...]
+##
+## Heterogeneity indices (based on the estimated Tau2):
+##                              Estimate
+## Intercept1: I2 (Q statistic)   0.6203
+## Intercept2: I2 (Q statistic)   0.5292
+##
+## Number of studies (or clusters): 18
+## [...]
+## OpenMx status1: 0 ("0" or "1": The optimization is considered fine.
+## Other values may indicate problems.)</samp></pre>
+</div>
+
+<h3 id="evaluating-the-results"><span class="section-number">11.2.2</span> 评估结果<a class="anchor" href="#evaluating-the-results" aria-label="链接到 11.2.2 评估结果"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>由于结构方程模型采用最大似然算法拟合，我们每次都要先查看输出末尾的 <code>OpenMx status</code>。最大似然估计是一个优化过程，算法通过迭代不断调整参数，直到找到最适合当前数据的解。然而，有时即使经过多次迭代，算法仍然找不到最优解，尤其是在模型较复杂的情况下。这时，最大似然算法会停止运行，并输出迄今为止得到的参数近似值。模型中各项参数的这些近似值很可能有误，不宜采信。</p>
+<p>我们这个模型的 <code>OpenMx status</code> 为 <code>0</code>，说明最大似然估计过程顺利。如果状态码既不是 0 也不是 1，就需要用下面的代码重新拟合模型。</p>
+<div class="r-example">
+{% highlight r %}
+rerun(m.mv)
+{% endhighlight %}
+</div>
+<p>在输出中，两个合并效应量分别列为 <code>Intercept1</code> 和 <code>Intercept2</code>。效应量的编号取决于我们在调用 <code>meta</code> 时传入它们的顺序。可以看到，合并效应量分别为 \(g_{\text{Stress}}\) = 0.57 和 \(g_{\text{Anxiety}}\) = 0.41，两个效应均有统计学意义。<code>Heterogeneity indices</code> 下方还列出了 \(I^2\) 的值，分别为 \(I^2_{\text{Stress}}\) = 62% 和 \(I^2_{\text{Anxiety}}\) = 53%，提示两个结局都存在相当大的研究间异质性。</p>
+<p>输出还直接给出了研究间异质性方差 \(\tau^2\) 的估计值。仔细看就会发现，除了两个预期的估计值外，还有第三个估计值。要理解其中的含义，我们可以从 <code>m.mv</code> 对象中提取“random”对应的值。</p>
+<div class="r-example">
+{% highlight r %}
+tau.coefs <- coef(m.mv, select = "random")
+{% endhighlight %}
+</div>
+<p>然后，我们用 <code>vec2symMat</code> 函数将这些系数排成矩阵，再用变量名 <code>Stress</code> 和 <code>Anxiety</code> 为矩阵的行和列命名。</p>
+<div class="r-example">
+{% highlight r %}
+# Create matrix
+tc.mat <- vec2symMat(tau.coefs)
+
+# Label rows and columns
+dimnames(tc.mat)[[1]] <- dimnames(tc.mat)[[2]] <- c("Stress",
+                                                    "Anxiety")
+
+tc.mat
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##             Stress    Anxiety
+## Stress  0.07331199 0.02894342
+## Anxiety 0.02894342 0.05753271</samp></pre>
+</div>
+<p>现在，这三个 \(\tau^2\) 值的含义就清楚了。矩阵的对角线元素表示研究间方差（异质性），另外两个位置给出的是压力与焦虑之间的协方差估计值。协方差相当于未经标准化的相关系数，因此我们可以用 <code>cov2cor</code> 函数把这些值转换成相关系数。</p>
+<div class="r-example">
+{% highlight r %}
+cov2cor(tc.mat)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##            Stress   Anxiety
+## Stress  1.0000000 0.4456613
+## Anxiety 0.4456613 1.0000000</samp></pre>
+</div>
+<p>不出所料，矩阵对角线上的相关系数都为 1。压力与焦虑这两个结局的效应量之间，相关系数为 \(r_{\text{S,A}}\) = 0.45。这个发现很有意思，它表明治疗对感知压力的效应与对焦虑的效应呈正相关。也就是说，对压力的效应较大的治疗，似乎对焦虑的效应也较大。</p>
+<p>值得注意的是，<code>m.mv</code> 汇总结果中给出的置信区间是 Wald型区间（见第 <a href="https://doing-meta.guide/pooling-es#knapp-hartung">4.1.2.2</a> 节）。这种 Wald型区间有时不够准确，尤其是在小样本中<span class="citation">（<a href="https://doing-meta.guide/references#ref-diciccio1996bootstrap">DiCiccio and Efron 1996</a>）</span>。因此，不妨改用<strong>基于似然</strong>的置信区间。重新运行 <code>meta</code> 函数时，额外指定 <code>intervals.type = "LB"</code>，就能得到这些置信区间。</p>
+<div class="r-example">
+{% highlight r %}
+m.mv <- meta(y = cbind(Stress, Anxiety),
+             v = cbind(Stress_var, Covariance, Anxiety_var),
+             data = ThirdWaveMV,
+             intervals.type = "LB")
+{% endhighlight %}
+</div>
+<p>我们已经看到，m.mv 的输出中，研究间异质性 \(\tau^2\) 的估计值不为零。由此可知，刚才拟合的是随机效应模型。<code>meta</code> 函数会自动采用随机效应模型。从输出中的 \(I^2\) 值来看，这一选择确实合适。不过，如果我们仍想拟合固定效应模型，只需重新运行分析，并加上参数 <code>RE.constraints = matrix(0, nrow=2, ncol=2)</code>。这样就会创建一个元素全为 0 的矩阵，将所有 \(\tau^2\) 值都约束为零。</p>
+<div class="r-example">
+{% highlight r %}
+m.mv <- meta(y = cbind(Stress, Anxiety),
+             v = cbind(Stress_var, Covariance, Anxiety_var),
+             data = ThirdWaveMV,
+             RE.constraints = matrix(0, nrow=2, ncol=2))
+{% endhighlight %}
+</div>
+
+<h3 id="visualizing-the-results"><span class="section-number">11.2.3</span> 结果可视化<a class="anchor" href="#visualizing-the-results" aria-label="链接到 11.2.3 结果可视化"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>我们可以用 <code>plot</code> 函数绘制多变量Meta分析模型的结果图。这里还另外指定了一些参数来调整图形的外观。如果想查看所有可用的样式选项，可以把 <a href="https://rdrr.io/pkg/metaSEM/man/plot.html"><code>?metaSEM::plot.meta</code></a> 粘贴到控制台，然后按 Enter 键。</p>
+<div class="r-example">
+{% highlight r %}
+plot(m.mv,
+     axis.labels = c("Perceived Stress", "Anxiety"),
+     randeff.ellipse.col = "#014d64",
+     univariate.arrows.col = "gray40",
+     univariate.arrows.lwd = 9,
+     univariate.polygon.col = "gray40",
+     estimate.ellipse.col = "gray40",
+     estimate.col = "firebrick")
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-11/forest_metasem.png"><img src="/assets/reading-notes/dmar-note-11/forest_metasem.png" width="960" height="960" style="width:min(100%,524px)" alt="感知压力和焦虑的联合合并效应、置信区间和预测区间" loading="lazy"></a></figure>
+<p>我们一起来读这张图。图中有两条坐标轴，x 轴表示对压力的效应，y 轴表示对焦虑的效应。图中还用黑色菱形分别标出了两个结局的合并效应及其 95% 置信区间。</p>
+<p>图中央的红色菱形表示两个变量的合并效应。较小的蓝色椭圆表示合并效应的 95% 置信区间，较大的黑色椭圆表示 95% <strong>预测</strong>区间（见第 <a href="https://doing-meta.guide/heterogeneity#het-measure-which">5.2</a> 节）<sup id="fnref63"><a href="#fn63" role="doc-noteref" aria-label="脚注 63">63</a></sup>。</p>
+<p>最后，黑点表示各项研究，虚线椭圆表示相应的 95% 置信区间。</p>
+
+<h2 id="cfa"><span class="section-number">11.3</span> 验证性因子分析<a class="anchor" href="#cfa" aria-label="链接到 11.3 验证性因子分析"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>验证性因子分析（CFA）是 SEM 中常用的一种方法。采用这种方法时，我们需要设定观测变量与假定的潜变量之间的关系<span class="citation">（<a href="https://doing-meta.guide/references#ref-thompson2004exploratory">B. Thompson 2004，第 1.1 节</a> 和第 1.2 节）</span>。研究者常用 CFA 评价问卷或其他评估工具的心理测量学特性，判断所测变量是否确实测到了预期的潜变量，并考察多个潜变量之间的关系。</p>
+<p>对于常用的问卷，通常已有许多实证研究报告了各条目之间的相关性。我们可以用这些数据开展结构方程模型Meta分析，根据所有可用证据判断哪种潜在因子结构最合适。</p>
+<p>在这个例子中，我们想验证一份虚构的睡眠问题问卷的潜在因子结构。我们假定，这份问卷测量了两个反映睡眠问题的不同潜变量，即<strong>失眠</strong>和<strong>倦怠</strong>。Koffel 和 Watson<span class="citation">（<a href="https://doing-meta.guide/references#ref-koffel2009two">2009</a>）</span> 认为，人们自述的睡眠问题确实可以用这两个潜在因子来描述。</p>
+<p>为了练习如何在Meta分析中开展 CFA，我们模拟了 11 项研究的结果，并将数据集命名为 <code>SleepProblems</code>。每项研究都评估了这份虚构的睡眠问卷，并提供了问卷直接测得的各项症状之间的相关系数。测量指标包括睡眠质量、入睡潜伏期、睡眠效率、日间功能障碍和<strong>嗜睡</strong>（即睡得过多）。我们假定，前三项症状之所以相互关联，是因为它们都测量了失眠这一潜变量。日间功能障碍和嗜睡之所以相关，则是因为它们都是倦怠这一因子的表现。</p>
+<p>下图用图形模型表示了我们提出的因子结构<sup id="fnref64"><a href="#fn64" role="doc-noteref" aria-label="脚注 64">64</a></sup>。</p>
+<figure><a href="/assets/reading-notes/dmar-note-11/CFA_Graph-1_sep.png"><img src="/assets/reading-notes/dmar-note-11/CFA_Graph-1_sep.png" width="1456" height="1222" style="width:min(100%,449px)" alt="睡眠问题问卷的双因子模型" loading="lazy"></a></figure>
+
+<h3 id="data-preparation"><span class="section-number">11.3.1</span> 数据准备<a class="anchor" href="#data-preparation" aria-label="链接到 11.3.1 数据准备"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>我们先看看建模要用的 <code>SleepProblems</code> 数据。这个数据集的结构比较特殊，它是一个 <code>list</code> 对象，包含（1）另一个由矩阵组成的 <code>list</code> 和（2）一个数值向量。列表是 <em>R</em> 中用途很广的对象，可以把不同的元素组合成一个大对象。和访问数据框一样，我们可以用 <code>$</code> 运算符访问列表中的元素，还可以用 <code>names</code> 函数打印列表中各对象的名称。</p>
+<aside class="boxdmetar">
+<p><strong>“SleepProblems”数据集</strong></p>
+<p><code>SleepProblems</code> 数据集包含在 <strong>{dmetar}</strong> 包中。如果你已经安装了 <strong>{dmetar}</strong> 并从包库中加载了它，运行 <code>data(SleepProblems)</code> 就会自动把这个数据集保存到你的 <em>R</em> 环境中，供你直接使用。</p>
+<p>如果尚未安装 <strong>{dmetar}</strong>，可以从<a href="https://www.protectlab.org/meta-analysis-in-r/data/SleepProblems.rda">网上</a>下载这个数据集的 <em>.rda</em> 文件，将其保存到工作目录，然后在 RStudio 窗口中单击该文件将其导入。</p>
+</aside>
+<div class="r-example">
+{% highlight r %}
+data(SleepProblems)
+names(SleepProblems)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## [1] "data" "n"</samp></pre>
+</div>
+<p>可以看到，列表包含两个元素，<code>data</code> 存放实际数据，<code>n</code> 存放各项研究的样本量。<code>data</code> 对象本身也是一个 <code>list</code>，因此我们同样可以用 <code>names</code> 函数查看其中各元素的名称。</p>
+<div class="r-example">
+{% highlight r %}
+names(SleepProblems$data)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## [1] "Coleman et al. (2003)"  "Salazar et al. (2008)"
+## [3] "Newman et al. (2016)"   "Delacruz et al. (2009)"
+## [5] "Wyatt et al. (2002)"    "Pacheco et al. (2016)"
+## [...]</samp></pre>
+</div>
+<p>如果只想查看 <code>data</code> 中的某个元素，还可以用 <code>$</code> 运算符。</p>
+<div class="r-example">
+{% highlight r %}
+SleepProblems$data$`Coleman et al. (2003)`
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##            Quality Latency Efficiency DTDysf HypSomnia
+## Quality       1.00    0.39       0.53  -0.30     -0.05
+## Latency       0.39    1.00       0.59   0.07      0.44
+## Efficiency    0.53    0.59       1.00   0.09      0.22
+## DTDysf       -0.30    0.07       0.09   1.00      0.45
+## HypSomnia    -0.05    0.44       0.22   0.45      1.00</samp></pre>
+</div>
+<p><code>data</code> 列表包含 11 个元素，与纳入的 11 项研究一一对应。仔细看一下 Coleman 等人（2003）的研究就会发现，数据以包含五个变量的相关矩阵形式存储。矩阵的每一行和每一列都对应问卷评估的一种睡眠症状。</p>
+<p>Coleman 等人（2003）的研究报告了每两项症状之间的相关系数。即使有些研究的矩阵中有部分元素缺失（编码为 <code>NA</code>），我们也可以使用这些研究，因为结构方程模型Meta分析至少能在一定程度上处理缺失数据。</p>
+<p>在继续之前，我们先简要演示如何自己构建这样的列表。假设我们已经提取了两项研究的相关矩阵，并将它们作为数据框导入 <em>R</em>。如果这两个数据框分别名为 <code>df1</code> 和 <code>df2</code>，就可以按以下步骤创建一个适合后续分析的 <code>list</code> 对象。</p>
+<div class="r-example">
+{% highlight r %}
+# Convert both data.frames to matrices
+mat1 <- as.matrix(df1)
+mat2 <- as.matrix(df2)
+
+# Define the row labels
+dimnames(mat1)[[1]] <- c("Variable 1", "Variable 2", "Variable 3")
+dimnames(mat2)[[1]] <- c("Variable 1", "Variable 2", "Variable 3")
+
+# Bind the correlation matrices together in a list
+data <- list(mat1, mat2)
+names(data) <- c("Study1", "Study2")
+
+# Define sample size of both studies
+n <- c(205, # N of study 1
+       830) # N of study 2
+
+# Bind matrices and sample size together
+cfa.data <- list(data, n)
+{% endhighlight %}
+</div>
+
+<h3 id="model-specification-1"><span class="section-number">11.3.2</span> 模型设定<a class="anchor" href="#model-specification-1" aria-label="链接到 11.3.2 模型设定"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>设定 CFA 模型时，我们需要用到前面介绍的 RAM 表示法和两阶段结构方程模型Meta分析方法。<strong>{metaSEM}</strong> 包为这两个阶段分别提供了 <code>tssem1</code> 和 <code>tssem2</code> 两个函数。第一个函数合并所有研究的相关矩阵，第二个函数用合并后的数据拟合我们提出的模型。</p>
+
+<h4 id="stage-1"><span class="section-number">11.3.2.1</span> 第一阶段<a class="anchor" href="#stage-1" aria-label="链接到 11.3.2.1 第一阶段"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
+<p>第一阶段，我们用 <code>tssem1</code> 函数合并相关矩阵。使用这个函数时，需要指定四个重要参数。</p>
+<ul>
+  <li><strong><code>Cov</code></strong> 是一个 <code>list</code>，由待合并的相关矩阵组成。请注意，列表中所有相关矩阵的结构必须完全相同。</li>
+  <li><strong><code>n</code></strong> 是一个数值向量，包含各项研究的样本量，排列顺序与 <code>Cov</code> 中的矩阵相同。</li>
+  <li><strong><code>method</code></strong> 指定使用固定效应模型（<code>"FEM"</code>）还是随机效应模型（<code>"REM"</code>）。</li>
+  <li><strong><code>RE.type</code></strong> 指定在随机效应模型中如何估计随机效应。默认值为 <code>"Symm"</code>，此时会估计所有 \(\tau^2\) 值，包括变量两两之间的协方差。如果设为 <code>"Diag"</code>，则只估计随机效应矩阵的对角元素。这意味着我们假定各个随机效应相互独立。虽然 <code>"Diag"</code> 大大简化了模型，但由于需要估计的参数较少，通常更适合采用这一设置，尤其是在变量较多或研究较少时。</li>
+</ul>
+<p>在本例中，我们假定数据服从随机效应模型，并设置 <code>RE.type = "Diag"</code>。我会将模型保存为 <code>cfa1</code>，然后调用 <code>summary</code> 函数查看输出。</p>
+<div class="r-example">
+{% highlight r %}
+cfa1 <- tssem1(SleepProblems$data,
+               SleepProblems$n,
+               method="REM",
+               RE.type = "Diag")
+
+summary(cfa1)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>[...]
+Coefficients:
+           Estimate Std.Error lbound  ubound z value Pr(&gt;|z|)
+Intercept1    0.444     0.057  0.331   0.557   7.733  &lt; 0.001 ***
+Intercept2    0.478     0.042  0.394   0.561  11.249  &lt; 0.001 ***
+Intercept3    0.032     0.071 -0.106   0.172   0.459    0.645
+Intercept4    0.132     0.048  0.038   0.227   2.756    0.005 **
+Intercept5    0.509     0.036  0.438   0.581  13.965  &lt; 0.001 ***
+Intercept6    0.120     0.040  0.040   0.201   2.954    0.003 **
+Intercept7    0.192     0.060  0.073   0.311   3.170    0.001 **
+Intercept8    0.221     0.039  0.143   0.298   5.586  &lt; 0.001 ***
+Intercept9    0.189     0.045  0.100   0.279   4.163  &lt; 0.001 ***
+Intercept10   0.509     0.023  0.462   0.556  21.231  &lt; 0.001 ***
+Tau2_1_1      0.032     0.015  0.002   0.061   2.153    0.031 *
+Tau2_2_2      0.016     0.008  0.000   0.032   1.963    0.049 *
+Tau2_3_3      0.049     0.023  0.003   0.096   2.091    0.036 *
+Tau2_4_4      0.019     0.010  0.000   0.039   1.975    0.048 *
+Tau2_5_5      0.010     0.006 -0.001   0.022   1.787    0.073 .
+Tau2_6_6      0.012     0.007 -0.002   0.027   1.605    0.108
+Tau2_7_7      0.034     0.016  0.001   0.067   2.070    0.038 *
+Tau2_8_8      0.012     0.006 -0.000   0.025   1.849    0.064 .
+Tau2_9_9      0.017     0.009 -0.001   0.036   1.849    0.064 .
+Tau2_10_10    0.003     0.002 -0.001   0.008   1.390    0.164
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+[...]
+
+Heterogeneity indices (based on the estimated Tau2):
+                              Estimate
+Intercept1: I2 (Q statistic)    0.9316
+Intercept2: I2 (Q statistic)    0.8837
+Intercept3: I2 (Q statistic)    0.9336
+Intercept4: I2 (Q statistic)    0.8547
+Intercept5: I2 (Q statistic)    0.8315
+Intercept6: I2 (Q statistic)    0.7800
+Intercept7: I2 (Q statistic)    0.9093
+Intercept8: I2 (Q statistic)    0.7958
+Intercept9: I2 (Q statistic)    0.8366
+Intercept10: I2 (Q statistic)   0.6486
+
+[...]
+OpenMx status1: 0 ("0" or "1": The optimization is considered fine.
+Other values may indicate problems.)</samp></pre>
+</div>
+<p>查看 <code>OpenMx status</code> 就可以确认模型的估计结果值得信赖。为了让结果更容易理解，我们可以用 <code>coef</code> 函数提取固定效应（即合并相关系数的估计值），再用 <code>vec2symMat</code> 将这些系数组成一个对称矩阵，并加上行名和列名，方便解读。</p>
+<div class="r-example">
+{% highlight r %}
+# Extract the fixed coefficients (correlations)
+fixed.coefs <- coef(cfa1, "fixed")
+
+# Make a symmetric matrix
+fc.mat <- vec2symMat(fixed.coefs, diag = FALSE)
+
+# Label rows and columns
+dimnames(fc.mat)[[1]] <- c("Quality", "Latency",
+                           "Efficiency", "DTDysf", "HypSomnia")
+dimnames(fc.mat)[[2]] <- c("Quality", "Latency",
+                           "Efficiency", "DTDysf", "HypSomnia")
+
+# Print correlation matrix (3 digits)
+round(fc.mat, 3)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##            Quality Latency Efficiency DTDysf HypSomnia
+## Quality      1.000   0.444      0.478  0.033     0.133
+## Latency      0.444   1.000      0.510  0.121     0.193
+## Efficiency   0.478   0.510      1.000  0.221     0.190
+## DTDysf       0.033   0.121      0.221  1.000     0.509
+## HypSomnia    0.133   0.193      0.190  0.509     1.000</samp></pre>
+</div>
+<p>现在我们可以看到各变量的合并相关矩阵。再看模型输出就会发现，只有睡眠质量与日间功能障碍之间的相关未达到统计学显著性，其余相关系数均有统计学意义（\(p&lt;\) 0.05）。这与我们假定的模型相符，因为我们预期这两个变量分别在不同的因子上有载荷。还可以看到，各估计值对应的 \(I^2\) 值都很高（65%–93%）。</p>
+
+<h4 id="stage-2"><span class="section-number">11.3.2.2</span> 第二阶段<a class="anchor" href="#stage-2" aria-label="链接到 11.3.2.2 第二阶段"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
+<p>合并相关矩阵后，我们就可以判断所提出的因子模型与数据的拟合程度了。这次需要用 RAM 表示法设定模型，具体来说，要设定 \(\boldsymbol{A}\)、\(\boldsymbol{S}\) 和 \(\boldsymbol{F}\) 三个矩阵。要逐一填入各矩阵的元素，通常最好先建一个空矩阵。就结构而言，我们定义的所有矩阵都包含观测变量和假定的潜变量 <code>f_Insomnia</code>、<code>f_Lassitude</code>。下面先创建一个零矩阵。</p>
+<div class="r-example">
+{% highlight r %}
+# Create vector of column/row names
+dims <- c("Quality", "Latency", "Efficiency",
+          "DTDysf", "HypSomnia", "f_Insomnia", "f_Lassitude")
+
+# Create 7x7 matrix of zeros
+mat <- matrix(rep(0, 7*7), nrow = 7, ncol = 7)
+
+# Label the rows and columns
+dimnames(mat)[[1]] <- dimnames(mat)[[2]] <- dims
+mat
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##             Qlty Ltncy Effcncy DTDysf HypSmn f_Insmn f_Lsstd
+## Quality        0     0       0      0      0       0       0
+## Latency        0     0       0      0      0       0       0
+## Efficiency     0     0       0      0      0       0       0
+## DTDysf         0     0       0      0      0       0       0
+## HypSomnia      0     0       0      0      0       0       0
+## f_Insomnia     0     0       0      0      0       0       0
+## f_Lassitude    0     0       0      0      0       0       0</samp></pre>
+</div>
+<p>\(\boldsymbol{A}\) <strong>矩阵</strong></p>
+<p>在 \(\boldsymbol{A}\) 矩阵中，我们设定模型中的非对称箭头（即单向箭头）。每个单向箭头都从列变量指向行变量，箭头对应的元素位于该列与该行的交叉处。其余不表示箭头的位置都填入 <code>0</code>。</p>
+<p>如果某个箭头对应的参数需要“估计”，我们就在 \(\boldsymbol{A}\) 矩阵的相应位置填入一个字符串。字符串开头是优化过程的初始值（通常在 0.1 到 0.3 之间），后面紧跟 <code>*</code>。在 <code>*</code> 符号后，我们给这个值指定一个标签。如果 \(\boldsymbol{A}\) 矩阵中的两个元素使用相同的标签，就意味着我们假定它们的取值相等。</p>
+<p>在本例中，我们为每个待估计的箭头设置相同的初始值 0.3，并按照前面给出的路径图为各元素添加标签。</p>
+<div class="r-example">
+{% highlight r %}
+A <- matrix(c(0, 0, 0, 0, 0, "0.3*Ins_Q", 0          ,
+              0, 0, 0, 0, 0, "0.3*Ins_L", 0          ,
+              0, 0, 0, 0, 0, "0.3*Ins_E", 0          ,
+              0, 0, 0, 0, 0, 0          , "0.3*Las_D",
+              0, 0, 0, 0, 0, 0          , "0.3*Las_H",
+              0, 0, 0, 0, 0, 0          , 0          ,
+              0, 0, 0, 0, 0, 0          , 0
+              ), nrow = 7, ncol = 7, byrow=TRUE)
+
+# Label columns and rows
+dimnames(A)[[1]] <- dimnames(A)[[2]] <- dims
+{% endhighlight %}
+</div>
+<p>最后一步是把 \(\boldsymbol{A}\) 矩阵传入 <code>as.mxMatrix</code> 函数，将其转换成第二阶段模型可以使用的形式。</p>
+<div class="r-example">
+{% highlight r %}
+A <- as.mxMatrix(A)
+{% endhighlight %}
+</div>
+<p>\(\boldsymbol{S}\) <strong>矩阵</strong></p>
+<p>在 \(\boldsymbol{S}\) 矩阵中，我们指定要估计的方差。本例需要估计所有观测变量的方差，以及两个潜在因子之间的相关系数。首先，我们把每个潜在因子与其自身的相关系数设为 1。此外，我们将各观测变量方差的初始值设为 0.2，将相关系数的初始值设为 0.3。这些设置都可以用下面的代码完成。</p>
+<div class="r-example">
+{% highlight r %}
+# Make a diagonal matrix for the variances
+Vars <- Diag(c("0.2*var_Q", "0.2*var_L",
+               "0.2*var_E", "0.2*var_D", "0.2*var_H"))
+
+# Make the matrix for the latent variables
+Cors <- matrix(c(1, "0.3*cor_InsLas",
+                 "0.3*cor_InsLas", 1),
+               nrow=2, ncol=2)
+
+# Combine
+S <- bdiagMat(list(Vars, Cors))
+
+# Label columns and rows
+dimnames(S)[[1]] <- dimnames(S)[[2]] <- dims
+{% endhighlight %}
+</div>
+<p>我们再次使用 <code>as.mxMatrix</code> 转换矩阵。</p>
+<div class="r-example">
+{% highlight r %}
+S <- as.mxMatrix(S)
+{% endhighlight %}
+</div>
+<p>\(\boldsymbol{F}\) <strong>矩阵</strong></p>
+<p>最后的 \(\boldsymbol{F}\) 矩阵很容易设定。我们在观测变量对应的对角元素处填入 1，其余位置均填入 0。然后，只保留矩阵中至少有一个非零元素的行（也就是说，最后两行的元素全为零，因此删去这两行）。</p>
+<div class="r-example">
+{% highlight r %}
+# Construct diagonal matrix
+F <- Diag(c(1, 1, 1, 1, 1, 0, 0))
+
+# Only select non-null rows
+F <- F[1:5,]
+
+# Specify row and column labels
+dimnames(F)[[1]] <- dims[1:5]
+dimnames(F)[[2]] <- dims
+
+F <- as.mxMatrix(F)
+{% endhighlight %}
+</div>
+
+<h3 id="model-fitting-1"><span class="section-number">11.3.3</span> 模型拟合<a class="anchor" href="#model-fitting-1" aria-label="链接到 11.3.3 模型拟合"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>现在，我们用 <code>tssem2</code> 函数根据合并后的数据拟合所提出的模型。只需传入第一阶段的模型 <code>cfa1</code> 和这三个矩阵，并设置 <code>diag.constraints=FALSE</code>（因为我们拟合的并非中介模型）。我们将得到的对象保存为 <code>cfa2</code>，再用 <code>summary</code> 查看结果。</p>
+<div class="r-example">
+{% highlight r %}
+cfa2 <- tssem2(cfa1,
+               Amatrix = A,
+               Smatrix = S,
+               Fmatrix = F,
+               diag.constraints = FALSE)
+summary(cfa2)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## [...]
+## Coefficients:
+##            Estimate Std.Error lbound ubound z value Pr(&gt;|z|)
+## Las_D         0.688     0.081  0.527  0.848   8.409  &lt; 0.001 ***
+## Ins_E         0.789     0.060  0.670  0.908  13.026  &lt; 0.001 ***
+## Las_H         0.741     0.088  0.568  0.914   8.384  &lt; 0.001 ***
+## Ins_L         0.658     0.053  0.553  0.763  12.275  &lt; 0.001 ***
+## Ins_Q         0.613     0.051  0.512  0.714  11.941  &lt; 0.001 ***
+## cor_InsLas    0.330     0.045  0.240  0.419   7.241  &lt; 0.001 ***
+## ---
+## Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+##
+## Goodness-of-fit indices:
+##                                                Value
+## Sample size                                3272.0000
+## Chi-square of target model                    5.2640
+## DF of target model                            4.0000
+## p value of target model                       0.2613
+## [...]
+## RMSEA                                         0.0098
+## RMSEA lower 95% CI                            0.0000
+## RMSEA upper 95% CI                            0.0297
+## [...]
+## OpenMx status1: 0 ("0" or "1": The optimization is considered fine.
+## Other values indicate problems.)</samp></pre>
+</div>
+<p>可以看到，<code>OpenMx status</code> 为 <code>0</code>，说明优化过程顺利完成。输出给出了两个潜在因子与观测到的各项症状之间的路径系数估计值。例如，倦怠 \(\rightarrow\) 日间功能障碍（<code>Las_D</code>）的路径系数估计值为 0.69。模型还显示，两个潜在因子之间的相关有统计学意义，\(r_{\text{Ins,Las}}\) = 0.33。</p>
+<p>不过，最重要的是检查所假定的模型与数据的拟合程度。为此，我们可以查看 <code>Goodness-of-fit indices</code>。拟合优度检验的结果<strong>未</strong>达到统计学显著性，\(\chi^2_4=\) 5.26，\(p=\) 0.26。与其他统计检验不同，这正是我们希望看到的结果，因为这意味着我们接受零假设，即模型与数据拟合<strong>良好</strong>。</p>
+<p>此外，<strong>近似误差均方根</strong>（RMSEA）为 0.0098。根据经验，当模型的 RSMEA 值低于 0.05 时，可以认为模型与数据拟合良好，数值越小，拟合越好<span class="citation">（<a href="https://doing-meta.guide/references#ref-rmsea">Browne and Cudeck 1993</a>）</span>。因此，这一拟合优度指标也表明模型与我们的数据拟合良好。</p>
+<aside class="boximportant">
+<p><strong>替代模型</strong></p>
+<p>SEM 研究中常见的一个问题是，研究者往往只关注自己提出的模型，以及该模型与数据的拟合程度。一旦发现假定的模型与数据拟合良好，许多研究者就直接断定数据证实了自己的理论。</p>
+<p>这种做法有问题，因为多个模型都可能与同一组数据拟合良好。因此，还需要考察其他可能的模型假设和结构。如果替代模型与数据也拟合良好，我们就更难确定自己提出的结构是否真的“正确”。</p>
+</aside>
+
+<h3 id="path-diagrams-1"><span class="section-number">11.3.4</span> 路径图<a class="anchor" href="#path-diagrams-1" aria-label="链接到 11.3.4 路径图"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>模型拟合完成后，用 <strong>{metaSEM}</strong> 就能很方便地将模型以图形呈现。不过，要绘制路径图，我们首先得安装并加载 <strong>{semPlot}</strong> 包<span class="citation">（<a href="https://doing-meta.guide/references#ref-semplot">Epskamp 2019</a>）</span>。</p>
+<div class="r-example">
+{% highlight r %}
+library(semPlot)
+{% endhighlight %}
+</div>
+<p>绘图之前，我们需要将模型转换为 <strong>{semPlot}</strong> 可以使用的格式。这一步可以用 <code>meta2semPlot</code> 函数完成。</p>
+<div class="r-example">
+{% highlight r %}
+cfa.plot <- meta2semPlot(cfa2)
+{% endhighlight %}
+</div>
+<p>然后就可以用 <strong>{semPlot}</strong> 中的 <code>semPaths</code> 函数绘制路径图。这个函数有许多参数，在控制台输入 <a href="https://rdrr.io/pkg/semPlot/man/semPaths.html"><code>?semPaths</code></a> 并按 Enter 键即可查看。下面给出我们使用的代码和绘制出的路径图。</p>
+<div class="r-example">
+{% highlight r %}
+# Create Plot labels (left to right, bottom to top)
+labels <- c("Sleep\nQuality",
+            "Sleep\nLatency",
+            "Sleep\nEfficiency",
+            "Daytime\nDysfunction",
+            "Hyper-\nsomnia","Insomnia",
+            "Lassitude")
+
+# Plot
+semPaths(cfa.plot,
+         whatLabels = "est",
+         edge.color = "black",
+         nodeLabels = labels,
+         sizeMan = 10,
+         sizeLat = 10,
+         edge.label.cex = 1)
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-11/cfa.png"><img src="/assets/reading-notes/dmar-note-11/cfa.png" width="768" height="576" style="width:min(100%,487px)" alt="拟合后的失眠与倦怠双因子模型路径图" loading="lazy"></a></figure>
+<aside class="boxinfo">
+<p><strong>延伸阅读</strong></p>
+<p>本章的内容至多算是对结构方程模型Meta分析的初步介绍。Mike Cheung 的权威著作<strong>《Meta-Analysis: A Structural Equation Modeling Approach》</strong><span class="citation"><span class="citation">（<a href="https://doing-meta.guide/references#ref-cheung2015meta">2015a</a>）</span></span> 对这一方法有更详尽的论述。书中还介绍了本章未涉及的其他多种用于Meta分析的结构方程模型，并说明如何在 <em>R</em> 中实现这些模型。</p>
+<p>如果想找一份更简短且能免费获取的资料，可以阅读 <strong>{metaSEM}</strong> 包的使用指南（vignette）。这份指南简要介绍了结构方程模型Meta分析的理论基础，并提供了几个 <em>R</em> 示例。加载 <strong>{metaSEM}</strong> 后，在控制台运行 <code>vignette("metaSEM")</code> 即可从网上下载这份指南。</p>
+</aside>
+<div class="end-symbol" aria-hidden="true">■</div>
+
+<h2 id="questions-answers-10"><span class="section-number">11.4</span> 问题与答案<a class="anchor" href="#questions-answers-10" aria-label="链接到 11.4 问题与答案"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<aside class="boxquestion">
+<p><strong>检验一下你的掌握程度！</strong></p>
+<ol>
+  <li>什么是结构方程模型？它有什么用途？</li>
+  <li>结构方程模型（SEM）有哪两种表示方式？</li>
+  <li>请从 SEM 的角度描述随机效应Meta分析。</li>
+  <li>什么是多变量Meta分析？它在什么情况下有用？</li>
+  <li>在结构方程模型Meta分析中，如果我们提出的模型与数据拟合良好，这是否就意味着该模型是“正确”的？</li>
+</ol>
+<p><strong>这些问题的答案见本书末尾的<a href="https://bookdown.org/MathiasHarrer/Doing_Meta_Analysis_in_R/qanda.html#qanda11">附录 A</a>。</strong></p>
+</aside>
+
+<h2 id="summary-10"><span class="section-number">11.5</span> 小结<a class="anchor" href="#summary-10" aria-label="链接到 11.5 小结"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<ul>
+  <li>结构方程模型（SEM）是一种统计方法，可用于检验观测变量（即显变量）与未观测变量（即潜变量）之间的<strong>复杂关系</strong>。</li>
+  <li>Meta分析以多水平模型为基础，因此也可以从 SEM 的角度来表述。这样，我们就能用结构方程模型“复现”随机效应Meta分析。更重要的是，在开展Meta分析时，我们还可以据此对观测效应量之间更复杂的关系进行建模。</li>
+  <li>例如，我们可以运用结构方程模型Meta分析开展<strong>多变量Meta分析</strong>。在多变量Meta分析中，我们联合估计两个或更多结局的效应，同时考虑各结局指标之间的相关性。</li>
+  <li>结构方程模型Meta分析的另一项应用是<strong>验证性因子分析</strong>。要在所有纳入研究中检验所提出的因子模型的拟合程度，必须分两步进行。第一阶段合并各项研究的相关矩阵，随后用合并后的相关矩阵拟合所假定的 SEM。</li>
+</ul>
+
+<h2 id="notes">脚注与原书引用<a class="anchor" href="#notes" aria-label="链接到 脚注与原书引用"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<section class="chapter-notes" role="doc-endnotes" aria-label="原书脚注">
+<ol start="62">
+<li id="fn62">方差分析基于模型 \(y_{ij} = \mu + \tau_i + \epsilon_{ij}\)，其中 \(\tau_i\) 是第 \(i\) 个因子水平或干预的效应，\(\epsilon_{ij}\) 表示（未解释的）随机误差引起的偏差（<a href="https://doing-meta.guide/references#ref-montgomery">Montgomery 2013，第 3.2 节</a>）。这只是线性回归模型的一个特例。主要区别在于 \(\tau_i\) 采用<strong>效应编码</strong>（例如，干预变量取 −1 和 1，使各类别的干预效应之和为零，即 \(\sum_{i=1}^{a} \tau_i = 0\)），而线性回归中的分类预测变量通常采用哑变量编码（例如 0 和 1）。 <a href="#fnref62" role="doc-backlink" aria-label="返回脚注 62 的引用处">↩</a></li>
+<li id="fn63">这些预测区间（也称“合理值区间”）采用的公式为 \(\hat\mu \pm 1.96 \times \hat\tau\)（<a href="https://doing-meta.guide/references#ref-raudenbush2009pi">Raudenbush 2009</a>），与 <strong>{meta}</strong> 和 <strong>{metafor}</strong> 所用的公式（第 <a href="https://doing-meta.guide/heterogeneity#het-measure-which">5.2</a> 节的公式 5.7）不同，所得区间略窄。 <a href="#fnref63" role="doc-backlink" aria-label="返回脚注 63 的引用处">↩</a></li>
+<li id="fn64">请注意，路径图中标签的命名方式有些“特别”，这样做是为了便于稍后识别模型的相应组成部分。 <a href="#fnref64" role="doc-backlink" aria-label="返回脚注 64 的引用处">↩</a></li>
+</ol>
+<p><a href="https://doing-meta.guide/citing-this-guide-1">原书推荐引用</a></p>
+<p lang="en">Harrer, M., Cuijpers, P., Furukawa, T. A., &amp; Ebert, D. D. (2021). <em>Doing Meta-Analysis with R: A Hands-On Guide.</em> Boca Raton, FL and London: Chapman &amp; Hall/CRC Press. ISBN 978-0-367-61007-4.</p>
+</section>
+<footer class="page__meta">{% include page__taxonomy.html %}</footer>
+</div>
