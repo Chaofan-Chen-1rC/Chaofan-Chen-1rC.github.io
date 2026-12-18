@@ -1,0 +1,25 @@
+@font-face {
+  font-family:"Source Sans Pro Header"; font-weight:400; font-display:swap;
+  src:url(dmar-note-05/source-sans-pro-400.woff2) format("woff2");
+}
+@font-face {
+  font-family:"Source Sans Pro Header"; font-weight:700; font-display:swap;
+  src:url(dmar-note-05/source-sans-pro-700.woff2) format("woff2");
+}
+
+#main :is(h1:has(~ .chapter-meta),dl.chapter-meta), #effects header.dmar-text {
+  --sans:"Source Sans Pro Header","Microsoft YaHei","PingFang SC",sans-serif;
+  color:#343a40;
+}
+html[data-theme=dark] #main :is(h1:has(~ .chapter-meta),dl.chapter-meta) { color:#edf0f4 }
+html[data-theme=dark] #effects header.dmar-text { color:#edf0f4 }
+#main h1:has(~ .chapter-meta), #effects header .chapter-title h1 {
+  font:600 min(34px,22.525px + .9vw)/1.2 var(--sans); margin:0;
+}
+#main dl.chapter-meta {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 1em; margin:0;
+  font:400 17px/1.5 var(--sans);
+}
+#main .chapter-meta dt { font:inherit; font-size:.8em; color:inherit; opacity:.8; text-transform:uppercase; margin:1em 0 0 }
+#main .chapter-meta dd { font:inherit; font-size:.9em; margin:0 0 .1em }
+#main .page__title ~ .chapter-meta { margin-bottom:1em }

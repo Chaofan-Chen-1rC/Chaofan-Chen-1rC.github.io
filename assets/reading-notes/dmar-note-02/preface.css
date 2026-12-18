@@ -1,3 +1,10 @@
+.dmar-page #preface{
+  --ink:#343a40;--blue:#2761e3;
+  font:400 17px/1.5 "Source Sans Pro Header","Microsoft YaHei","PingFang SC",sans-serif
+}
+html[data-theme=dark] .dmar-page #preface{--ink:#edf0f4;--blue:#91b9ff}
+#preface :is(h2,h3){font-family:inherit;font-weight:600;line-height:1.2}
+#preface h2{font-size:min(1.65em,21.93px + .48vw);margin:34px 0 8.5px}
 .dmar-page #preface blockquote{
   border-left:8px solid var(--active);padding:0 0 0 8px;margin:0 0 16px -8px;
   font:inherit;color:inherit
@@ -5,9 +12,9 @@
 #preface .firstcharacter{
   float:left;color:var(--blue);font-size:40px;line-height:50px;padding:0 8px 2px 2px
 }
-.dmar-page #preface h3{
-  font:500 19.2px/1.3 "Fira Sans","Microsoft YaHei","PingFang SC",sans-serif;
-  color:inherit;letter-spacing:normal;clear:both;margin:1.5em 0 8px;scroll-margin-top:var(--offset,84px)
+#preface h3{
+  font-size:min(1.45em,21.59px + .24vw);opacity:.9;
+  color:inherit;letter-spacing:normal;clear:both;margin:25.5px 0 8.5px;scroll-margin-top:var(--offset,84px)
 }
 .dmar-page #preface h3:hover .anchor{opacity:1}
 

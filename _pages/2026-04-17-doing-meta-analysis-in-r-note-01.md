@@ -19,7 +19,7 @@ description: "《使用 R 进行Meta分析：实操指南》在线版，非官�
 <div class="page__inner-wrap">
 <div class="section level1 unnumbered dmar-text" id="welcome" itemprop="text">
 <h1 data-section="welcome" id="欢迎" itemprop="headline">欢迎！<a aria-label="链接到欢迎！" class="anchor" href="#welcome"><i class="fas fa-link"></i></a></h1>
-<p class="page__date"><strong><i aria-hidden="true" class="fa fa-fw fa-calendar"></i> Published:</strong> <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}</time></p>
+{% include dmar-meta.html %}
 <hr/>
 <p><a href="https://www.routledge.com/Doing-Meta-Analysis-with-R-A-Hands-On-Guide/Harrer-Cuijpers-Furukawa-Ebert/p/book/9780367610074" rel="noopener noreferrer" target="_blank"><img align="right" alt="Doing Meta-Analysis with R: A Hands-On Guide" class="cover" src="/assets/reading-notes/dmar-note-01/cover.png" width="250"/></a> 欢迎阅读<strong><span class="term">《使用 R 进行Meta分析：</span>实操指南》</strong><span class="term">在线版。</span></p>
 <p>本书以通俗易懂的方式介绍了如何使用 <em>R</em> 开展<span class="term">Meta分析</span>。书中涵盖了<span class="term">Meta分析</span>的关键步骤，包括结局指标的合并、森林图的绘制、异质性诊断、亚组分析、<span class="term">Meta回归</span>、控制发表偏倚的方法、偏倚风险评估及绘图工具。</p>

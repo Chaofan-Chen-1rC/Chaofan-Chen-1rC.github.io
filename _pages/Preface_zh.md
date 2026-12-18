@@ -19,7 +19,7 @@ description: "《使用 R 进行Meta分析：实操指南》前言，非官方�
 <div class="page__inner-wrap">
 <div class="section level1 unnumbered dmar-text" id="preface" itemprop="text">
 <h1 data-section="preface" id="前言" itemprop="headline">前言<a aria-label="链接到前言" class="anchor" href="#preface"><i class="fas fa-link"></i></a></h1>
-<p class="page__date"><strong><i aria-hidden="true" class="fa fa-fw fa-calendar"></i> Published:</strong> <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}</time></p>
+{% include dmar-meta.html %}
 <hr/>
 <p><br/></p>
 <blockquote>

@@ -12,27 +12,11 @@ html[data-theme=dark] #effects .page__inner-wrap {
 }
 #effects :is(header,h1,h2,p,span,figure,td,th,blockquote) { transition:none }
 #effects .dmar-text { line-height:1.78; overflow-wrap:break-word }
-/* Use the same two font files in every header, independently of the chapter's body fonts. */
-@font-face {
-  font-family:"Source Sans Pro Header"; font-weight:400; font-display:swap;
-  src:url(source-sans-pro-400.woff2) format("woff2");
-}
-@font-face {
-  font-family:"Source Sans Pro Header"; font-weight:700; font-display:swap;
-  src:url(source-sans-pro-700.woff2) format("woff2");
-}
 #effects header.dmar-text {
-  --sans:"Source Sans Pro Header","Microsoft YaHei","PingFang SC",sans-serif;
-  display:block; font:400 17px/1.5 var(--sans); margin-bottom:1em; box-shadow:none;
+  display:block; font:400 17px/1.5 var(--sans); margin-bottom:1em;
 }
 #effects .chapter-title { display:flex; align-items:baseline; justify-content:space-between; gap:1em }
-#effects header .chapter-title h1 { font:600 min(34px,22.525px + .9vw)/1.2 var(--sans); margin:0 }
 #effects .chapter-title .original { font-size:.875em; white-space:nowrap }
-#effects header dl.chapter-meta {
-  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 1em; margin:0;
-}
-#effects .chapter-meta dt { font:400 .8em/1.5 var(--sans); color:inherit; opacity:.8; text-transform:uppercase; margin:1em 0 0 }
-#effects .chapter-meta dd { font:400 .9em/1.5 var(--sans); margin:0 0 .1em }
 #effects blockquote { font:inherit; margin:1.5em 0; padding:0 0 0 1em; border-left:3px solid var(--teal) }
 #effects blockquote p { margin:0 }
 #effects blockquote [lang=en] { color:var(--muted); line-height:1.5; font-size:.94em; margin-top:.32em }

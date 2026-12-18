@@ -10,12 +10,12 @@
 #effects .page__inner-wrap {
   --sans:"Source Sans Pro","Microsoft YaHei","PingFang SC",sans-serif;
   --mono:SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
-  --paper:#fff; --ink:#343a40; --muted:#606e7a; --blue:#2761e3; --teal:#435d7b;
+  --ink:#343a40; --muted:#606e7a; --blue:#2761e3; --teal:#435d7b;
   --rule:#dee2e6; --tint:#f8f9fa; --code:#f1f3f5; --violet:#7d12ba;
   --fn:#5a36b6; --string:#124a88; --number:#0259c5;
 }
 html[data-theme=dark] #effects .page__inner-wrap {
-  --paper:#2b2b2b; --ink:#edf0f4; --muted:#b9c4d0; --blue:#91b9ff; --teal:#c1d4ed;
+  --ink:#edf0f4; --muted:#b9c4d0; --blue:#91b9ff; --teal:#c1d4ed;
   --rule:#505b67; --tint:#303841; --code:#202830; --violet:#dfafff;
   --fn:#c4acff; --string:#b2d7ff; --number:#82b5ff;
 }
