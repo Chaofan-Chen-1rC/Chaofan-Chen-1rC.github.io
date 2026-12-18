@@ -1,0 +1,172 @@
+---
+title: "报告与可重复性"
+chapter: 16
+date: 2026-12-18
+permalink: /reading-notes/dmar-note-16/
+tags:
+  - meta-analysis
+  - R
+  - reading notes
+  - doing-meta-analysis-in-r
+layout: dmar-chapter
+---
+
+<nav id="toc" aria-label="本页内容" markdown="0">
+<link rel="stylesheet" href="/assets/reading-notes/dmar-advanced.css">
+<details open>
+<summary>本页内容</summary>
+<ul id="markdown-toc">
+<li><a class="nav-link" href="#using-r-projects"><span>16.1</span>使用 R 项目</a></li>
+<li><a class="nav-link" href="#writing-reproducible-reports-with-r-markdown"><span>16.2</span>用 R Markdown 撰写可重复的报告</a></li>
+<li><a class="nav-link" href="#osf"><span>16.3</span>OSF 仓库</a>
+<ul>
+<li><a class="nav-link" href="#access-token"><span>16.3.1</span>访问令牌</a></li>
+<li><a class="nav-link" href="#the-osfr-package-authentication"><span>16.3.2</span>{osfr} R包与身份验证</a></li>
+<li><a class="nav-link" href="#repository-setup"><span>16.3.3</span>创建仓库</a></li>
+<li><a class="nav-link" href="#upload-download"><span>16.3.4</span>上传与下载</a></li>
+<li><a class="nav-link" href="#pre-registration"><span>16.3.5</span>协作、开放获取与预注册</a></li>
+</ul>
+</li>
+<li><a class="nav-link" href="#notes">原书推荐引用</a></li>
+</ul>
+</details>
+</nav>
+
+<div class="dmar-text" id="sec-16" itemprop="text" markdown="0">
+<figure><a href="/assets/reading-notes/dmar-note-16/reporting.jpg"><img src="/assets/reading-notes/dmar-note-16/reporting.jpg" width="3342" height="1338" style="width:min(100%,749px)" alt="两人一起在电脑前查看代码"></a></figure>
+<p>在前面的章节里，我们讨论了用 <em>R</em> 进行Meta分析的各种技术、方法和策略。不过，实际开展一项Meta分析时，统计分析只占整个过程的一小部分。工作中，我们常会遇到下面这些情况。</p>
+<ul>
+  <li>我们发现 <em>R</em> 代码里有个错误，需要对代码稍作修改，再重做一部分分析。</li>
+  <li>合作者或审稿人建议我们换一种方法或模型，或者再做一项敏感性分析。</li>
+  <li>我们需要把一部分分析交给一位合作者来做，因此得把目前的工作进展发给她。</li>
+  <li>项目不得不中断一段时间。等我们重新着手这项工作时，许多细节已经记不清了。</li>
+  <li>我们想与项目合作者分享分析结果，但他们既不会用 <em>R</em>，也没有安装 RStudio。</li>
+</ul>
+<p>以上只是几个例子，却足以说明，在 <em>R</em> 中进行Meta分析时，采用<strong>可重复的工作流程</strong>，对你和你的合作者都有好处。追求可重复性也是<strong>开放科学</strong>实践的基石之一。如果一项Meta分析可以完全重复，其他人就能尽可能清楚地了解我们是怎样得出结果的。</p>
+<p>RStudio 非常适合用来建立可重复的工作流程，也便于研究者相互协作。本章将介绍三种工具，即 <em>R</em> 项目、<strong>R Markdown</strong> 和<strong>开放科学框架</strong>（Open Science Framework）。借助这些工具，我们可以重复分析、报告分析过程和结果，并与他人分享这些分析。</p>
+
+<h2 id="using-r-projects"><span class="section-number">16.1</span> 使用 <em>R</em> 项目<a class="anchor" href="#using-r-projects" aria-label="链接到 16.1 使用 R 项目"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>开始分析时，不妨先在 RStudio 中创建一个 <em>R</em> <strong>项目</strong>。<em>R</em> 项目会在计算机的一个文件夹中创建一个新环境。分析所需的全部数据和 <em>R</em> 代码都保存在这个文件夹中。在 <em>R</em> 项目中进行分析时，我们创建的所有对象都会暂时保存在项目环境中，下次重新打开项目时仍可使用。要新建一个 <em>R</em> 项目，可以先单击 RStudio 窗口右上角的 <strong>R project</strong>，再从下拉菜单中选择 <strong>New Project…</strong>。</p>
+<figure><a href="/assets/reading-notes/dmar-note-16/rproj1_col.png"><img src="/assets/reading-notes/dmar-note-16/rproj1_col.png" width="1344" height="212" style="width:min(100%,449px)" alt="RStudio 的 Project 菜单" loading="lazy"></a></figure>
+<p>接着选择 <strong>New Directory</strong>，在计算机上新建一个文件夹，作为项目的工作目录。</p>
+<figure><a href="/assets/reading-notes/dmar-note-16/rproj2_col.png"><img src="/assets/reading-notes/dmar-note-16/rproj2_col.png" width="1036" height="733" style="width:min(100%,337px)" alt="新建项目的方式" loading="lazy"></a></figure>
+<p>然后单击 <strong>New Project</strong>。</p>
+<figure><a href="/assets/reading-notes/dmar-note-16/rproj3_col.png"><img src="/assets/reading-notes/dmar-note-16/rproj3_col.png" width="1044" height="737" style="width:min(100%,337px)" alt="项目类型" loading="lazy"></a></figure>
+<p>我们把新项目命名为“Meta-Analysis Project”。项目文件夹将保存在 <strong>~Documents/R</strong> 下。</p>
+<figure><a href="/assets/reading-notes/dmar-note-16/rproj4_col.png"><img src="/assets/reading-notes/dmar-note-16/rproj4_col.png" width="1040" height="732" style="width:min(100%,337px)" alt="项目名称与保存位置" loading="lazy"></a></figure>
+<p>单击 <strong>Create Project</strong>，<em>R</em> 项目就建好了。使用 <em>R</em> 项目的一大好处是，引用文件时不必写出文件的<strong>绝对路径</strong>。我们只需写出文件名。如果文件在某个子文件夹中，还需要在文件名前加上文件夹名。假设我们把数据集 <strong>data.xlsx</strong> 保存在子文件夹“data”中。借助 <strong>{openxlsx}</strong> R包（见第 <a href="https://doing-meta.guide/discovering-r#data-prep-R">2.4</a> 节），我们就可以用相对路径导入这个数据集。</p>
+<div class="r-example">
+{% highlight r %}
+read_excel("data/data.xlsx")
+{% endhighlight %}
+</div>
+
+<h2 id="writing-reproducible-reports-with-r-markdown"><span class="section-number">16.2</span> 用 R Markdown 撰写可重复的报告<a class="anchor" href="#writing-reproducible-reports-with-r-markdown" aria-label="链接到 16.2 用 R Markdown 撰写可重复的报告"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p><strong>Markdown</strong> 是一种简单的标记语言，用来设置文本格式。<strong>R Markdown</strong><span class="citation">（<a href="https://doing-meta.guide/references#ref-xie2018r">Xie, Allaire, and Grolemund 2018</a>）</span> 扩展了 Markdown 的功能，让我们可以轻松地把纯文本、<em>R</em> 代码和 <em>R</em> 输出放在同一份文档中。因此，R Markdown 是撰写报告的得力工具。我们可以用它创建 HTML 或 PDF 文件，列出分析中使用的全部代码和运行这些代码得到的输出，还可以详细说明每一步分析是怎么做的。</p>
+<p>在 RStudio 中创建 R Markdown 文件非常简单。只需单击 RStudio 窗口左上角带有绿色加号的白色图标，再从下拉菜单中选择 <strong>R Markdown…</strong>。</p>
+<figure><a href="/assets/reading-notes/dmar-note-16/rmd1_col.png"><img src="/assets/reading-notes/dmar-note-16/rmd1_col.png" width="373" height="385" style="width:min(100%,262px)" alt="新建 R Markdown 文件" loading="lazy"></a></figure>
+<p>为新建的 R Markdown 文档命名后，文档应该会在 RStudio 窗口的左上方打开。</p>
+<figure><a href="/assets/reading-notes/dmar-note-16/rmd2_col.png"><img src="/assets/reading-notes/dmar-note-16/rmd2_col.png" width="1344" height="812" style="width:min(100%,412px)" alt="RStudio 中新建的 R Markdown 文档及示例内容" loading="lazy"></a></figure>
+<p>文件中已经有了一些示例内容。我们可以删掉其中的大部分内容，只保留开头的六行。</p>
+<div class="r-example">
+{% highlight yaml %}
+---
+title: "Analysis"
+author: "Author Name"
+date: "10/16/2020"
+output: html_document
+---
+{% endhighlight %}
+</div>
+<p>这部分称为 <strong>YAML</strong> 文件头，用来指定文档的标题、作者、日期和导出格式。我们为这份文档选择的输出格式是 <code>html_document</code>，也就是说，渲染完成后，文档会导出为一个 HTML 页面。</p>
+<p>所有 <em>R Markdown 文档</em> 都由两部分组成，一部分是普通的 Markdown 文本，另一部分是以灰色显示的 <strong>R 代码块</strong>。这里就不详细介绍如何设置 R Markdown 文档的文本格式了。网上有一份<a href="https://rstudio.com/wp-content/uploads/2015/02/rmarkdown-cheatsheet.pdf">速查表</a>，很适合用来学习 Markdown 的基本语法（大约只需 20 分钟）。至于 <em>R</em> 代码块，里面写的就是平常在控制台中输入的代码。单击文档右上角的 <strong>Insert</strong> 可以插入新的代码块。单击每个代码块上方的绿色小三角即可运行其中的代码。</p>
+<figure><a href="/assets/reading-notes/dmar-note-16/rmd3_col.png"><img src="/assets/reading-notes/dmar-note-16/rmd3_col.png" width="560" height="390" style="width:min(100%,187px)" alt="插入 R 代码块" loading="lazy"></a></figure>
+<p>写完文档后，单击左上角的 <strong>Knit</strong> 图标，就能把文档导出为 HTML、PDF 或 MS Word 文件。RStudio 会渲染整份文档，包括其中的所有文本、代码和输出，再按指定格式导出。最终生成的文档会自动保存在项目文件夹中。</p>
+<figure><a href="/assets/reading-notes/dmar-note-16/rmd4_col.png"><img src="/assets/reading-notes/dmar-note-16/rmd4_col.png" width="795" height="768" style="width:min(100%,300px)" alt="使用 Knit 生成报告" loading="lazy"></a></figure>
+
+<h2 id="osf"><span class="section-number">16.3</span> OSF 仓库<a class="anchor" href="#osf" aria-label="链接到 16.3 OSF 仓库"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p><strong>开放科学框架</strong>（Open Science Framework，<a href="https://www.osf.io">OSF</a>）是一个开源的在线平台，旨在促进科研协作，提高研究的可重复性。OSF 提供在线<strong>仓库</strong>，研究者可以把研究材料存放在这里，以便相互协作，也让研究过程的每一步都更加透明。过去十年里，开放科学运动发展迅速，OSF 一直走在这场运动的前列。</p>
+<p>我们鼓励所有从事Meta分析的研究者开放所收集的数据和分析用的 <em>R</em> 代码，让公众了解研究和分析的全过程。OSF 很适合用来做这件事。你为自己创建的仓库默认都是私有的。是否公开、何时公开以及公开哪些内容，都由你决定。接下来，我们将演示如何在 <em>R</em> 中创建 OSF 仓库、上传和下载文件，以及如何添加合作者。</p>
+
+<h3 id="access-token"><span class="section-number">16.3.1</span> 访问令牌<a class="anchor" href="#access-token" aria-label="链接到 16.3.1 访问令牌"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>要使用 OSF，我们首先要在<a href="https://osf.io/register">网站</a>上注册个人账户。创建账户后，还需要生成一个<strong>访问令牌</strong>，这样我们就能直接在 <em>R</em> 中操作自己的仓库。要获取访问令牌，请依次选择 <strong>Profile</strong> &gt; <strong>Settings</strong> &gt; <strong>Personal access tokens</strong>，然后单击 <strong>Create token</strong>。</p>
+<figure><a href="/assets/reading-notes/dmar-note-16/osf1_col.png"><img src="/assets/reading-notes/dmar-note-16/osf1_col.png" width="1344" height="714" style="width:min(100%,449px)" alt="进入 OSF 账户设置" loading="lazy"></a></figure>
+<p>接着，勾选 <strong>Scopes</strong> 下的所有复选框，再次单击 <strong>Create token</strong>。此时应该就能看到个人访问令牌了。我们把它复制并保存下来，留待稍后使用。</p>
+<figure><a href="/assets/reading-notes/dmar-note-16/osf2_col.png"><img src="/assets/reading-notes/dmar-note-16/osf2_col.png" width="1344" height="732" style="width:min(100%,449px)" alt="创建个人访问令牌" loading="lazy"></a></figure>
+
+<h3 id="the-osfr-package-authentication"><span class="section-number">16.3.2</span> <strong>{osfr}</strong> R包与身份验证<a class="anchor" href="#the-osfr-package-authentication" aria-label="链接到 16.3.2 {osfr} R包与身份验证"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>我们可以在 <em>R</em> 中使用 <strong>{osfr}</strong> R包<span class="citation">（<a href="https://doing-meta.guide/references#ref-osfr">Wolen et al. 2020</a>）</span> 直接访问自己的 OSF 仓库。使用这个R包的功能之前，需要先用访问令牌验证身份。为此，我们调用 <code>osf_auth</code> 函数，把刚才取得的访问令牌传给它（下面显示的令牌是虚构的）。</p>
+<div class="r-example">
+{% highlight r %}
+library(osfr)
+osf_auth("AtmuMZ3pSuS7tceSMz2NNSAmVDNTzpm2Ud87")
+{% endhighlight %}
+</div>
+
+<h3 id="repository-setup"><span class="section-number">16.3.3</span> 创建仓库<a class="anchor" href="#repository-setup" aria-label="链接到 16.3.3 创建仓库"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>借助 <strong>{osfr}</strong>，我们现在就可以在 <em>R</em> 中初始化一个 OSF 仓库。假设我们正在开展一项新的Meta分析，想把数据和一份 R Markdown 脚本上传到 OSF 仓库，并把仓库命名为“Meta-Analysis Project”。</p>
+<p>可以用 <code>osf_create_project</code> 函数创建新仓库。在 <em>R</em> 中，我们把代表这个新 OSF 仓库的对象保存为 <code>meta_analysis_project</code>。</p>
+<div class="r-example">
+{% highlight r %}
+meta_analysis_project <- osf_create_project("Meta-Analysis Project")
+{% endhighlight %}
+</div>
+<p>接着，用 <code>osf_open</code> 函数就可以在线访问刚建好的仓库。</p>
+<div class="r-example">
+{% highlight r %}
+osf_open(meta_analysis_project)
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-16/osf3_col.png"><img src="/assets/reading-notes/dmar-note-16/osf3_col.png" width="1344" height="761" style="width:min(100%,449px)" alt="在浏览器中打开 OSF 项目" loading="lazy"></a></figure>
+<p>建好仓库后，我们就可以在其中添加<strong>组件</strong>了。在 OSF 中，组件的作用类似于计算机上的文件夹。假设我们想创建两个组件，一个存放数据集，另一个存放 R Markdown 脚本。为此，可以调用 <code>osf_create_component</code> 函数。我们需要先把 <em>R</em> 中的仓库对象（<code>meta_analysis_project</code>）传给这个函数，再为新组件设置标题。</p>
+<div class="r-example">
+{% highlight r %}
+scripts <- osf_create_component(meta_analysis_project,
+                                title = "Analysis Scripts")
+datasets <- osf_create_component(meta_analysis_project,
+                                 title = "Datasets")
+{% endhighlight %}
+</div>
+<p>现在打开仓库的网页，就能看到刚才添加的两个组件。</p>
+
+<h3 id="upload-download"><span class="section-number">16.3.4</span> 上传与下载<a class="anchor" href="#upload-download" aria-label="链接到 16.3.4 上传与下载"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>要把数据上传到 OSF 仓库，可以使用 <code>osf_upload</code> 函数。调用这个函数时，需要指定目标组件和待上传文件的路径。假设我们想上传一个名为“Analysis.rmd”的 R Markdown 脚本，目前它保存在 <em>R</em> 项目的“scripts”子文件夹中。运行下面的代码即可上传。</p>
+<div class="r-example">
+{% highlight r %}
+osf_upload(scripts, "scripts/Analysis.rmd")
+{% endhighlight %}
+</div>
+<p>要确认文件是否上传成功，可以用 <code>osf_ls_files</code> 函数查看组件中的文件。</p>
+<div class="r-example">
+{% highlight r %}
+osf_ls_files(scripts)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## # A tibble: 2 x 3
+##   name            id                       meta
+##   &lt;chr&gt;           &lt;chr&gt;                    &lt;list&gt;
+## 1 Analysis.rmd    1db74s7bfcf91f0012567572l &lt;named list [3]&gt;</samp></pre>
+</div>
+<p>从输出中可以看到，文件已成功上传。要下载文件，我们可以从 <code>osf_ls_files</code> 函数的输出中选取一行，把这一行传给 <code>osf_download</code> 函数，就能把相应的文件下载回计算机上的项目文件夹。</p>
+<div class="r-example">
+{% highlight r %}
+osf_download(osf_ls_files(scripts)[1,])
+{% endhighlight %}
+</div>
+
+<h3 id="pre-registration"><span class="section-number">16.3.5</span> 协作、开放获取与预注册<a class="anchor" href="#pre-registration" aria-label="链接到 16.3.5 协作、开放获取与预注册"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>在 OSF 仓库的网页上，我们还可以在 <strong>Contributors</strong> 一栏添加合作者。</p>
+<figure><a href="/assets/reading-notes/dmar-note-16/osf4_col.png"><img src="/assets/reading-notes/dmar-note-16/osf4_col.png" width="1344" height="570" style="width:min(100%,487px)" alt="在 Contributors 页面添加项目合作者" loading="lazy"></a></figure>
+<p>只要单击网页右上角的 <strong>Make Public</strong> 按钮，随时都可以将仓库设为<strong>公开</strong>。</p>
+<figure><a href="/assets/reading-notes/dmar-note-16/osf5.png"><img src="/assets/reading-notes/dmar-note-16/osf5.png" width="768" height="117" style="width:min(100%,300px)" alt="使用 Make Public 将仓库设为公开" loading="lazy"></a></figure>
+<p>我们在第 <a href="https://doing-meta.guide/intro#analysis-plan">1.4.2</a> 节谈到，分析计划和预注册是高质量Meta分析不可或缺的组成部分。借助 OSF，我们还可以很方便地为项目进行预注册，并让公众查阅预注册记录。只需单击页面顶部的 <strong>Registrations</strong> 按钮，再选择 <strong>New registration</strong>，就会进入 <strong>OSF Registries</strong> 网站。在那里，我们可以详细说明拟开展的研究，包括分析计划。</p>
+<figure><a href="/assets/reading-notes/dmar-note-16/osf6_col.png"><img src="/assets/reading-notes/dmar-note-16/osf6_col.png" width="2410" height="1312" style="width:min(100%,427px)" alt="在 OSF Registries 填写预注册信息" loading="lazy"></a></figure>
+<p>填好所有必需的信息后，就可以注册这项研究了。注册后会生成一条记录，我们可以通过唯一标识符（ID，例如 <strong>osf.io/q2jp7</strong>）访问这条记录。注册一旦完成，便不能再更改其中列明的检索计划、假设或分析策略。</p>
+<div class="end-symbol" aria-hidden="true">■</div>
+
+<h2 id="notes">原书推荐引用<a class="anchor" href="#notes" aria-label="链接到 原书推荐引用"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<section class="chapter-notes" role="doc-endnotes" aria-label="原书推荐引用">
+<p><a href="https://doing-meta.guide/citing-this-guide-1">原书引用格式</a></p>
+<p lang="en">Harrer, M., Cuijpers, P., Furukawa, T. A., &amp; Ebert, D. D. (2021). <em>Doing Meta-Analysis with R: A Hands-On Guide.</em> Boca Raton, FL and London: Chapman &amp; Hall/CRC Press. ISBN 978-0-367-61007-4.</p>
+</section>
+<footer class="page__meta">{% include page__taxonomy.html %}</footer>
+</div>

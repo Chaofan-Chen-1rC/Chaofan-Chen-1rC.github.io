@@ -1,0 +1,201 @@
+---
+title: "功效分析"
+chapter: 14
+date: 2026-12-18
+permalink: /reading-notes/dmar-note-14/
+tags:
+  - meta-analysis
+  - R
+  - reading notes
+  - doing-meta-analysis-in-r
+layout: dmar-chapter
+---
+
+<nav id="toc" aria-label="本页内容" markdown="0">
+<link rel="stylesheet" href="/assets/reading-notes/dmar-advanced.css">
+<details open>
+<summary>本页内容</summary>
+<ul id="markdown-toc">
+<li><a class="nav-link" href="#fixed-effect-model"><span>14.1</span>固定效应模型</a></li>
+<li><a class="nav-link" href="#random-effects-model"><span>14.2</span>随机效应模型</a></li>
+<li><a class="nav-link" href="#power-subgroup"><span>14.3</span>亚组分析</a></li>
+<li><a class="nav-link" href="#notes">脚注与原书引用</a></li>
+</ul>
+</details>
+</nav>
+
+<div class="dmar-text" id="sec-14" itemprop="text" markdown="0">
+<figure><a href="/assets/reading-notes/dmar-note-14/power_analysis.jpg"><img src="/assets/reading-notes/dmar-note-14/power_analysis.jpg" width="3342" height="1365" style="width:min(100%,749px)" alt="双手捧着一只发光的灯泡"></a></figure>
+<p>Meta分析的一大用处在于，它能把几项<strong>不够精确</strong>的研究结果合并为一个<strong>更精确</strong>的结果。在大多数情况下，Meta分析所得估计值的置信区间比任何一项纳入研究的置信区间都窄。真实效应较小时，这一点尤其有用。单项原始研究可能无法确定一个小效应是否具有统计学显著性，而通过Meta分析进行估计，往往就有足够的统计功效来验证这个小效应确实存在。</p>
+<p>然而，即使在Meta分析中，统计功效不足仍可能是个重要问题。许多Meta分析纳入的研究很少，往往不足 \(K=\) 10 项。例如，Cochrane 系统综述纳入的研究数中位数为六项<span class="citation">（<a href="https://doing-meta.guide/references#ref-borenstein2011introduction">Borenstein et al. 2011</a>）</span>。考虑到Meta分析往往还包括亚组分析和Meta回归，而这些分析需要更高的统计功效，问题就更突出了。此外，许多Meta分析的研究间异质性很高，这也会降低总体估计的精确度，进而降低统计功效。</p>
+<p>在第 <a href="https://doing-meta.guide/pub-bias#p-curve-es">9.2.2.2</a> 节学习 p-curve 方法时，我们已经接触过统计功效的概念。这个概念源于经典假设检验，与假设检验中可能出现的两类<strong>错误</strong>直接相关。第一类错误是我们接受了备择假设（例如 \(\mu_1 \neq \mu_2\)），而实际上零假设（\(\mu_1 = \mu_2\)）成立。这会产生<strong>假阳性</strong>，也称为<strong>第 I 类</strong>错误或 \(\alpha\) 错误。反过来，备择假设成立时，我们也可能接受了零假设。这会产生<strong>假阴性</strong>，也称为<strong>第 II 类</strong>错误或 \(\beta\) 错误。</p>
+<p>检验的统计功效直接取决于 \(\beta\)，其定义为统计功效 = \(1 - \beta\)。假设我们的零假设是两组的均值没有差异，而备择假设是两组的均值存在差异（即存在“效应”）。那么，<strong>如果</strong>效应确实存在，检验能检出该效应（即均数差）的概率就是统计功效。</p>
+<div class="formula" id="eq:pow1">\begin{equation}
+\text{Power} = P(\text{reject H}_0~|~\mu_1 \neq \mu_2) = 1 - \beta
+\tag{14.1}
+\end{equation}</div>
+<p>人们通常认为，第 I 类错误的后果比第 II 类错误更严重。因此，惯例是将 \(\alpha\) 水平设为 0.05，将 \(\beta\) 水平设为 0.2。由此得到的阈值为 \(1-\beta\) = 1 - 0.2 = 80%，我们通常用它来判断检验的统计功效是否充足。研究者在规划一项新研究时，通常会选择能保证统计功效达到 80% 的样本量。真实效应越大，就越容易得到具有统计学显著性的结果。因此，将统计功效固定为 80% 时，所需的样本量只取决于真实效应的大小。假定的效应越小，要达到 80% 的统计功效，所需的样本量就越大。</p>
+<p>开展原始研究时，研究者可以根据预期检出的效应量，<strong>事先</strong>规划样本量。Meta分析的情况有所不同，我们只能利用已发表的资料。不过，我们在一定程度上可以控制纳入Meta分析的研究数量和类型，例如制定较宽松或较严格的纳入标准。这样一来，我们也能调整总体统计功效。以下几个因素可能影响Meta分析的统计功效。</p>
+<ul>
+  <li>已纳入或符合纳入条件的研究<strong>总数</strong>，以及各项研究的<strong>样本量</strong>。我们预计会有多少项研究？这些研究的样本量偏小还是偏大？</li>
+  <li>我们希望检出的效应量。这一点尤其重要，因为我们必须事先设想，效应量至少要达到多大才有意义。例如，一项研究推算出，对于抑郁症干预，即使效应量小至 SMD = 0.24，也可能对患者有意义<span class="citation">（<a href="https://doing-meta.guide/references#ref-cuijpers2014threshold">Pim Cuijpers et al. 2014</a>）</span>。如果我们研究的是干预的不良效应（例如死亡或症状恶化），即使很小的效应量也极为重要，应当能够检出。</li>
+  <li>预期的研究间异质性。较大的异质性会影响Meta分析估计值的精确度，进而影响我们检出统计学显著效应的可能性。</li>
+</ul>
+<p>此外，还需要考虑我们计划开展的其他分析，例如亚组分析。每个亚组有多少项研究？我们希望在每个亚组中检出什么效应？</p>
+<aside class="boximportant">
+<p><strong>事后功效检验——“功效的滥用”</strong></p>
+<p>请注意，功效分析始终应当<strong>事先</strong>进行，也就是在开展Meta分析<strong>之前</strong>进行。</p>
+<p>在分析完成<strong>之后</strong>才进行功效分析（即“事后功效分析”），在逻辑上存在严重缺陷<span class="citation"><span class="citation">（<a href="https://doing-meta.guide/references#ref-hoenig2001abuse">Hoenig and Heisey 2001</a>）</span></span>。首先，事后功效分析<strong>没有信息价值</strong>，它告诉我们的都是我们已经知道的事。如果根据收集到的样本发现效应未达到统计学显著性，那么按定义，算出的事后功效就会不足（即 50% 或更低）。计算一项检验的事后功效，无非是在“摆弄”一个与检验结果的 \(p\) 值直接相关的功效函数。</p>
+<p>事后功效估计值所能告诉我们的，\(p\) 值已经告诉了我们。具体来说，根据这项检验的效应量和样本量，统计功效不足以确定效应是否达到统计学显著性。</p>
+<p>解读事后功效还可能导致<strong>功效法悖论</strong>（PAP）。在分析未检出具有统计学显著性的效应时，人们会认为 p 值<strong>越小</strong>，支持零假设成立的证据就<strong>越多</strong>，因为这时检出真实效应的统计功效会<strong>更高</strong>。悖论由此产生。</p>
+</aside>
+
+<h2 id="fixed-effect-model"><span class="section-number">14.1</span> 固定效应模型<a class="anchor" href="#fixed-effect-model" aria-label="链接到 14.1 固定效应模型"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>要确定固定效应模型下Meta分析的统计功效，我们需要指定备择假设成立时的分布。为此，仅仅指出 \(\theta \neq 0\)（即存在<strong>某种</strong>效应）还不够。我们还必须假定真实效应的<strong>具体</strong>大小，并希望能以足够的统计功效（80%）检出这一效应。例如，可以假定 SMD = 0.29。</p>
+<p>前面已经介绍过（见第 <a href="https://doing-meta.guide/metareg#metareg-continuous">8.1.2</a> 节），将效应量除以其标准误就得到 \(z\) 分数。这些 \(z\) 分数服从标准正态分布。当 \(|z| \geq\) 1.96 时，表明效应与零的差异具有统计学显著性（\(p&lt;\) 0.05）。这正是我们希望在Meta分析中达到的目标。无论最终得到的效应量和标准误具体是多少，\(|z|\) 都应至少达到 1.96，从而使结果具有统计学显著性。</p>
+<div class="formula" id="eq:pow2">\begin{equation}
+z  = \frac{\theta}{\sigma_{\theta}}~~~\text{where}~~~|z| \geq 1.96.
+\tag{14.2}
+\end{equation}</div>
+<p>合并效应量的标准误 \(\sigma_{\theta}\) 可用下式计算。</p>
+<div class="formula" id="eq:pow3">\begin{equation}
+\sigma_{\theta}=\sqrt{\frac{\left(\frac{n_1+n_2}{n_1n_2}\right)+\left(\frac{\theta^2}{2(n_1+n_2)}\right)}{K}}
+\tag{14.3}
+\end{equation}</div>
+<p>其中，\(n_1\) 和 \(n_2\) 分别表示一项研究中第 1 组和第 2 组的样本量，\(\theta\) 表示假定的效应量（以标准化均数差表示），\(K\) 表示Meta分析纳入的研究总数。需要特别注意的是，为了简化计算，这个公式假定两组各自的样本量在所有纳入研究中都相同。</p>
+<p>这个公式与计算标准化均数差的标准误所用的公式非常相似，只有一处不同。现在我们要将标准误除以 \(K\)，即Meta分析纳入的研究总数。这样，合并效应的标准误就缩小到原来的 \(K\) 分之一。换句话说，在固定效应模型下，合并各项研究后，总体效应估计的精确度提高到原来的 \(K\) 倍<sup id="fnref76"><a href="#fn76" role="doc-noteref" aria-label="脚注 76">76</a></sup>。</p>
+<p>给定 \(\theta\) 并算出 \(\sigma_{\theta}\) 后，就能得到 \(z\) 值。利用这个 \(z\) 分数，可以求出纳入 \(K\) 项研究、两组样本量分别为 \(n_1\) 和 \(n_2\) 的Meta分析的统计功效。</p>
+<div class="formula" id="eq:pow4">\begin{align}
+\text{Power} &amp;= 1-\beta \notag \\
+             &amp;= 1-\Phi(c_{\alpha}-z)+\Phi(-c_{\alpha}-z) \notag \\
+             &amp;= 1-\Phi(1.96-z)+\Phi(-1.96-z). \tag{14.4}
+\end{align}</div>
+<p>其中，\(c_{\alpha}\) 是给定 \(\alpha\) 水平下标准正态分布的临界值。符号 \(\Phi\) 表示标准正态分布的<strong>累积分布函数</strong>（CDF），记作 \(\Phi(z)\)。在 <em>R</em> 中，标准正态分布的 CDF 由 <code>pnorm</code> 函数实现。</p>
+<p>现在，我们可以用这些公式计算固定效应Meta分析的统计功效了。假设我们预计能纳入 \(K=\) 10 项研究，每项研究的两组各有约 25 名参与者。我们希望检出 SMD = 0.2 的效应。这样的Meta分析有多大的统计功效？</p>
+<div class="r-example">
+{% highlight r %}
+# Define assumptions
+theta <- 0.2
+K <- 10
+n1 <- 25
+n2 <- 25
+
+# Calculate pooled effect standard error
+sigma <- sqrt(((n1+n2)/(n1*n2)+(theta^2/(2*n1+n2)))/K)
+
+# Calculate z
+z = theta/sigma
+
+# Calculate the power
+1 - pnorm(1.96-z) + pnorm(-1.96-z)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## [1] 0.6059151</samp></pre>
+</div>
+<p>可以看到，这项Meta分析的统计功效只有 60.6%，即使纳入了 10 项研究，仍然<strong>功效不足</strong>。要计算Meta分析（固定效应模型）的统计功效，还有一个更方便的方法，就是使用 <code>power.analysis</code> 函数。</p>
+<aside class="boxdmetar">
+<p><strong>“power.analysis”函数</strong></p>
+<p><code>power.analysis</code> 函数包含在 <strong>{dmetar}</strong> R包中。在计算机上安装并加载 <strong>{dmetar}</strong> 后，即可使用这个函数。如果你<strong>没有</strong>安装 <strong>{dmetar}</strong>，可以按以下步骤操作。</p>
+<ol>
+  <li>在<a href="https://raw.githubusercontent.com/MathiasHarrer/dmetar/master/R/power.analysis.R">网上</a>查看该函数的源代码。</li>
+  <li>将完整的源代码复制并粘贴到控制台（RStudio 左下方的窗格）中，然后按回车键，让 <em>R</em> “学会”这个函数。</li>
+  <li>确保已经安装并加载 <strong>{ggplot2}</strong> R包。</li>
+</ol>
+</aside>
+<p><code>power.analysis</code> 函数有以下参数。</p>
+<ul>
+  <li><strong><code>d</code></strong>。假定的或认为合理的总体效应量，以标准化均数差（SMD）表示。效应量必须为正数。</li>
+  <li><strong><code>OR</code></strong>。假定的治疗或干预相对于对照的效应，以比值比（OR）表示。如果同时指定 <code>d</code> 和 <code>OR</code>，则只根据 <code>d</code> 的值计算结果。</li>
+  <li><strong><code>k</code></strong>。预计纳入Meta分析的研究数。</li>
+  <li><strong><code>n1</code></strong>、<strong><code>n2</code></strong>。预计纳入研究中第 1 组和第 2 组各自的平均样本量。</li>
+  <li><strong><code>p</code></strong>。要采用的显著性水平，默认为 \(\alpha\)=0.05。</li>
+  <li><strong><code>heterogeneity</code></strong>。研究间异质性的程度。<code>"fixed"</code> 表示无异质性（固定效应模型），<code>"low"</code> 表示低度异质性，<code>"moderate"</code> 表示中度异质性，<code>"high"</code> 表示高度异质性。默认值为 <code>"fixed"</code>。</li>
+</ul>
+<p>下面用与上一个例子相同的输入值，试一试这个函数。</p>
+<div class="r-example">
+{% highlight r %}
+library(dmetar)
+power.analysis(d = 0.2,
+               k = 10,
+               n1 = 25,
+               n2 = 25,
+               p = 0.05)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## Fixed-effect model used.</samp></pre>
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-14/unnamed-chunk-464-1.png"><img src="/assets/reading-notes/dmar-note-14/unnamed-chunk-464-1.png" width="768" height="576" style="width:min(100%,412px)" alt="固定效应模型下的统计功效" loading="lazy"></a></figure>
+<pre class="output" aria-label="R 输出"><samp>## Power: 60.66%</samp></pre>
+
+<h2 id="random-effects-model"><span class="section-number">14.2</span> 随机效应模型<a class="anchor" href="#random-effects-model" aria-label="链接到 14.2 随机效应模型"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>在随机效应模型下进行功效分析时，必须考虑研究间异质性方差 \(\tau^2\)。因此，我们需要计算调整后的标准误 \(\sigma^*_{\theta}\)。</p>
+<div class="formula" id="eq:pow5">\begin{equation}
+\sigma^*_{\theta}=\sqrt{\frac{\left(\frac{n_1+n_2}{n_1n_2}\right)+\left(\frac{\theta^2}{2(n_1+n_2)}\right)+\tau^2}{K}}
+\tag{14.5}
+\end{equation}</div>
+<p>问题在于，在看到数据之前，我们通常不知道 \(\tau^2\) 的值。不过，Hedges 和 Pigott<span class="citation">（<a href="https://doing-meta.guide/references#ref-hedges2001power">2001</a>）</span> 提供了一些指导原则，可用于对低度、中度或高度的研究间异质性分别建模。</p>
+<p><strong>低度异质性</strong></p>
+<div class="formula" id="eq:pow6">\begin{equation}
+\sigma^*_{\theta} = \sqrt{1.33\times\dfrac{\sigma^2_{\theta}}{K}}
+\tag{14.6}
+\end{equation}</div>
+<p><strong>中度异质性</strong></p>
+<div class="formula" id="eq:pow7">\begin{equation}
+\sigma^*_{\theta} = \sqrt{1.67\times\dfrac{\sigma^2_{\theta}}{K}}
+\tag{14.7}
+\end{equation}</div>
+<p><strong>高度异质性</strong></p>
+<div class="formula" id="eq:pow8">\begin{equation}
+\sigma^*_{\theta} = \sqrt{2\times\dfrac{\sigma^2_{\theta}}{K}}
+\tag{14.8}
+\end{equation}</div>
+<p><code>power.analysis</code> 函数也可用于随机效应Meta分析。我们可以用 <code>heterogeneity</code> 参数指定研究间异质性的假定水平，可选值为 <code>"low"</code>、<code>"moderate"</code> 和 <code>"high"</code>。现在，我们沿用上一个例子中的各项取值，计算研究间异质性为中度时的预期统计功效。</p>
+<div class="r-example">
+{% highlight r %}
+power.analysis(d = 0.2,
+               k = 10,
+               n1 = 25,
+               n2 = 25,
+               p = 0.05,
+               heterogeneity = "moderate")
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## Random-effects model used (moderate heterogeneity assumed).
+## Power: 40.76%</samp></pre>
+</div>
+<p>可以看到，估计的统计功效为 40.76%，低于通常采用的 80% 阈值，也低于在固定效应模型假设下得到的 60.66%。这是因为研究间异质性降低了合并效应估计值的精确度，导致统计功效下降。</p>
+<p>图 <a href="#fig:power">14.1</a> 直观展示了真实效应量、研究数量和研究间异质性程度对Meta分析统计功效的影响。<sup id="fnref77"><a href="#fn77" role="doc-noteref" aria-label="脚注 77">77</a></sup></p>
+<figure id="fig:power"><a href="/assets/reading-notes/dmar-note-14/power-1.png"><img src="/assets/reading-notes/dmar-note-14/power-1.png" width="960" height="768" style="width:min(100%,412px)" alt="不同假设下随机效应Meta分析的统计功效" loading="lazy"></a><figcaption>图 14.1　随机效应Meta分析的统计功效（每项研究的 \(n\)=50）。颜色越深，表示研究间异质性越高。</figcaption></figure>
+
+<h2 id="power-subgroup"><span class="section-number">14.3</span> 亚组分析<a class="anchor" href="#power-subgroup" aria-label="链接到 14.3 亚组分析"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>规划亚组分析时，我们可能会问，按手头已有的研究数量，两个亚组之间的差异至少要有多大才能检出？这时，就可以针对亚组差异进行功效分析。在 <em>R</em> 中，可以使用 <code>power.analysis.subgroup</code> 函数计算亚组差异检验的统计功效。这个函数采用的是 Hedges 和 Pigott<span class="citation">（<a href="https://doing-meta.guide/references#ref-hedges2004power">2004</a>）</span> 介绍的方法。</p>
+<aside class="boxdmetar">
+<p><strong>“power.analysis.subgroup”函数</strong></p>
+<p><code>power.analysis.subgroup</code> 函数包含在 <strong>{dmetar}</strong> R包中。在计算机上安装并加载 <strong>{dmetar}</strong> 后，即可使用这个函数。如果你<strong>没有</strong>安装 <strong>{dmetar}</strong>，可以按以下步骤操作。</p>
+<ol>
+  <li>在<a href="https://raw.githubusercontent.com/MathiasHarrer/dmetar/master/R/power.analysis.subgroup.R">网上</a>查看该函数的源代码。</li>
+  <li>将完整的源代码复制并粘贴到控制台（RStudio 左下方的窗格）中，然后按回车键，让 <em>R</em> “学会”这个函数。</li>
+  <li>确保已经安装并加载 <strong>{ggplot2}</strong> R包。</li>
+</ol>
+</aside>
+<p>假设第一个亚组的预期效应量为 SMD = 0.3，标准误为 0.13。第二个亚组的预期效应量为 SMD = 0.66，标准误为 0.14。调用函数时，可以把这些假定值作为输入。</p>
+<div class="r-example">
+{% highlight r %}
+power.analysis.subgroup(TE1 = 0.30, TE2 = 0.66,
+                        seTE1 = 0.13, seTE2 = 0.14)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## Minimum effect size difference needed for sufficient power: 0.536 (input: 0.36)
+## Power for subgroup difference test (two-tailed): 46.99%</samp></pre>
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-14/unnamed-chunk-467-1.png"><img src="/assets/reading-notes/dmar-note-14/unnamed-chunk-467-1.png" width="768" height="576" style="width:min(100%,412px)" alt="亚组分析的统计功效" loading="lazy"></a></figure>
+<p>从输出中可以看出，在我们设想的这个例子中，亚组差异检验的统计功效只有 47%，并不充足。输出还告诉我们，在其他条件相同的情况下，两个亚组的效应量之差至少要达到 0.54，才能有足够的统计功效。</p>
+<div class="end-symbol" aria-hidden="true">■</div>
+
+<h2 id="notes">脚注与原书引用<a class="anchor" href="#notes" aria-label="链接到 脚注与原书引用"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<section class="chapter-notes" role="doc-endnotes" aria-label="脚注与原书引用">
+<ol start="76">
+<li id="fn76">请注意，只有在这里采用简化公式 <a href="#eq:pow3">(14.3)</a> 时，以上说法才成立。 <a href="#fnref76" role="doc-backlink" aria-label="返回脚注 76 的引用处">↩</a></li>
+<li id="fn77">如果想快速查看不同假设下Meta分析的统计功效，也可以使用专为此目的开发的<strong>功效计算器</strong>。该工具采用的 <em>R</em> 函数与本章介绍的相同。可在线访问 <a href="https://mathiasharrer.shinyapps.io/power_calculator_meta_analysis/">https://mathiasharrer.shinyapps.io/power_calculator_meta_analysis/</a>。 <a href="#fnref77" role="doc-backlink" aria-label="返回脚注 77 的引用处">↩</a></li>
+</ol>
+<p><a href="https://doing-meta.guide/citing-this-guide-1">原书推荐引用</a></p>
+<p lang="en">Harrer, M., Cuijpers, P., Furukawa, T. A., &amp; Ebert, D. D. (2021). <em>Doing Meta-Analysis with R: A Hands-On Guide.</em> Boca Raton, FL and London: Chapman &amp; Hall/CRC Press. ISBN 978-0-367-61007-4.</p>
+</section>
+<footer class="page__meta">{% include page__taxonomy.html %}</footer>
+</div>

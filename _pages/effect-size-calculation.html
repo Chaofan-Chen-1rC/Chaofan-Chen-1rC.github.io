@@ -1,0 +1,474 @@
+---
+title: "效应量计算与转换"
+chapter: 17
+date: 2026-12-18
+permalink: /reading-notes/dmar-note-17/
+tags:
+  - meta-analysis
+  - R
+  - reading notes
+  - doing-meta-analysis-in-r
+layout: dmar-chapter
+---
+
+<nav id="toc" aria-label="本页内容" markdown="0">
+<link rel="stylesheet" href="/assets/reading-notes/dmar-advanced.css">
+<details open>
+<summary>本页内容</summary>
+<ul id="markdown-toc">
+<li><a class="nav-link" href="#mean-standard-error"><span>17.1</span>均值与标准误</a></li>
+<li><a class="nav-link" href="#regression-coefficients"><span>17.2</span>回归系数</a></li>
+<li><a class="nav-link" href="#convert-corr"><span>17.3</span>相关系数</a></li>
+<li><a class="nav-link" href="#one-way-anovas"><span>17.4</span>单因素方差分析</a></li>
+<li><a class="nav-link" href="#two-sample-t-tests"><span>17.5</span>两样本 \(t\) 检验</a></li>
+<li><a class="nav-link" href="#p-values"><span>17.6</span>\(p\) 值</a></li>
+<li><a class="nav-link" href="#chi2-tests"><span>17.7</span>\(\chi^2\) 检验</a></li>
+<li><a class="nav-link" href="#nnt"><span>17.8</span>需治疗人数</a></li>
+<li><a class="nav-link" href="#pool-groups"><span>17.9</span>多臂研究</a></li>
+<li><a class="nav-link" href="#aggregate-es"><span>17.10</span>效应量的聚合</a></li>
+<li><a class="nav-link" href="#notes">原书推荐引用</a></li>
+</ul>
+</details>
+</nav>
+
+<div class="dmar-text" id="sec-17" itemprop="text" markdown="0">
+<figure><a href="/assets/reading-notes/dmar-note-17/effect_size_calculation.jpg"><img src="/assets/reading-notes/dmar-note-17/effect_size_calculation.jpg" width="3342" height="1338" style="width:min(100%,749px)" alt="摊开的书、方格笔记本和笔"></a></figure>
+<p>开展Meta分析时，我们经常遇到一个问题。有些纳入研究的报告中提取不出合适的“原始”效应量数据。<strong>{meta}</strong> R包中的大多数函数，如 <code>metacont</code>（第 <a href="https://doing-meta.guide/pooling-es#pooling-smd">4.2.2</a> 节）和 <code>metabin</code>（第 <a href="https://doing-meta.guide/pooling-es#pooling-or-rr">4.2.3.1</a> 节），都需要完整的原始效应量数据才能使用。</p>
+<p>在实践中，这一点常常给我们带来困难。有些已发表的论文，尤其是较早发表的论文，报告结果的方式使我们无法从中提取所需的（原始）效应量数据。研究报告了 \(t\) 检验、单因素方差分析（ANOVA）或 \(\chi^2\) 检验的结果，却没有报告Meta分析所需的各组均值和标准差，或各组的事件数。这种情况并不少见。</p>
+<p>好在有时我们可以把研究报告的信息<strong>换算</strong>成所需形式的效应量。这样，我们就能用 <code>metagen</code> 对<strong>预先计算</strong>的效应量数据进行Meta分析（第 <a href="https://doing-meta.guide/pooling-es#pre-calculated-es">4.2.1</a> 节），把这些研究也纳入其中。例如，我们可以将两样本 \(t\) 检验的结果换算成标准化均数差及其标准误，再用 <code>metagen</code> 对预先计算的标准化均数差（SMD）进行Meta分析。<strong>{esc}</strong> R包<span class="citation">（<a href="https://doing-meta.guide/references#ref-esc">Lüdecke 2019</a>）</span> 提供了几个实用的函数，让我们可以直接在 <em>R</em> 中完成这些换算。</p>
+
+<h2 id="mean-standard-error"><span class="section-number">17.1</span> 均值与标准误<a class="anchor" href="#mean-standard-error" aria-label="链接到 17.1 均值与标准误"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>根据均值和<strong>标准误</strong>计算 SMD 或 Hedges’ \(g\) 时，我们可以利用下面这一关系。按定义，将均值的标准误乘以样本量的平方根，就得到均值的标准差<span class="citation">（<a href="https://doing-meta.guide/references#ref-thalheimer2002calculate">Thalheimer and Cook 2002</a>）</span>。</p>
+<div class="formula" id="eq:esc1">\begin{equation}
+\text{SD} =\text{SE}\sqrt{n}
+\tag{17.1}
+\end{equation}</div>
+<p>我们可以用 <code>esc_mean_se</code> 函数计算 SMD 或 Hedges’ \(g\)。下面来看一个例子。</p>
+<div class="r-example">
+{% highlight r %}
+library(esc)
+
+esc_mean_se(grp1m = 8.5,   # mean of group 1
+            grp1se = 1.5,  # standard error of group 1
+            grp1n = 50,    # sample in group 1
+            grp2m = 11,    # mean of group 2
+            grp2se = 1.8,  # standard error of group 2
+            grp2n = 60,    # sample in group 2
+            es.type = "d") # convert to SMD; use "g" for Hedges' g
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##
+## Effect Size Calculation for Meta Analysis
+##
+##      Conversion: mean and se to effect size d
+##     Effect Size:  -0.2012
+##  Standard Error:   0.1920
+##        Variance:   0.0369
+##        Lower CI:  -0.5774
+##        Upper CI:   0.1751
+##          Weight:  27.1366</samp></pre>
+</div>
+
+<h2 id="regression-coefficients"><span class="section-number">17.2</span> 回归系数<a class="anchor" href="#regression-coefficients" aria-label="链接到 17.2 回归系数"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>我们可以根据标准化或非标准化回归系数计算 SMD、Hedges’ \(g\) 或相关系数 \(r\)<span class="citation">（<a href="https://doing-meta.guide/references#ref-lipsey2001practical">Lipsey and Wilson 2001</a>，附录 B）</span>。对于非标准化回归系数，可以使用 <strong>{esc}</strong> R包中的 <code>esc_B</code> 函数。下面来看一个例子。</p>
+<div class="r-example">
+{% highlight r %}
+library(esc)
+
+esc_B(b = 3.3,       # unstandardized regression coefficient
+      sdy = 5,       # standard deviation of predicted variable y
+      grp1n = 100,   # sample size of the first group
+      grp2n = 150,   # sample size of the second group
+      es.type = "d") # convert to SMD; use "g" for Hedges' g
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##
+## Effect Size Calculation for Meta Analysis
+##
+##      Conversion: unstandardized regression coefficient to effect size d
+##     Effect Size:   0.6962
+##  Standard Error:   0.1328
+##        Variance:   0.0176
+##        Lower CI:   0.4359
+##        Upper CI:   0.9565
+##          Weight:  56.7018</samp></pre>
+</div>
+<div class="r-example">
+{% highlight r %}
+esc_B(b = 2.9,       # unstandardized regression coefficient
+      sdy = 4,       # standard deviation of the predicted variable y
+      grp1n = 50,    # sample size of the first group
+      grp2n = 50,    # sample size of the second group
+      es.type = "r") # convert to correlation
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## Effect Size Calculation for Meta Analysis
+##
+##      Conversion: unstandardized regression coefficient
+##                  to effect size correlation
+##     Effect Size:   0.3611
+##  Standard Error:   0.1031
+##        Variance:   0.0106
+##        Lower CI:   0.1743
+##        Upper CI:   0.5229
+##          Weight:  94.0238
+##      Fisher's z:   0.3782
+##       Lower CIz:   0.1761
+##       Upper CIz:   0.5803</samp></pre>
+</div>
+<p>对于标准化回归系数，可以用 <code>esc_beta</code> 进行换算。</p>
+<div class="r-example">
+{% highlight r %}
+esc_beta(beta = 0.32,   # standardized regression coefficient
+         sdy = 5,       # standard deviation of the predicted variable y
+         grp1n = 100,   # sample size of the first group
+         grp2n = 150,   # sample size of the second group
+         es.type = "d") # convert to SMD; use "g" for Hedges' g
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##
+## Effect Size Calculation for Meta Analysis
+##
+##      Conversion: standardized regression coefficient to effect size d
+##     Effect Size:   0.6867
+##  Standard Error:   0.1327
+##        Variance:   0.0176
+##        Lower CI:   0.4266
+##        Upper CI:   0.9468
+##          Weight:  56.7867</samp></pre>
+</div>
+<div class="r-example">
+{% highlight r %}
+esc_beta(beta = 0.37,   # standardized regression coefficient
+         sdy = 4,       # standard deviation of predicted variable y
+         grp1n = 50,    # sample size of the first group
+         grp2n = 50,    # sample size of the second group
+         es.type = "r") # convert to correlation
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## Effect Size Calculation for Meta Analysis
+##
+##      Conversion: standardized regression coefficient
+##                  to effect size correlation
+##     Effect Size:   0.3668
+##  Standard Error:   0.1033
+##        Variance:   0.0107
+##        Lower CI:   0.1803
+##        Upper CI:   0.5278
+##          Weight:  93.7884
+##      Fisher's z:   0.3847
+##       Lower CIz:   0.1823
+##       Upper CIz:   0.5871</samp></pre>
+</div>
+<p>请注意，在Meta分析中使用回归系数可能会遇到一些困难，因为我们需要假定所有研究都使用了相同的模型。如果回归系数来自多元回归模型，这个问题就尤为突出。各项研究在模型中控制的协变量可能不同，因而 \(b\) 值无法直接比较。</p>
+
+<h2 id="convert-corr"><span class="section-number">17.3</span> 相关系数<a class="anchor" href="#convert-corr" aria-label="链接到 17.3 相关系数"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>当两组的样本量<strong>相等</strong>（\(n_1=n_2\)）时，我们可以用下面的公式，根据<strong>点二列</strong>相关系数推算 SMD<span class="citation">（<a href="https://doing-meta.guide/references#ref-lipsey2001practical">Lipsey and Wilson 2001，第 3 章</a>）</span>。</p>
+<div class="formula" id="eq:esc2">\begin{equation}
+r_{pb} = \frac{\text{SMD}}{\sqrt{\text{SMD}^2+4}} ~~~~~~~~
+\text{SMD}=\frac{2r_{pb}}{\sqrt{1-r^2_{pb}}} \tag{17.2}
+\end{equation}</div>
+<p>当两组的样本量<strong>不等</strong>时，就必须使用另一套公式<span class="citation">（<a href="https://doing-meta.guide/references#ref-aaron1998equating">Aaron, Kromrey, and Ferron 1998</a>）</span>。</p>
+<div class="formula" id="eq:esc3">\begin{align}
+r_{pb} &amp;= \frac{\text{SMD}}{\sqrt{\text{SMD}^2+\dfrac{(N^2-2N)}{n_1n_2}}} \notag \\
+\text{SMD} &amp;= \dfrac{r_{pb}}{\sqrt{(1-r^2)\left(\frac{n_1}{N}\times\left(1-\frac{n_1}{N}\right)\right)}} \tag{17.3}
+\end{align}</div>
+<p>我们可以用 <code>esc_rpb</code> 函数将 \(r_{pb}\) 换算成 SMD 或 Hedges’ \(g\)。</p>
+<div class="r-example">
+{% highlight r %}
+library(esc)
+
+esc_rpb(r = 0.25,      # point-biserial correlation
+        grp1n = 99,    # sample size of group 1
+        grp2n = 120,   # sample size of group 2
+        es.type = "d") # convert to SMD; use "g" for Hedges' g
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##
+## Effect Size Calculation for Meta Analysis
+##
+##      Conversion: point-biserial r to effect size d
+##     Effect Size:   0.5188
+##  Standard Error:   0.1380
+##        Variance:   0.0190
+##        Lower CI:   0.2483
+##        Upper CI:   0.7893
+##          Weight:  52.4967</samp></pre>
+</div>
+
+<h2 id="one-way-anovas"><span class="section-number">17.4</span> 单因素方差分析<a class="anchor" href="#one-way-anovas" aria-label="链接到 17.4 单因素方差分析"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>如果单因素方差分析只涉及<strong>两组</strong>，我们也可以根据 \(F\) 值推算 SMD。查看<strong>自由度</strong>就能判断分析是否只涉及两组。在两组单因素方差分析中，报告的第一个自由度应当始终为 1（例如 \(F_{\text{1,147}}\) = 5.31）。</p>
+<p>换算时使用下面的公式<span class="citation">（据 <a href="https://doing-meta.guide/references#ref-rosnow1996computing">Rosnow and Rosenthal 1996</a>，<a href="https://doing-meta.guide/references#ref-rosnow2000contrasts">Rosnow, Rosenthal, and Rubin 2000</a>，另见 <a href="https://doing-meta.guide/references#ref-thalheimer2002calculate">Thalheimer and Cook 2002</a>）</span>。</p>
+<div class="formula" id="eq:esc4">\begin{equation}
+\text{SMD} = \sqrt{  F\left(\frac{n_1+n_2}{n_1 n_2}\right)\left(\frac{n_1+n_2}{n_1+n_2-2}\right)}
+\tag{17.4}
+\end{equation}</div>
+<p>要计算 SMD 或 Hedges’ \(g\)，我们可以把 \(F\) 值传给 <code>esc_f</code> 函数。下面来看一个例子。</p>
+<div class="r-example">
+{% highlight r %}
+esc_f(f = 5.04,      # F value of the one-way anova
+      grp1n = 519,   # sample size of group 1
+      grp2n = 528,   # sample size of group 2
+      es.type = "g") # convert to Hedges' g; use "d" for SMD
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##
+## Effect Size Calculation for Meta Analysis
+##
+##      Conversion: F-value (one-way-Anova) to effect size Hedges' g
+##     Effect Size:   0.1387
+##  Standard Error:   0.0619
+##        Variance:   0.0038
+##        Lower CI:   0.0174
+##        Upper CI:   0.2600
+##          Weight: 261.1022</samp></pre>
+</div>
+
+<h2 id="two-sample-t-tests"><span class="section-number">17.5</span> 两样本 \(t\) 检验<a class="anchor" href="#two-sample-t-tests" aria-label="链接到 17.5 两样本 \(t\) 检验"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>我们也可以根据<strong>独立</strong>两样本 \(t\) 检验的统计量，用以下公式推算以标准化均数差表示的效应量<span class="citation">（<a href="https://doing-meta.guide/references#ref-rosnow2000contrasts">Rosnow, Rosenthal, and Rubin 2000</a>，<a href="https://doing-meta.guide/references#ref-thalheimer2002calculate">Thalheimer and Cook 2002</a>）</span>。</p>
+<div class="formula" id="eq:esc5">\begin{equation}
+\text{SMD} = \frac {t(n_1+n_2)}{\sqrt{(n_1+n_2-2)(n_1n_2)}}
+\tag{17.5}
+\end{equation}</div>
+<p>在 <em>R</em> 中，要根据 \(t\) 值计算 SMD 或 Hedges’ <code>g</code>，可以使用 <code>esc_t</code> 函数。下面来看一个例子。</p>
+<div class="r-example">
+{% highlight r %}
+esc_t(t = 3.3,     # t-value
+      grp1n = 100, # sample size of group1
+      grp2n = 150, # sample size of group 2
+      es.type="d") # convert to SMD; use "g" for Hedges' g
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##
+## Effect Size Calculation for Meta Analysis
+##
+##      Conversion: t-value to effect size d
+##     Effect Size:   0.4260
+##  Standard Error:   0.1305
+##        Variance:   0.0170
+##        Lower CI:   0.1703
+##        Upper CI:   0.6818
+##          Weight:  58.7211</samp></pre>
+</div>
+
+<h2 id="p-values"><span class="section-number">17.6</span> \(p\) 值<a class="anchor" href="#p-values" aria-label="链接到 17.6 \(p\) 值"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>有时，研究只报告效应量（如 Cohen’s \(d\)）及其对应的 \(p\) 值。但要在Meta分析中合并这些结果，我们还需要一个反映效应量<strong>精确度</strong>的指标，最好是标准误。</p>
+<p>在这种情况下，我们必须根据效应量对应的 \(p\) 值估计标准误。无论效应量以<strong>差值</strong>（即 SMD）还是<strong>比值</strong>（即风险比或比值比）表示，都可以使用 Altman 和 Bland<span class="citation">（<a href="https://doing-meta.guide/references#ref-altman2011obtain">2011</a>）</span> 提出的公式进行估计。<em>R</em> 中的 <code>se.from.p</code> 函数实现了这些公式。</p>
+<aside class="boxdmetar">
+<p><strong>“se.from.p”函数</strong></p>
+<p><code>se.from.p</code> 函数包含在 <strong>{dmetar}</strong> R包中。在计算机上安装并加载 <strong>{dmetar}</strong> 后，即可使用这个函数。如果你<strong>没有</strong>安装 <strong>{dmetar}</strong>，可以按以下步骤操作。</p>
+<ol>
+  <li>在<a href="https://raw.githubusercontent.com/MathiasHarrer/dmetar/master/R/SE_from_p.R">网上</a>查看该函数的源代码。</li>
+  <li>将完整的源代码复制并粘贴到控制台（RStudio 左下方的窗格）中，然后按回车键，让 <em>R</em> “学会”这个函数。</li>
+</ol>
+</aside>
+<p>假设一项研究纳入了 \(N=\) 71 名参与者，报告的效应量为 \(d=\) 0.71，对应的 \(p=\) 0.013。我们可以按以下方式计算标准误。</p>
+<div class="r-example">
+{% highlight r %}
+library(dmetar)
+
+se.from.p(0.71,
+          p = 0.013,
+          N = 71,
+          effect.size.type = "difference")
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##   EffectSize StandardError StandardDeviation  LLCI  ULCI
+## 1       0.71         0.286             2.410 0.149 1.270</samp></pre>
+</div>
+<p>假设另一项研究纳入了 \(N=\) 200 名参与者，报告的效应量为 OR = 0.91，对应的 \(p=\) 0.38。标准误的计算方法如下。</p>
+<div class="r-example">
+{% highlight r %}
+library(magrittr) # for pipe
+
+se.from.p(0.91, p = 0.38, N = 200,
+          effect.size.type = "ratio") %>% t()
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##                        [,1]
+## logEffectSize        -0.094
+## logStandardError      0.105
+## logStandardDeviation  1.498
+## logLLCI              -0.302
+## logULCI               0.113
+## EffectSize            0.910
+## LLCI                  0.739
+## ULCI                  1.120</samp></pre>
+</div>
+<p>当 <code>effect.size.type = "ratio"</code> 时，函数还会自动计算经<strong>对数转换</strong>的效应量及其标准误。使用 <code>metagen</code> 函数时需要这两个值（第 <a href="https://doing-meta.guide/pooling-es#pre-calculated-es">4.2.1</a> 节）。</p>
+
+<h2 id="chi2-tests"><span class="section-number">17.7</span> \(\chi^2\) 检验<a class="anchor" href="#chi2-tests" aria-label="链接到 17.7 \(\chi^2\) 检验"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>可以用 <code>esc_chisq</code> 函数将 \(\chi^2\) 统计量换算成比值比，这里假定自由度 d.f. = 1（例如 \(\chi^2_1\) = 8.7）。下面来看一个例子。</p>
+<div class="r-example">
+{% highlight r %}
+esc_chisq(chisq = 7.9,        # chi-squared value
+          totaln = 100,       # total sample size
+          es.type = "cox.or") # convert to odds ratio
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##
+## Effect Size Calculation for Meta Analysis
+##
+##      Conversion: chi-squared-value to effect size Cox odds ratios
+##     Effect Size:   2.6287
+##  Standard Error:   0.3440
+##        Variance:   0.1183
+##        Lower CI:   1.3394
+##        Upper CI:   5.1589
+##          Weight:   8.4502</samp></pre>
+</div>
+
+<h2 id="nnt"><span class="section-number">17.8</span> 需治疗人数<a class="anchor" href="#nnt" aria-label="链接到 17.8 需治疗人数"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>从实际应用的角度来看，Cohen’s \(d\) 或 Hedges’ \(g\) 等效应量往往难以解释。假设我们在Meta分析中得到的干预效应为 \(g=\) 0.35。我们该如何向患者、政府官员、医务人员或其他利益相关者解释，这样的效应究竟<strong>意味着什么</strong>？</p>
+<p>为了让其他人更容易理解结果，Meta分析也常常报告<strong>需治疗人数</strong>（NNT）。这一指标在医学研究中最为常用。它表示，要多<strong>预防</strong>一例<strong>不良事件</strong>（如复发），或多<strong>获得</strong>一例<strong>有利</strong>结局（如症状缓解或治疗应答），需要额外让多少名患者接受所研究的治疗。例如，如果 NNT = 3，我们可以说，要多避免一例复发，就需要治疗三人。也可以说，要多让一名患者的症状得到确切缓解，就需要治疗三名患者。具体如何解释，取决于研究问题。</p>
+<p>对于二分类结局的效应量数据，计算 NNT 比较简单。公式如下。</p>
+<div class="formula" id="eq:esc6">\begin{equation}
+\text{NNT} = (p_{e_{\text{treat}}}-p_{e_{\text{control}}})^{-1}
+\tag{17.6}
+\end{equation}</div>
+<p>在这个公式中，\(p_{e_{\text{treat}}}\) 和 \(p_{e_{\text{control}}}\) 分别表示干预组和对照组中发生该事件的参与者所占的比例。这两个比例就是计算风险比（第 <a href="https://doing-meta.guide/effects#rr">3.3.2.1</a> 节）时所用的“风险”，也分别称为<strong>实验组事件率</strong>（EER）和<strong>对照组事件率</strong>（CER）。由公式可知，NTT 也可以表述为（绝对）风险差的倒数。</p>
+<p>将标准化均数差或 Hedges’ \(g\) 换算成 NNT 要复杂一些。常用的方法有两种。</p>
+<ul>
+  <li><strong>Kraemer 和 Kupfer</strong><span class="citation">（<a href="https://doing-meta.guide/references#ref-kraemer2006size">2006</a>）</span> 的方法根据<strong>曲线下面积</strong>（AUC）计算 NNT。这里的 AUC 定义为干预组患者的结局优于对照组患者结局的概率。用这种方法，我们可以直接根据 SMD 或 \(g\) 计算 NNT，无须任何额外信息。</li>
+  <li><strong>Furukawa 和 Leucht</strong> 的方法利用 CER 或其合理的估计值，将 SMD 换算成 NNT。研究表明，在估计 NNT 的真实值时，Furukawa 法优于 Kraemer 和 Kupfer 法<span class="citation">（<a href="https://doing-meta.guide/references#ref-furukawa2011obtain">Furukawa and Leucht 2011</a>）</span>。因此，只要能够对 CER 作出合理估计，就应始终优先采用 Furukawa 法。</li>
+</ul>
+<p>当我们以风险比或比值比作为效应量指标时，可以用 <code>nnt</code> 函数直接根据 <strong>{meta}</strong> 对象计算 NNT。用 <code>metabin</code> 完成Meta分析（第 <a href="https://doing-meta.guide/pooling-es#pooling-or-rr">4.2.3.1</a> 节）后，只需将结果传给 <code>nnt</code> 函数即可。下面来看一个例子。</p>
+<div class="r-example">
+{% highlight r %}
+library(meta)
+data(Olkin1995)
+
+# Run meta-analysis with binary effect size data
+m.b <- metabin(ev.exp, n.exp, ev.cont, n.cont,
+               data = Olkin1995,
+               sm = "RR")
+nnt(m.b)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## Number needed to treat (common effect model):
+##
+##      RR    p.c    NNTB             95%-CI
+##  0.7728 0.1440 30.5677 [26.1222; 37.2386]
+##  0.7728 0.3750 11.7383 [10.0312; 14.3001]
+##
+## Number needed to treat (random effects model):
+##
+##      RR    p.c    NNTB             95%-CI
+##  0.7694 0.1440 30.1139 [24.0662; 41.3519]
+##  0.7694 0.3750 11.5641 [ 9.2417; 15.8796]</samp></pre>
+</div>
+<p><code>nnt</code> 函数给出了假定 CER 取不同值时的需治疗人数。三行结果分别对应数据集中 CER 的最小值、均值和最大值。以 CER 的均值估计得到的 NNT 就是通常报告的“典型”NNT。</p>
+<p><code>nnt</code> 也适用于 <code>metagen</code> 模型，前提是汇总指标 <code>sm</code> 为 <code>"RR"</code> 或 <code>"OR"</code>。对于这类模型，我们还需要用 <code>p.c</code> 参数为 <code>nnt</code> 指定假定的 CER。下面以我们在第 <a href="https://doing-meta.guide/pooling-es#m-gen-bin">4.2.3.1.5</a> 节创建的Meta分析对象 <code>m.gen_bin</code> 为例。</p>
+<div class="r-example">
+{% highlight r %}
+# Also show fixed-effect model results
+m.gen_bin <- update(m.gen_bin, fixed = TRUE)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## Warning: Use argument 'common' instead of 'fixed' (deprecated).</samp></pre>
+</div>
+<div class="r-example">
+{% highlight r %}
+nnt(m.gen_bin,
+    p.c = 0.1) # Use a CER of 0.1
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## Number needed to treat (common effect model):
+##
+##      RR    p.c   NNTH            95%-CI
+##  2.0319 0.1000 9.6906 [8.2116; 11.6058]
+##
+## Number needed to treat (random effects model):
+##
+##      RR    p.c   NNTH            95%-CI
+##  2.0218 0.1000 9.7870 [6.4761; 16.4843]</samp></pre>
+</div>
+<p>我们可以用 <strong>{dmetar}</strong> R包中的 <code>NNT</code> 函数，将标准化均数差或 Hedges’ \(g\) 换算成 NNT。</p>
+<aside class="boxdmetar">
+<p><strong>“NNT”函数</strong></p>
+<p>如果你<strong>没有</strong>安装 <strong>{dmetar}</strong>，可以按以下步骤操作。</p>
+<ol>
+  <li>在<a href="https://raw.githubusercontent.com/MathiasHarrer/dmetar/master/R/NNT.R">网上</a>查看 <code>NNT</code> 函数的源代码。</li>
+  <li>将完整的源代码复制并粘贴到控制台（RStudio 左下方的窗格）中，然后按回车键，让 <em>R</em> “学会”这个函数。</li>
+</ol>
+</aside>
+<p>要使用 Kraemer 和 Kupfer 法，只需向 <code>NNT</code> 函数提供效应量（SMD 或 \(g\)）。一旦提供了 <code>CER</code> 的值，函数就会自动采用 Furukawa 法。</p>
+<div class="r-example">
+{% highlight r %}
+NNT(d = 0.245)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## Kraemer &amp; Kupfer method used.
+## [1] 7.270711</samp></pre>
+</div>
+<div class="r-example">
+{% highlight r %}
+NNT(d = 0.245, CER = 0.35)
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>## Furukawa &amp; Leucht method used.
+## [1] 10.61533</samp></pre>
+</div>
+<aside class="boximportant">
+<p><strong>需谨慎解读的数字——对 NNT 的质疑</strong></p>
+<p>用 NNT 向他人说明临床试验的结果虽很常见，却也存在争议。有人指出，非专业人士往往会误解 NNT<span class="citation"><span class="citation">（尽管据称与其他效应量指标相比，NNT 更“直观”，见 <a href="https://doing-meta.guide/references#ref-christensen2006number">Christensen and Kristiansen 2006</a>）</span></span>，研究者也经常算错 NNT<span class="citation"><span class="citation">（<a href="https://doing-meta.guide/references#ref-mendes2017number">Mendes, Alves, and Batel-Marques 2017</a>）</span></span>。</p>
+<p>此外，我们无法可靠地计算 NNT 的标准误（以及置信区间），因此不能在Meta分析中直接使用 NNT<span class="citation"><span class="citation">（<a href="https://doing-meta.guide/references#ref-hutton2010misleading">Hutton 2010</a>）</span></span>。只有先用其他效应量指标合并结果，才能将合并结果换算成 NNT。</p>
+</aside>
+
+<h2 id="pool-groups"><span class="section-number">17.9</span> 多臂研究<a class="anchor" href="#pool-groups" aria-label="链接到 17.9 多臂研究"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>为了避免分析单位错误（第 <a href="https://doing-meta.guide/effects#unit-of-analysis">3.5.2</a> 节），有时需要先合并同一试验中两个或更多组的均值和标准差，再计算（标准化）均数差。要合并两组连续结局的效应量数据，可以使用以下公式。</p>
+<div class="formula" id="pooled-groups">\begin{align}
+n_{\text{pooled}} &amp;= n_1 + n_2  \\
+m_{\text{pooled}} &amp;= \frac{n_1m_1+n_2m_2}{n_1+n_2} \\
+SD_{\text{pooled}} &amp;= \sqrt{\frac{(n_1-1)SD^{2}_{1}+ (n_2-1)SD^{2}_{2}+\frac{n_1n_2}{n_1+n_2}(m^{2}_1+m^{2}_2-2m_1m_2)} {n_1+n_2-1}}
+\end{align}</div>
+<p>在 <em>R</em> 中，我们可以用 <code>pool.groups</code> 函数按上述公式计算。</p>
+<aside class="boxdmetar">
+<p><strong>“pool.groups”函数</strong></p>
+<p><code>pool.groups</code> 函数包含在 <strong>{dmetar}</strong> R包中。在计算机上安装并加载 <strong>{dmetar}</strong> 后，即可使用这个函数。如果你<strong>没有</strong>安装 <strong>{dmetar}</strong>，可以按以下步骤操作。</p>
+<ol>
+  <li>在<a href="https://raw.githubusercontent.com/MathiasHarrer/dmetar/master/R/pool.groups.R">网上</a>查看该函数的源代码。</li>
+  <li>将完整的源代码复制并粘贴到控制台（RStudio 左下方的窗格）中，然后按回车键，让 <em>R</em> “学会”这个函数。</li>
+</ol>
+</aside>
+<p>下面来看一个例子。</p>
+<div class="r-example">
+{% highlight r %}
+library(dmetar)
+
+pool.groups(n1 = 50,   # sample size group 1
+            n2 = 50,   # sample size group 2
+            m1 = 3.5,  # mean group 1
+            m2 = 4,    # mean group 2
+            sd1 = 3,   # sd group 1
+            sd2 = 3.8) # sd group2
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##   Mpooled SDpooled Npooled
+## 1    3.75 3.415369     100</samp></pre>
+</div>
+
+<h2 id="aggregate-es"><span class="section-number">17.10</span> 效应量的聚合<a class="anchor" href="#aggregate-es" aria-label="链接到 17.10 效应量的聚合"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>我们可以用 <strong>{metafor}</strong> R包中的 <code>aggregate</code> 函数，将多个相互依赖的<strong>预先计算的效应量</strong>聚合为一个估计值。这些效应量可能来自同一项研究或同一个簇。这样做可以避免<strong>分析单位错误</strong>（见第 <a href="https://doing-meta.guide/effects#unit-of-analysis">3.5.2</a> 节），但我们需要为研究内相关系数假定一个具体数值，而这个值通常是未知的。处理效应量之间的依赖关系还有另一种往往更可取的方法，即使用第 <a href="https://doing-meta.guide/multilevel-ma#multilevel-ma">10</a> 章介绍的（相关）分层模型。</p>
+<p>在这个例子中，我们将 <code>Chernobyl</code> 数据集（见第 <a href="https://doing-meta.guide/multilevel-ma#multilevel-R">10.2</a> 节）中的效应量按研究聚合，使每项研究只提供一个效应量。</p>
+<div class="r-example">
+{% highlight r %}
+library(metafor)
+library(dmetar)
+data("Chernobyl")
+
+# Convert 'Chernobyl' data to 'escalc' object
+Chernobyl <- escalc(yi = z,           # Effect size
+                    sei = se.z,       # Standard error
+                    data = Chernobyl)
+
+# Aggregate effect sizes on study level
+# We assume a correlation of rho=0.6
+Chernobyl.agg <- aggregate(Chernobyl,
+                           cluster = author,
+                           rho = 0.6)
+
+# Show aggregated results
+Chernobyl.agg[,c("author", "yi", "vi")]
+{% endhighlight %}
+<pre class="output" aria-label="R 输出"><samp>##                       author     yi     vi
+## 1 Aghajanyan &amp; Suskov (2009) 0.2415 0.0079
+## 2     Alexanin et al. (2010) 1.3659 0.0012
+## 3             Bochkov (1993) 0.2081 0.0014
+## 4      Dubrova et al. (1996) 0.3068 0.0132
+## 5      Dubrova et al. (1997) 0.4453 0.0110
+## [...]</samp></pre>
+</div>
+<p>请注意，<code>aggregate</code> 返回聚合后的效应量 <code>yi</code> 及其 <em>方差</em> <code>vi</code>。方差的平方根就是标准误。</p>
+<div class="end-symbol" aria-hidden="true">■</div>
+
+<h2 id="notes">原书推荐引用<a class="anchor" href="#notes" aria-label="链接到 原书推荐引用"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<section class="chapter-notes" role="doc-endnotes" aria-label="原书推荐引用">
+<p><a href="https://doing-meta.guide/citing-this-guide-1">原书引用格式</a></p>
+<p lang="en">Harrer, M., Cuijpers, P., Furukawa, T. A., &amp; Ebert, D. D. (2021). <em>Doing Meta-Analysis with R: A Hands-On Guide.</em> Boca Raton, FL and London: Chapman &amp; Hall/CRC Press. ISBN 978-0-367-61007-4.</p>
+</section>
+<footer class="page__meta">{% include page__taxonomy.html %}</footer>
+</div>

@@ -45,10 +45,10 @@ I want to use this space to:
 
 ### 实用工具
 
-- 14 功效分析
-- [15 偏倚风险图]({{ '/assets/pdf/15-Risk-of-Bias-Plots.pdf' | relative_url }})
-- 16 报告与可重复性
-- 17 效应量计算与转换
+- [14 功效分析](/reading-notes/dmar-note-14/)
+- [15 偏倚风险图](/reading-notes/dmar-note-15/)
+- [16 报告与可重复性](/reading-notes/dmar-note-16/)
+- [17 效应量计算与转换](/reading-notes/dmar-note-17/)
 ## How I will use these notes
 
 These notes will focus on:

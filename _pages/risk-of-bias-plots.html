@@ -1,0 +1,380 @@
+---
+title: "偏倚风险图"
+chapter: 15
+date: 2025-08-21
+pdf: 15-Risk-of-Bias-Plots.pdf
+permalink: /reading-notes/dmar-note-15/
+tags:
+  - meta-analysis
+  - R
+  - reading notes
+  - doing-meta-analysis-in-r
+layout: dmar-chapter
+---
+
+<nav id="toc" aria-label="本页内容" markdown="0">
+<link rel="stylesheet" href="/assets/reading-notes/dmar-advanced.css">
+<details open>
+<summary>本页内容</summary>
+<ul id="markdown-toc">
+<li><a class="nav-link" href="#introduction"><span>15.1</span>Introduction</a>
+<ul>
+<li><a class="nav-link" href="#load-robvis"><span>15.1.1</span>Load {robvis}</a></li>
+<li><a class="nav-link" href="#importing-your-risk-of-bias-summary-table-data"><span>15.1.2</span>Importing Your Risk of Bias Summary Table Data</a></li>
+<li><a class="nav-link" href="#templates"><span>15.1.3</span>Templates</a></li>
+<li><a class="nav-link" href="#example-data-sets"><span>15.1.4</span>Example Data Sets</a></li>
+</ul>
+</li>
+<li><a class="nav-link" href="#summary-plots"><span>15.2</span>Summary Plots</a>
+<ul>
+<li><a class="nav-link" href="#basics"><span>15.2.1</span>Basics</a></li>
+<li><a class="nav-link" href="#modifying-the-plot"><span>15.2.2</span>Modifying the Plot</a>
+<ul>
+<li><a class="nav-link" href="#tool"><span>15.2.2.1</span>Tool</a></li>
+<li><a class="nav-link" href="#overall"><span>15.2.2.2</span>Overall</a></li>
+<li><a class="nav-link" href="#weighted-or-unweighted-bar-plots"><span>15.2.2.3</span>Weighted or Unweighted Bar Plots</a></li>
+<li><a class="nav-link" href="#colour-scheme"><span>15.2.2.4</span>Colour Scheme</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="nav-link" href="#traffic-light-plots"><span>15.3</span>Traffic Light Plots</a>
+<ul>
+<li><a class="nav-link" href="#basics-1"><span>15.3.1</span>Basics</a></li>
+<li><a class="nav-link" href="#modifying-the-plot-1"><span>15.3.2</span>Modifying the Plot</a>
+<ul>
+<li><a class="nav-link" href="#tool-1"><span>15.3.2.1</span>Tool</a></li>
+<li><a class="nav-link" href="#colour-scheme-1"><span>15.3.2.2</span>Colour Scheme</a></li>
+<li><a class="nav-link" href="#point-size"><span>15.3.2.3</span>Point Size</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="nav-link" href="#costumizing-and-saving"><span>15.5</span>Costumizing and Saving</a>
+<ul>
+<li><a class="nav-link" href="#the-ggplot2-package"><span>15.5.1</span>The {ggplot2} Package</a></li>
+<li><a class="nav-link" href="#modifying-your-plots"><span>15.5.2</span>Modifying Your Plots</a></li>
+<li><a class="nav-link" href="#saving-the-plot"><span>15.5.3</span>Saving the Plot</a></li>
+<li><a class="nav-link" href="#saving-in-a-different-format"><span>15.5.4</span>Saving in a Different Format</a></li>
+</ul>
+</li>
+<li><a class="nav-link" href="#web-app"><span>15.6</span>Web App</a></li>
+<li><a class="nav-link" href="#notes">原书推荐引用</a></li>
+</ul>
+</details>
+</nav>
+
+<div class="dmar-text" id="sec-15" itemprop="text" markdown="0">
+<p>本章将介绍如何在 <em>R</em> 中使用 <code>{robvis}</code> R包绘制<mark class="warning">偏倚风险图</mark>。</p>
+
+<h2 id="introduction"><span class="section-number">15.1</span> Introduction<a class="anchor" href="#introduction" aria-label="链接到 15.1 Introduction"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>在系统综述和Meta分析中，你可能还需要使用相应的、基于领域的<mark class="warning">偏倚风险评估工具</mark>，考察纳入研究的内部效度（偏倚风险），并用<mark class="warning">图形</mark>呈现评价结果。</p>
+<p><mark class="warning">Cochrane《干预措施系统综述手册》</mark>（Cochrane Handbook for Systematic Reviews of Interventions）推荐了两种图形。</p>
+<ol>
+<li><mark class="warning">汇总条形图（Summary plot）</mark>显示在每个评价领域中，偏倚风险被判为各个等级的研究分别占多大比例。</li>
+<li><mark class="warning">交通灯图（Traffic light plot）</mark>显示每项研究在各评价领域的偏倚风险判断。</li>
+</ol>
+<p>然而，可供研究者绘制这两种图的工具有限。虽然 <code>RevMan</code> 能绘制这两种图，但许多研究人员并不使用 RevMan 开展系统综述，把相关数据再复制到该系统中效率很低。</p>
+<p>同样，使用 <code>MS PowerPoint</code> 等软件手工绘图也很费时。如果需要修改，还得手动更新图形。</p>
+<p>此外，期刊通常要求图片达到出版所需的分辨率（高于约 300–400 dpi）。从 RevMan 导出偏倚风险图或手工绘图时，这一要求往往很难满足。</p>
+<figure id="fig:rob-revman"><a href="/assets/reading-notes/dmar-note-15/fig-01.png"><img src="/assets/reading-notes/dmar-note-15/fig-01.png" width="1873" height="1299" style="width:min(100%,600px)" alt="RevMan 导出的偏倚风险汇总条形图" loading="lazy"></a><figcaption>图 15.1　RevMan 输出示例（汇总条形图）</figcaption></figure>
+<p>为了解决这些问题，现在可以在 <code>RStudio</code> 中用 <code>{robvis}</code> R包（McGuinness and Higgins 2020；McGuinness 2019）轻松绘制偏倚风险图。这个R包可以将偏倚风险评估汇总表（通常为 <code>Excel</code> 文件）转换为<mark class="warning">汇总图</mark>或<mark class="warning">交通灯图</mark>。</p>
+
+<h3 id="load-robvis"><span class="section-number">15.1.1</span> Load {robvis}<a class="anchor" href="#load-robvis" aria-label="链接到 15.1.1 Load {robvis}"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>用以下命令加载 <code>{robvis}</code> R包。</p>
+<div class="r-example">
+{% highlight r %}
+library(robvis)
+{% endhighlight %}
+</div>
+
+<h3 id="importing-your-risk-of-bias-summary-table-data"><span class="section-number">15.1.2</span> Importing Your Risk of Bias Summary Table Data<a class="anchor" href="#importing-your-risk-of-bias-summary-table-data" aria-label="链接到 15.1.2 Importing Your Risk of Bias Summary Table Data"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>为了绘制这些图形，我们首先需要把偏倚风险评估结果<mark class="warning">从 Excel 导入 <em>R</em></mark>。<code>{robvis}</code> 对数据格式有一定要求，因此在 Excel 中设置表格时，请遵循以下规则。</p>
+<ol>
+<li><mark class="warning">第一列</mark>名为 <code>Study</code>，包含研究标识符（如 <code>Anthony et al, 2019</code>）。</li>
+<li><mark class="warning">倒数第二列</mark>名为 <code>Overall</code>，包含对每项研究总体偏倚风险的判断。</li>
+<li><mark class="warning">最后一列</mark>名为 <code>Weight</code>，包含衡量研究精确度的指标，例如各项研究在Meta分析中获得的权重。如果没有进行Meta分析，则可使用各项研究的样本量。</li>
+<li>其余各列包含特定领域的偏倚风险评估结果。</li>
+</ol>
+<p>以包含 <mark class="warning">5 个领域</mark>的 <code>ROB2</code> 工具为例，<code>{robvis}</code> 要求数据集有 <mark class="warning">8 列</mark>。</p>
+<ul>
+<li><strong>Column 1</strong>　研究标识符（StudyID）</li>
+<li><strong>Column 2–6</strong>　每列对应一个评价领域</li>
+<li><strong>Column 7</strong>　总体偏倚风险判断</li>
+<li><strong>Column 8</strong>　权重</li>
+</ul>
+<p>在 Excel 中，偏倚风险汇总表如下所示。</p>
+<figure><a href="/assets/reading-notes/dmar-note-15/fig-02.png"><img src="/assets/reading-notes/dmar-note-15/fig-02.png" width="1450" height="278" style="width:min(100%,749px)" alt="Excel 中的偏倚风险汇总表，包含 5 个评价领域、总体判断和权重" loading="lazy"></a></figure>
+<p><mark class="warning">列名</mark>　对于四种工具模板中的三种（<code>ROB2</code>、<code>ROBINS-I</code>、<code>QUADAS-2</code>），存放各领域判断的列叫什么名字<mark class="warning">并不重要</mark>，因为 <code>{robvis}</code> 中的模板会按相应工具的标准标题重新标注各个领域。</p>
+<p>但是数据列的<mark class="warning">顺序很重要</mark>，请按照以下顺序排列。</p>
+<ol>
+<li><strong>Bias arising from the randomization process</strong></li>
+<li><strong>Bias due to deviations from intended interventions</strong></li>
+<li><strong>Bias due to missing outcome data</strong></li>
+<li><strong>Bias in measurement of the outcome</strong></li>
+<li><strong>Bias in selection of the reported result</strong></li>
+<li><strong>Overall risk of bias</strong></li>
+</ol>
+<p>在 Excel 中建好表格，将它保存为工作目录中的逗号分隔文件（例如 <code>robdata.csv</code>），就可以用下面的命令读取。</p>
+<div class="r-example">
+{% highlight r %}
+my_rob_data <- read.csv("robdata.csv", header = TRUE)
+{% endhighlight %}
+</div>
+
+<h3 id="templates"><span class="section-number">15.1.3</span> Templates<a class="anchor" href="#templates" aria-label="链接到 15.1.3 Templates"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p><code>{robvis}</code> 会根据你提供的数据，绘制与你所用的偏倚风险评估工具相对应的图形。目前，<code>{robvis}</code> 包含以下三种工具的模板。</p>
+<ul>
+<li><code>ROB2</code>，新版 Cochrane 随机对照试验偏倚风险工具（Risk of Bias Tool）。</li>
+<li>非随机干预研究偏倚风险工具（Risk of Bias in Non-randomized Studies of Interventions，<code>ROBINS-I</code>）。</li>
+<li><code>QUADAS-2</code>，诊断准确性研究质量与适用性评价工具第 2 版。</li>
+</ul>
+<p><code>{robvis}</code> 还包含一个标为 <code>ROB1</code> 的通用模板。这个模板是为<mark class="warning">最初的 Cochrane 随机对照试验偏倚风险工具</mark>设计的，也可将其他基于领域的偏倚风险评估工具所得的结果可视化。使用该模板还需完成一些额外步骤，详见原书第 <a href="https://doing-meta.guide/risk-of-bias-plots#rob1-template">15.4 节</a>。</p>
+
+<h3 id="example-data-sets"><span class="section-number">15.1.4</span> Example Data Sets<a class="anchor" href="#example-data-sets" aria-label="链接到 15.1.4 Example Data Sets"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p><code>{robvis}</code> R包为上述每个模板提供了<mark class="warning">示例数据集</mark>，分别存储在以下对象中。</p>
+<ul>
+<li><code>data_rob2</code>　Example data for the ROB2 tool</li>
+<li><code>data_robins</code>　Example data for the ROBINS-I tool</li>
+<li><code>data_quadas</code>　Example data for the QUADAS-2 tool</li>
+<li><code>data_rob1</code>　Example data for the RoB-1 tool.</li>
+</ul>
+<p>你可以用 <code>glimpse</code> 函数浏览这些数据集。例如，用 <code>library(robvis)</code> 加载R包后，运行以下命令即可查看 <code>RoB2</code> 示例数据集。</p>
+<div class="r-example">
+{% highlight r %}
+glimpse(data_rob2)
+{% endhighlight %}
+</div>
+<p><mark class="warning">输出</mark>如下。</p>
+<pre class="output" aria-label="R 输出"><samp>&gt; glimpse(data_rob2)
+Rows: 9
+Columns: 8
+$ Study   &lt;fct&gt; Study 1, Study 2, Study 3, Study 4, Study 5, Study 6, Study 7, St…
+$ D1      &lt;fct&gt; Low, Some concerns, Some concerns, Low, High, Low, Low, Low, Low
+$ D2      &lt;fct&gt; Low, Low, Low, Low, High, High, Some concerns, Some concerns, Low
+$ D3      &lt;fct&gt; Low, Low, Some concerns, High, Low, Some concerns, Some concerns,…
+$ D4      &lt;fct&gt; Low, Low, Low, Low, Low, Low, High, Low, Low
+$ D5      &lt;fct&gt; Low, Low, Low, Some concerns, Some concerns, Low, Low, Low, Low
+$ Overall &lt;fct&gt; Low, Low, Some concerns, High, Low, Some concerns, Some concerns,…
+$ Weight  &lt;dbl&gt; 33.3333333, 33.3333333, 0.1428571, 9.0909091, 12.5000000, 25.0000…
+&gt; </samp></pre>
+<p>这些示例数据集用于绘制本章后面展示的图形。</p>
+
+<h2 id="summary-plots"><span class="section-number">15.2</span> Summary Plots<a class="anchor" href="#summary-plots" aria-label="链接到 15.2 Summary Plots"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+
+<h3 id="basics"><span class="section-number">15.2.1</span> Basics<a class="anchor" href="#basics" aria-label="链接到 15.2.1 Basics"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>成功将偏倚风险汇总表导入 <em>R</em> 后，绘制偏倚风险图就很简单了。</p>
+<p>首先，用以下代码为 ROB2 示例数据集（<code>data_rob2</code>）绘制一张简单的<mark class="warning">加权汇总条形图</mark>。</p>
+<div class="r-example">
+{% highlight r %}
+rob_summary(
+    data = data_rob2,
+    tool = "ROB2"
+    )
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-15/fig-03.png"><img src="/assets/reading-notes/dmar-note-15/fig-03.png" width="1500" height="459" style="width:min(100%,749px)" alt="ROB2 加权汇总条形图" loading="lazy"></a></figure>
+
+<h3 id="modifying-the-plot"><span class="section-number">15.2.2</span> Modifying the Plot<a class="anchor" href="#modifying-the-plot" aria-label="链接到 15.2.2 Modifying the Plot"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p><code>rob_summary</code> 函数有以下参数。</p>
+<ul>
+<li><code>data</code>　一个数据框，汇总各评价领域的偏倚风险判断。第一列是研究标识符，从第二列起是各领域的判断，倒数第二列是总体偏倚风险判断，最后一列是分配给各项研究的权重。例如，<code>ROB2.0</code> 数据集有 <mark class="warning">8 列</mark>。<mark class="warning">按此顺序</mark>，第 1 列是研究标识符，第 2–6 列是五个领域的判断，第 7 列是总体判断，第 8 列是权重。</li>
+<li><code>tool</code>　所用的偏倚风险评估工具。目前支持 RoB 2.0（<code>"ROB2"</code>）、<code>"ROBINS-I"</code> 和 <code>"QUADAS-2"</code>。</li>
+<li><code>overall</code>　是否在图中额外添加一条表示总体偏倚风险判断的条形。默认为 <code>FALSE</code>。</li>
+<li><code>weighted</code>　是否在条形图中使用权重。默认为 <code>TRUE</code>，与 Cochrane协作组织目前的指南一致。</li>
+<li><code>colour</code>　图形的配色方案。默认值为 <code>"cochrane"</code>，使用常见的 Cochrane 配色。也可以选择适合色觉障碍读者的预设方案（<code>colour = "colourblind"</code>）。</li>
+<li><code>quiet</code>　是否只生成图形而不显示。默认为 <code>FALSE</code>。</li>
+</ul>
+<p>下面举例说明各参数的作用。</p>
+
+<h4 id="tool"><span class="section-number">15.2.2.1</span> Tool<a class="anchor" href="#tool" aria-label="链接到 15.2.2.1 Tool"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
+<div class="r-example">
+{% highlight r %}
+rob_summary(
+    data = data_robins,
+    tool = "ROBINS-I" ## 使用ROBINS-I
+    )
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-15/fig-04.png"><img src="/assets/reading-notes/dmar-note-15/fig-04.png" width="1340" height="495" style="width:min(100%,749px)" alt="ROBINS-I 各领域的偏倚风险汇总图" loading="lazy"></a></figure>
+<div class="r-example">
+{% highlight r %}
+rob_summary(
+    data = data_quadas,
+    tool = "QUADAS-2" ## 使用QUADAS-2
+    )
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-15/fig-05.png"><img src="/assets/reading-notes/dmar-note-15/fig-05.png" width="1339" height="498" style="width:min(100%,749px)" alt="QUADAS-2 各领域的偏倚风险汇总图" loading="lazy"></a></figure>
+
+<h4 id="overall"><span class="section-number">15.2.2.2</span> Overall<a class="anchor" href="#overall" aria-label="链接到 15.2.2.2 Overall"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
+<p>默认情况下，图中不额外显示代表总体偏倚风险判断的条形。要显示这条信息，可将 <code>overall</code> 设为 <code>TRUE</code>。</p>
+<div class="r-example">
+{% highlight r %}
+rob_summary(data = data_rob2,
+    tool = "ROB2",
+    overall = TRUE ## 在图中添加Overall条形
+    )
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-15/fig-06.png"><img src="/assets/reading-notes/dmar-note-15/fig-06.png" width="1333" height="494" style="width:min(100%,749px)" alt="包含总体偏倚风险判断的 ROB2 汇总图" loading="lazy"></a></figure>
+
+<h4 id="weighted-or-unweighted-bar-plots"><span class="section-number">15.2.2.3</span> Weighted or Unweighted Bar Plots<a class="anchor" href="#weighted-or-unweighted-bar-plots" aria-label="链接到 15.2.2.3 Weighted or Unweighted Bar Plots"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
+<p>1. <mark class="warning">加权</mark>（by default）</p>
+<div class="r-example">
+{% highlight r %}
+rob_summary(
+    data = data_rob2,
+    tool = "ROB2"
+    )
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-15/fig-07.png"><img src="/assets/reading-notes/dmar-note-15/fig-07.png" width="1334" height="490" style="width:min(100%,749px)" alt="加权汇总条形图" loading="lazy"></a></figure>
+<p>2. <mark class="warning">未加权</mark>（<code>weighted = F</code>）</p>
+<div class="r-example">
+{% highlight r %}
+rob_summary(data = data_rob2,
+    tool = "ROB2",
+    overall = TRUE,
+    weighted = F ## Unweighted
+    )
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-15/fig-08.png"><img src="/assets/reading-notes/dmar-note-15/fig-08.png" width="1339" height="492" style="width:min(100%,749px)" alt="未加权汇总条形图" loading="lazy"></a></figure>
+<p><u>推荐直接按照default的参数就可以。</u></p>
+
+<h4 id="colour-scheme"><span class="section-number">15.2.2.4</span> Colour Scheme<a class="anchor" href="#colour-scheme" aria-label="链接到 15.2.2.4 Colour Scheme"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
+<p><code>rob_summary</code> 和 <code>rob_traffic_light</code> 的 <code>colour</code> 参数提供两种预设配色方案，分别是 <code>"cochrane"</code>（默认）和 <code>"colourblind"</code>。也可以提供一个由十六进制颜色代码组成的向量，自定义调色板。</p>
+<p>例如，使用预设的 <code>"colourblind"</code> 调色板。</p>
+<div class="r-example">
+{% highlight r %}
+rob_summary(data = data_rob2,
+            tool = "ROB2",
+            colour = "colourblind"
+            )
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-15/fig-09.png"><img src="/assets/reading-notes/dmar-note-15/fig-09.png" width="1728" height="480" style="width:min(100%,749px)" alt="采用 colourblind 配色方案的汇总图" loading="lazy"></a></figure>
+<p>也可以<mark class="warning">自定义配色方案</mark>。</p>
+<div class="r-example">
+{% highlight r %}
+rob_summary(data = data_rob2,
+    tool = "ROB2",
+    colour = c("#f442c8",
+               "#bef441",
+               "#000000")
+    )
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-15/fig-10.png"><img src="/assets/reading-notes/dmar-note-15/fig-10.png" width="1341" height="408" style="width:min(100%,749px)" alt="笔记中的紫色自定义配色汇总图" loading="lazy"></a></figure>
+<aside class="boximportant"><p><mark class="warning">！</mark> 自定义配色时，请确保<mark class="warning">判断等级的数量</mark>（如“低”“中”“高”“极高”）与<mark class="warning">指定的颜色数量相同</mark>（不然会报错）。此外，<mark class="warning">颜色必须按照偏倚风险从低到高的顺序指定</mark>（如从 “Low” 到 “Critical”），第一个十六进制颜色代码对应低偏倚风险（Low risk of bias）。</p></aside>
+
+<h2 id="traffic-light-plots"><span class="section-number">15.3</span> Traffic Light Plots<a class="anchor" href="#traffic-light-plots" aria-label="链接到 15.3 Traffic Light Plots"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>研究人员通常希望展示每项研究在各个评价领域的偏倚风险。这种图通常称为交通灯图，可以用 <code>{robvis}</code> R包的 <code>rob_traffic_light</code> 函数绘制。</p>
+
+<h3 id="basics-1"><span class="section-number">15.3.1</span> Basics<a class="anchor" href="#basics-1" aria-label="链接到 15.3.1 Basics"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>首先，运行以下代码，用 ROB2 示例数据集（<code>data_rob2</code>）绘制交通灯图。</p>
+<div class="r-example">
+{% highlight r %}
+rob_traffic_light(
+    data = data_rob2,
+    tool = "ROB2"
+    )
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-15/fig-11.png"><img src="/assets/reading-notes/dmar-note-15/fig-11.png" width="1167" height="918" style="width:min(100%,584px)" alt="9 项研究的 ROB2 交通灯图" loading="lazy"></a></figure>
+
+<h3 id="modifying-the-plot-1"><span class="section-number">15.3.2</span> Modifying the Plot<a class="anchor" href="#modifying-the-plot-1" aria-label="链接到 15.3.2 Modifying the Plot"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>和<code>rob_summary</code> 的参数相比，多了一个<code>psize</code> ：一个选项，以改变“交通灯”点的大小，默认值是20。</p>
+
+<h4 id="tool-1"><span class="section-number">15.3.2.1</span> Tool<a class="anchor" href="#tool-1" aria-label="链接到 15.3.2.1 Tool"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
+<p>同<code>rob_summary</code></p>
+
+<h4 id="colour-scheme-1"><span class="section-number">15.3.2.2</span> Colour Scheme<a class="anchor" href="#colour-scheme-1" aria-label="链接到 15.3.2.2 Colour Scheme"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
+<p>同<code>rob_summary</code></p>
+
+<h4 id="point-size"><span class="section-number">15.3.2.3</span> Point Size<a class="anchor" href="#point-size" aria-label="链接到 15.3.2.3 Point Size"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
+<p>有时，完成大量偏倚风险评估后，绘制的交通灯图可能太长。可以将 <code>rob_traffic_light</code> 函数的 <code>psize</code> 参数调小（默认为 20）。例如，可以像下面这样设置。</p>
+<div class="r-example">
+{% highlight r %}
+# Create bigger dataset (18 studies)
+new_rob2_data <- rbind(data_rob2, data_rob2)
+new_rob2_data$Study <- paste("Study", seq(1:length(new_rob2_data$Study)))
+# Plot bigger dataset, reducing the psize argument from 20 to 8
+rob_traffic_light(data = new_rob2_data,
+                  tool = "ROB2",
+                  psize = 8)
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-15/fig-12.png"><img src="/assets/reading-notes/dmar-note-15/fig-12.png" width="1169" height="1201" style="width:min(100%,585px)" alt="18 项研究的交通灯图，点的大小设为 8" loading="lazy"></a></figure>
+
+<h2 id="costumizing-and-saving"><span class="section-number">15.5</span> Costumizing and Saving<a class="anchor" href="#costumizing-and-saving" aria-label="链接到 15.5 Costumizing and Saving"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+
+<h3 id="the-ggplot2-package"><span class="section-number">15.5.1</span> The {ggplot2} Package<a class="anchor" href="#the-ggplot2-package" aria-label="链接到 15.5.1 The {ggplot2} Package"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p><code>{robvis}</code> 的两个函数（<code>rob_summary</code> 和 <code>rob_traffic_light</code>）都会返回一个 <code>ggplot</code> 对象，因此可以用 <code>{ggplot2}</code> R包中的函数<mark class="warning">自定义和保存</mark>图形。用以下代码加载这个R包。</p>
+<div class="r-example">
+{% highlight r %}
+library(ggplot2)
+{% endhighlight %}
+</div>
+
+<h3 id="modifying-your-plots"><span class="section-number">15.5.2</span> Modifying Your Plots<a class="anchor" href="#modifying-your-plots" aria-label="链接到 15.5.2 Modifying Your Plots"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>可以用 <code>{ggplot2}</code> 的函数对图形做一系列后期修改。例如，给图形<mark class="warning">添加标题</mark>。</p>
+<div class="r-example">
+{% highlight r %}
+# Make sure you have the ggplot2 package installed and loaded
+rob_summary(data_rob2, "ROB2") +
+  ggtitle("Your custom title")
+{% endhighlight %}
+</div>
+<figure><a href="/assets/reading-notes/dmar-note-15/fig-13.png"><img src="/assets/reading-notes/dmar-note-15/fig-13.png" width="1728" height="480" style="width:min(100%,749px)" alt="添加自定义标题后的汇总条形图" loading="lazy"></a></figure>
+
+<h3 id="saving-the-plot"><span class="section-number">15.5.3</span> Saving the Plot<a class="anchor" href="#saving-the-plot" aria-label="链接到 15.5.3 Saving the Plot"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>要保存图形，先用 <code>&lt;-</code> 运算符将图形赋给一个<mark class="warning">对象</mark>，然后用 <code>{ggplot2}</code> R包的 <code>ggsave</code> 函数保存。</p>
+<p>1. 保存汇总条形图时，建议使用以下代码，采用默认的高度和宽度。</p>
+<div class="r-example">
+{% highlight r %}
+# Create your plot, and assign it to an object
+rob_barplot <- rob_summary(data_rob2, "ROB2")
+# Save your plot
+ggsave(plot = rob_barplot,        # Plot object to save
+       filename = "robplot2.png", # Destination file
+       width = 8,                 # Width of image (recommended)
+       height = 2.41,             # Height of image (recommended)
+       dpi = 1000)                # Resolution of image
+{% endhighlight %}
+</div>
+<p>2. 保存交通灯图的方法相同。不过，高度和宽度没有统一的推荐值，因为纳入研究的数量和名称不同，最合适的尺寸也会随图形而变化。</p>
+
+<h3 id="saving-in-a-different-format"><span class="section-number">15.5.4</span> Saving in a Different Format<a class="anchor" href="#saving-in-a-different-format" aria-label="链接到 15.5.4 Saving in a Different Format"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
+<p>使用上述函数时，只需更改文件扩展名（例如把 <code>.png</code> 改为 <code>.pdf</code>），就能把图形保存为多种格式，包括 <code>.png</code>、<code>.pdf</code>、<code>.tiff</code> 和 <code>.svg</code>。</p>
+<p>例如，将上面创建的条形图（<code>rob_barplot</code>）保存为 PDF 文件。</p>
+<div class="r-example">
+{% highlight r %}
+# Save your plot
+ggsave(plot = rob_barplot,
+       filename = "robplot2.pdf", # File extension now ".pdf"
+       width = 8,
+       height = 2.41,
+       dpi = 1000)
+{% endhighlight %}
+</div>
+
+<h2 id="web-app"><span class="section-number">15.6</span> Web App<a class="anchor" href="#web-app" aria-label="链接到 15.6 Web App"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<p>是一个robvis的<mark class="warning">图示化界面</mark></p>
+<figure><a href="/assets/reading-notes/dmar-note-15/fig-14.png"><img src="/assets/reading-notes/dmar-note-15/fig-14.png" width="2549" height="1412" style="width:min(100%,749px)" alt="robvis 首页的 Excel 模板和快速入门说明" loading="lazy"></a></figure>
+<ul>
+<li>内含有<mark class="warning">示例数据集</mark>，用户可以下载每个工具的示例数据集作为Excel文件，并使用这些数据集与应用程序交互并探索其功能。</li>
+<li>内含有简明指导（主要是数据集的格式说明，上面讲过）</li>
+</ul>
+<figure><a href="/assets/reading-notes/dmar-note-15/fig-15.png"><img src="/assets/reading-notes/dmar-note-15/fig-15.png" width="2549" height="1412" style="width:min(100%,749px)" alt="笔记标出的操作步骤，依次选择评价工具、上传文件、设置数据选项并生成图形" loading="lazy"></a></figure>
+<figure><a href="/assets/reading-notes/dmar-note-15/fig-16.png"><img src="/assets/reading-notes/dmar-note-15/fig-16.png" width="2549" height="1412" style="width:min(100%,749px)" alt="交通灯图的配色、点大小、文字大小与下载设置" loading="lazy"></a></figure>
+<figure><a href="/assets/reading-notes/dmar-note-15/fig-17.png"><img src="/assets/reading-notes/dmar-note-15/fig-17.png" width="2549" height="1412" style="width:min(100%,749px)" alt="汇总图的配色和下载选项" loading="lazy"></a></figure>
+<p>网站：<a href="https://mcguinlu.shinyapps.io/robvis/">robvis</a></p>
+<h2 id="notes">原书推荐引用<a class="anchor" href="#notes" aria-label="链接到 原书推荐引用"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<section class="chapter-notes" role="doc-endnotes" aria-label="原书推荐引用">
+<p><a href="https://doing-meta.guide/citing-this-guide-1">原书引用格式</a></p>
+<p lang="en">McGuinness, L. A. (2021). Risk of Bias Plots. In Harrer, M., Cuijpers, P., Furukawa, T.A., &amp; Ebert, D.D., <em>Doing Meta-Analysis with R: A Hands-On Guide</em> (online version). bookdown.org/MathiasHarrer/Doing_Meta_Analysis_in_R/rob-plots.html.</p>
+</section>
+<footer class="page__meta">{% include page__taxonomy.html %}</footer>
+</div>
