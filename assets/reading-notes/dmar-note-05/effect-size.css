@@ -1,0 +1,131 @@
+/* Chapter 3 uses the same reading grid and fonts as Welcome and Preface. */
+body:has(#effects) :is(#main,.masthead__inner-wrap) { max-width:1280px }
+#effects .page__inner-wrap {
+  --ink:#20313e; --muted:#506573; --blue:#176b9c; --teal:#14756e;
+  --rule:#d8e2e5; --tint:#eff6f8; --code:#f2f5f6;
+  grid-template-columns:minmax(0,690px) minmax(215px,1fr);
+  column-gap:clamp(32px,3.5vw,56px);
+}
+html[data-theme=dark] #effects .page__inner-wrap {
+  --ink:#f0f2f3; --muted:#bccad1; --blue:#7ac6f5; --teal:#72d2c3;
+  --rule:#48565c; --tint:#303e45; --code:#233038;
+}
+#effects .dmar-text { line-height:1.78; overflow-wrap:break-word }
+#effects header {
+  display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid var(--rule); padding-bottom:18px; z-index:1;
+}
+#effects h1 { font-weight:600; margin:0 0 5px; font-size:clamp(32px,4vw,44px) }
+#effects .page__date { margin:0; font-size:.9rem }
+#effects header svg { width:min(36%,224px); color:var(--blue) }
+#effects .second { color:var(--teal) }
+#effects blockquote { font:inherit; margin:1.5em 0; padding:0 0 0 1em; border-left:3px solid var(--teal) }
+#effects blockquote p { margin:0 }
+#effects blockquote [lang=en] { color:var(--muted); line-height:1.5; font-size:.94em; margin-top:.32em }
+#effects :is(h2,h3,h4) { font:600 1.17em/1.45 "Fira Sans","Microsoft YaHei","PingFang SC",sans-serif; margin:1.6em 0 .7em }
+#effects h2 { font-size:1.48em; margin-top:1.85em; padding-top:.9em; border-top:1px solid var(--rule) }
+#effects h2:first-of-type { border:0; margin-top:1.1em; padding:0 }
+#effects h4 { font-size:1em }
+#effects :is(h2,h3) span { color:var(--blue); font-weight:500; margin-right:.25em }
+#effects [id] { scroll-margin-top:var(--offset,84px) }
+#effects h3:hover .anchor { opacity:1 }
+#effects strong { font-weight:600 }
+#effects .dmar-text :is(ul,ol) { padding-left:1.4em; margin:0 0 1.2em }
+#effects li::marker { color:var(--blue) }
+#effects dl { display:grid; grid-template-columns:max-content 1fr; gap:.4em 1em; margin:1em 0 }
+#effects dt { font-weight:600; color:var(--teal) }
+#effects dd { margin:0; min-width:0 }
+#effects aside, #effects .equation-key { background:var(--tint); padding:.9em 1.1em; margin:1.3em 0 }
+#effects aside { border-left:3px solid var(--blue) }
+#effects aside :last-child, #effects .equation-key p { margin-bottom:0 }
+#effects aside p:has(+ p) { margin-bottom:.4em }
+#effects .equation-key { text-align:center }
+#effects .equation-key p { font-size:.88em; color:var(--muted); margin-top:.45em }
+#effects .equation-key mjx-container[display] { margin:0; color:var(--blue) }
+
+/* Accessible MathML must not widen right-aligned cells or the ends of lines. */
+#effects mjx-assistive-mml { max-width:1px; max-height:1px }
+#effects mjx-container[display] {
+  overflow-x:auto; padding-block:.35em; margin:1.1em 0;
+  font-size:min(110%, 5.35cqi) !important;
+}
+#effects .wide-equation mjx-container[display] { font-size:min(110%, 4.85cqi) !important }
+#effects table { font:inherit; font-size:.93em; line-height:1.55; font-variant-numeric:tabular-nums; margin:1em 0 1.45em; border:0 }
+#effects thead { background:var(--tint); border:0 }
+#effects :is(th,td) { text-align:right; padding:.55em .8em; border:0; border-bottom:1px solid var(--rule) }
+#effects :is(th,td):first-child { text-align:left }
+#effects th { font-weight:600 }
+#effects tbody th { font-weight:400 }
+#effects figure { display:block; margin:1.5em 0 }
+#effects figure img { display:block; height:auto; border-radius:0; margin:0 }
+#effects figure a { cursor:zoom-in }
+#effects .plots { display:grid; grid-template-columns:1fr 1fr }
+#effects .plots img { aspect-ratio:7/5; object-fit:cover; object-position:left }
+#effects .plots img+img { object-position:right }
+#effects figcaption { margin:.7em 0 0; color:var(--muted); font:inherit; font-size:.86em; text-align:center }
+
+/* Rouge input and console output share the same baseline. */
+#effects code { box-shadow:none }
+#effects code::before, #effects code::after { content:none }
+#effects figure.highlight, #effects .output {
+  padding:.85em 1em; background:var(--code); border:0; border-radius:4px;
+  box-shadow:none; font:400 .875em/1.65 "Roboto Mono",monospace; margin:1em 0;
+}
+#effects figure.highlight::before { content:none }
+#effects pre { margin:0; overflow:auto }
+#effects pre :is(code,samp) { font:inherit; white-space:pre-wrap; overflow-wrap:normal; padding:0; background:none; color:var(--ink) }
+#effects .highlight span { color:inherit }
+#effects .highlight :is(.c,.c1) { color:var(--muted) }
+#effects .highlight :is(.o,.nf,.k) { color:var(--blue) }
+#effects .highlight :is(.m,.mi,.mf,.s) { color:var(--teal) }
+#effects .output { background:none; border-left:2px solid var(--teal); border-radius:0 }
+#effects .highlight + .output { margin-top:-.6em }
+#effects .page__meta { margin:2em 0 0; padding-top:1em; border-top:1px solid var(--rule); font-size:.82em }
+
+/* One set of links serves the sticky sidebar and the mobile disclosure. */
+#effects #toc {
+  grid-area:1/2/3/3; max-width:240px; max-height:calc(100dvh - var(--offset,84px) - 20px);
+  overflow:auto; scrollbar-width:thin;
+}
+#effects summary { font-weight:600; cursor:pointer; margin:0 0 .6em; padding:.3em }
+#effects #toc li { margin:0 }
+#effects #toc a { display:flex; padding:4px 6px; color:var(--muted); border-left:2px solid transparent }
+#effects #toc a span { flex:none; min-width:2em; font-variant-numeric:tabular-nums }
+#effects #markdown-toc > li > a { margin-top:5px; font-weight:600; color:var(--ink) }
+#effects #toc li ul { margin-left:10px }
+#effects #toc a:is(.active,:hover,:focus-visible) { color:var(--blue); background:var(--tint); border-color:currentColor; text-decoration:none }
+@container (max-width:520px) {
+  #effects header text { font-size:21px }
+  #effects .plots { grid-template-columns:1fr; gap:.8em }
+  #effects :is(th,td) { padding:.55em .32em }
+  #effects table { font-size:.86em }
+  #effects figure.highlight, #effects .output { padding:.8em; font-size:clamp(12.5px,4.3cqi,13px) }
+  #effects .equation-key { padding-inline:.45em }
+}
+@media (max-width:767.98px) {
+  #effects .page__inner-wrap { grid-template-columns:minmax(0,1fr) }
+  #effects header { padding-bottom:12px }
+  #effects header svg { width:38% }
+  #effects #toc {
+    grid-area:auto; display:block; position:static; max-width:none; max-height:none;
+    margin:0; padding-block:6px; box-shadow:none; border-bottom:1px solid var(--rule); z-index:1;
+  }
+  #effects summary { color:var(--blue); margin:0; padding:8px 0 }
+  #effects #toc a { padding:8px; font-size:15px }
+  #effects h2 { font-size:1.35em }
+  #effects .page__date { font-size:.82rem }
+  #effects .dmar-text dl { gap:.55em .8em }
+  #effects dd { text-wrap:pretty }
+}
+/* Leave room for the menu button before the site script measures its links. */
+body:has(#effects) #site-nav { padding-right:3rem }
+body:has(#effects) #site-nav .visible-links li:first-child a { white-space:nowrap }
+@media (max-width:410px) {
+  body:has(#effects) #site-nav .masthead__menu-item--lg { padding-right:0 }
+  body:has(#effects) #site-nav .visible-links li:first-child a { margin-right:6px; font-size:min(1rem,4.1vw) }
+  body:has(#effects) #site-nav #theme-toggle a { margin-inline:5px; transform:none }
+}
+@media print {
+  #effects #toc { display:none }
+  #effects :is(table,pre,figure,mjx-container) { break-inside:avoid }
+}
