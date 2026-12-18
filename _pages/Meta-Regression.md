@@ -53,14 +53,14 @@ layout: dmar-chapter
 </nav>
 
 <div class="dmar-text" itemprop="text" markdown="0">
-<blockquote id="sec-8"><p id="8-元回归">本页为 Mathias Harrer、Pim Cuijpers、Toshi A. Furukawa 和 David D. Ebert 所著 <em>Doing Meta-Analysis with R</em> 第 8 章 <a href="https://doing-meta.guide/metareg.html" lang="en">Meta-Regression</a> 的非官方中文翻译。</p></blockquote>
+<blockquote id="sec-8"><p id="8-元回归">原书第 8 章 · <a href="https://doing-meta.guide/metareg.html" lang="en">Meta-Regression</a></p></blockquote>
 <figure><a href="/assets/reading-notes/dmar-note-08/airplanes.jpg"><img src="/assets/reading-notes/dmar-note-08/airplanes.jpg" width="3342" height="1338" style="width:min(100%,749px)" alt="第 8 章题图，空中的飞机"></a></figure>
 <p>上一章中，我们为Meta分析的“工具箱”增添了一种新方法——亚组分析。我们已经了解到，亚组分析把关注的重点从寻找一个总体效应转向探究数据中的异质性模式及其成因。</p>
-<p>我们还提到，亚组分析是<strong>Meta回归</strong>的一种特殊形式。你很可能早就听说过“回归”这个术语。回归分析是最常见的统计方法之一，广泛应用于各个学科。最简单的回归模型尝试用某个变量 \(x\) 的值来预测另一个变量 \(y\) 的值。回归模型通常基于个体或样本层面的数据，对每个个体或样本都测量了 \(x\) 和 \(y\) 的值。</p>
+<p>我们还提到，亚组分析是<strong>Meta回归</strong>（meta-regression）的一种特殊形式。你很可能早就听说过“回归”这个术语。回归分析是最常见的统计方法之一，广泛应用于各个学科。最简单的回归模型尝试用某个变量 \(x\) 的值来预测另一个变量 \(y\) 的值。回归模型通常基于个体或样本层面的数据，对每个个体或样本都测量了 \(x\) 和 \(y\) 的值。</p>
 <p>在Meta回归中，我们将这一思路应用于<strong>整项研究</strong>。变量 \(x\) 表示研究特征，例如研究开展的年份。Meta回归模型根据这些信息预测 \(y\)，即该研究的效应量。不过，将效应量作为被预测变量，会使问题稍微复杂一些。</p>
 <p>在第 <a href="https://doing-meta.guide/effects#what-is-es">3.1</a> 节中，我们已经了解到，观测效应量 \(\hat\theta\) 作为研究真实效应的估计量，其<strong>精确度</strong>取决于标准误。在“常规”Meta分析中，我们通过赋予各项研究不同的权重来考虑这一点。在Meta回归中，我们同样要确保模型更加重视抽样误差较小的研究，因为我们可以假定这些研究的估计值更接近“真实值”。</p>
-<p>为此，Meta回归假定一个<strong>混合效应模型</strong>。该模型考虑到，抽样误差和研究间异质性会使各项研究的观测效应偏离真实总体效应。更重要的是，它还使用一个或多个变量 \(x\) 来预测真实效应量之间的差异。上一章已经提到，亚组分析同样基于混合效应模型。本章将进一步讨论亚组分析与Meta回归为何有着如此密切的内在联系。</p>
-<p>尽管Meta回归有其自身的局限，但它可以成为Meta分析中非常有力的工具，而且用途十分广泛。例如，<strong>多元Meta回归</strong>允许我们同时纳入多个预测变量及其交互作用。因此，本章后半部分还将介绍多元Meta回归，以及如何使用 <em>R</em> 开展这类分析。</p>
+<p>为此，Meta回归假定一个<strong>混合效应模型</strong>（mixed-effects model）。该模型考虑到，抽样误差和研究间异质性会使各项研究的观测效应偏离真实总体效应。更重要的是，它还使用一个或多个变量 \(x\) 来预测真实效应量之间的差异。上一章已经提到，亚组分析同样基于混合效应模型。本章将进一步讨论亚组分析与Meta回归为何有着如此密切的内在联系。</p>
+<p>尽管Meta回归有其自身的局限，但它可以成为Meta分析中非常有力的工具，而且用途十分广泛。例如，<strong>多元Meta回归</strong>（multiple meta-regression）允许我们同时纳入多个预测变量及其交互作用。因此，本章后半部分还将介绍多元Meta回归，以及如何使用 <em>R</em> 开展这类分析。</p>
 
 <h2 id="the-metareg-model"><span id="81-元回归模型"></span><span id="sec-81"></span><span class="section-number">8.1</span> Meta回归模型<a class="anchor" href="#the-metareg-model" aria-label="链接到 8.1 Meta回归模型"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
 <p>过去，你可能已经用原始研究数据做过回归分析，其中的分析单位是参与者。在Meta分析中，我们通常无法获得每位参与者的个体数据，只能使用汇总结果。因此，Meta回归必须使用<strong>研究层面</strong>的预测变量。</p>
@@ -80,11 +80,11 @@ layout: dmar-chapter
 <p>由于上述方程既包含<strong>固定</strong>效应（系数 \(\beta\)），也包含<strong>随机</strong>效应（\(\zeta_k\)），Meta回归所用的模型通常称为<strong>混合效应模型</strong>。从概念上看，它与我们在第 <a href="https://doing-meta.guide/subgroup#comparing-the-subgroup-effects">7.1.2</a> 节解释亚组分析原理时介绍的混合效应模型完全相同。</p>
 
 <h3 id="meta-regression-with-a-categorical-predictor"><span id="811-带分类预测变量的元回归"></span><span id="sec-811"></span><span class="section-number">8.1.1</span> 使用分类预测变量的Meta回归<a class="anchor" href="#meta-regression-with-a-categorical-predictor" aria-label="链接到 8.1.1 使用分类预测变量的Meta回归"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
-<p>正如前面所说，亚组分析就是使用分类预测变量的Meta回归。这类分类变量可以通过<strong>哑变量编码</strong>纳入模型，下面给出一个例子。</p>
+<p>正如前面所说，亚组分析就是使用分类预测变量的Meta回归。这类分类变量可以通过<strong>哑变量编码</strong>（dummy-coding）纳入模型，下面给出一个例子。</p>
 <div class="formula" id="eq:mr3">\[
   D_g=\begin{cases}
-    0: &amp; \text{Subgroup A}\\
-    1: &amp; \text{Subgroup B.}
+    0: &amp; \text{亚组 A}\\
+    1: &amp; \text{亚组 B}
   \end{cases}
   \tag{8.3}
 \]</div>
@@ -108,7 +108,7 @@ layout: dmar-chapter
 <p>由此可见，亚组分析与普通回归的原理相同，都使用某个变量 \(x\) 来预测 \(y\) 的值，也就是本例中研究的效应量。特殊之处在于，\(\beta x_k\) 不连续变化。我们根据研究是否属于某个亚组，决定是否在预测值上加一个固定值。这个固定值 \(\beta\) 就是两个亚组之间效应量差异的估计值。</p>
 
 <h3 id="metareg-continuous"><span id="812-带连续预测变量的元回归"></span><span id="sec-812"></span><span class="section-number">8.1.2</span> 使用连续预测变量的Meta回归<a class="anchor" href="#metareg-continuous" aria-label="链接到 8.1.2 使用连续预测变量的Meta回归"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
-<p>不过，人们谈到“Meta回归”时，通常想到的是使用<strong>连续</strong>变量作为预测变量的模型。这就回到了公式 8.2 所示的一般Meta回归公式。这里仍然使用前面讨论过的回归项，但它们的作用略有不同。\(\theta\) 仍表示截距，此时它代表 \(x = 0\) 时的预测效应量。</p>
+<p>不过，人们谈到“Meta回归”时，通常想到的是使用<strong>连续</strong>变量作为预测变量的模型。这就回到了公式 <a href="#eq:mr2">(8.2)</a> 所示的一般Meta回归公式。这里仍然使用前面讨论过的回归项，但它们的作用略有不同。\(\theta\) 仍表示截距，此时它代表 \(x = 0\) 时的预测效应量。</p>
 <p>我们在截距上再加上 \(\beta x_k\) 项。这一项体现了<strong>回归斜率</strong>。连续变量 \(x\) 与<strong>回归权重</strong> \(\beta\) 相乘，使预测效应随协变量取值的不同而降低或升高。</p>
 <p>Meta回归模型的目标是找到合适的 \(\theta\) 和 \(\beta\) 值，使各项研究的<strong>预测</strong>效应量与<strong>真实</strong>效应量之间的差异最小（见图 <a href="#fig:subgroups3">8.2</a>）。</p>
 <figure id="fig:subgroups3"><a href="/assets/reading-notes/dmar-note-08/subgroups3_sep.png"><img src="/assets/reading-notes/dmar-note-08/subgroups3_sep.png" width="1060" height="771" style="width:min(100%,524px)" alt="四项研究的真实效应、观测效应与回归线" loading="lazy"></a><figcaption>图 8.2　使用连续预测变量、包含四项研究的Meta回归。</figcaption></figure>
@@ -119,7 +119,7 @@ layout: dmar-chapter
 
 <h3 id="metareg-model-fit"><span id="813-模型拟合的评估"></span><span id="sec-813"></span><span class="section-number">8.1.3</span> 评估模型拟合<a class="anchor" href="#metareg-model-fit" aria-label="链接到 8.1.3 评估模型拟合"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
 <p>Meta回归模型的一个重要特点是，它可以被视为我们用于合并效应量的“常规”随机效应模型的扩展。随机效应模型其实就是一个<strong>不含斜率项</strong>的Meta回归模型。由于没有斜率，随机效应模型对每项研究的预测值都<strong>相同</strong>，即合并效应量 \(\mu\) 的估计值。这个值等于截距。</p>
-<p>因此，Meta回归计算的第一步与随机效应Meta分析非常相似。我们先估计研究间异质性 \(\tau^2\)，采用第 <a href="https://doing-meta.guide/pooling-es#tau-estimators">4.1.2.1</a> 节介绍的方法之一（如DerSimonian-Laird法或REML法），再估计固定权重 \(\theta\) 和 \(\beta\)。普通线性回归模型使用<strong>普通最小二乘法</strong>（OLS）寻找与数据拟合最佳的回归线。Meta回归则使用一种称为<strong>加权最小二乘法</strong>（WLS）的修正方法，确保标准误较小的研究获得较高权重。</p>
+<p>因此，Meta回归计算的第一步与随机效应Meta分析非常相似。我们先估计研究间异质性 \(\tau^2\)，采用第 <a href="https://doing-meta.guide/pooling-es#tau-estimators">4.1.2.1</a> 节介绍的方法之一（如DerSimonian-Laird法或REML法），再估计固定权重 \(\theta\) 和 \(\beta\)。普通线性回归模型使用<strong>普通最小二乘法</strong>（ordinary least squares, OLS）寻找与数据拟合最佳的回归线。Meta回归则使用一种称为<strong>加权最小二乘法</strong>（weighted least squares, WLS）的修正方法，确保标准误较小的研究获得较高权重。</p>
 <p>找到最优解后，我们就可以检查新加入的回归项能否解释效应量的部分异质性。如果Meta回归模型与数据拟合良好，真实效应量偏离回归线的程度应该小于其偏离合并效应 \(\hat\mu\) 的程度。在这种情况下，预测变量 \(x\) 就<strong>解释</strong>了Meta分析中的部分异质性方差。</p>
 <figure><a href="/assets/reading-notes/dmar-note-08/rem_mem_sep.png"><img src="/assets/reading-notes/dmar-note-08/rem_mem_sep.png" width="1060" height="435" style="width:min(100%,749px)" alt="随机效应模型与混合效应模型中异质性的比较" loading="lazy"></a></figure>
 <p>因此，我们可以根据Meta回归模型解释了多少异质性方差来评估模型的拟合程度。混合效应模型中纳入的预测变量应尽量减小<strong>残余</strong>异质性方差，即未解释的异质性方差，记作 \(\tau^2_{\text{unexplained}}\)。</p>
@@ -195,7 +195,7 @@ m.gen.reg
 <p>最后一部分更详细地给出了回归系数的估计结果。第一行是截距（<code>intrcpt</code>）的结果，它表示预测变量发表年份为零时的期望效应量（本例为 Hedges’ \(g\)）。在本例中，这种情境多少有些牵强，因为它表示一项在公元 0 年开展的研究的预测效应为 \(\hat{g}=\) -36.15。这再次提醒我们，好的统计模型无须完美再现现实，只要<strong>有用</strong>就好。</p>
 <p>我们主要关注第二行的系数。模型估计的 <code>year</code> 回归权重为 0.01。这意味着发表年份每增加一年，研究的效应量 \(g\) 预计增加 0.01。因此，可以说在本例中，发表年份越晚，研究的效应量越大。该回归系数的 95% 置信区间为 0.005 至 0.031，表明这一效应具有统计学显著性。</p>
 <p>值得注意的是，输出还给出了每个回归系数对应的 \(t\) 统计量（<code>tval</code>）。这说明模型使用了Knapp-Hartung法来计算置信区间和 \(p\) 值。由于最初的Meta分析模型也使用了这一校正，<code>metareg</code> 在此处自动沿用了该方法。否则，输出中就会提供 \(z\) 值和Wald型置信区间。</p>
-<p><strong>{meta}</strong> 包提供的 <code>bubble</code> 函数可以将Meta回归结果可视化。该函数生成一幅<strong>气泡图</strong>，展示估计得到的回归斜率和每项研究的效应量。气泡大小表示研究权重，气泡越大，研究权重越高。</p>
+<p><strong>{meta}</strong> 包提供的 <code>bubble</code> 函数可以将Meta回归结果可视化。该函数生成一幅<strong>气泡图</strong>（bubble plot），展示估计得到的回归斜率和每项研究的效应量。气泡大小表示研究权重，气泡越大，研究权重越高。</p>
 <p>要绘制气泡图，只需将Meta回归对象传入 <code>bubble</code> 函数。由于我们还希望显示研究标签，因此将 <code>studlab</code> 设为 <code>TRUE</code>。</p>
 <div class="r-example">
 {% highlight r %}
@@ -231,10 +231,10 @@ metareg(m.gen, RiskOfBias)
 <h2 id="multiple-metareg"><span id="83-多元元回归"></span><span id="sec-83"></span><span class="section-number">8.3</span> 多元Meta回归<a class="anchor" href="#multiple-metareg" aria-label="链接到 8.3 多元Meta回归"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
 <p>此前，我们只考虑了在Meta回归模型中使用<strong>一个</strong>预测变量 \(\beta x_k\) 的情形。在前面的示例中，我们检验了研究的效应量是否取决于其发表年份。现在，假设所报告的效应量还取决于刊载该研究的学术期刊的<strong>声誉</strong>。我们推测，在声誉较高的期刊上发表的研究可能会报告更大的效应。这可能是因为声誉卓著的期刊筛选稿件时更严格，主要发表具有“突破性”发现的研究。</p>
 <p>另一方面，也可能是声誉良好的期刊通常发表<strong>质量更高</strong>的研究。也许与更大效应量相关的仅仅是更高的研究质量。因此，要检验期刊声誉是否确实与更大的效应相关，就必须排除研究质量的<strong>混杂</strong>作用，因为声誉较高的期刊更可能发表高质量证据。也就是说，在考察期刊声誉与效应量之间的关系时，必须<strong>控制</strong>研究质量。</p>
-<p>我们可以用<strong>多元Meta回归</strong>来回答这个问题和许多其他研究问题。多元Meta回归同时使用多个预测变量来解释效应的变异。为此，我们需要对前面的Meta回归公式（见公式 8.2）作如下修改。</p>
+<p>我们可以用<strong>多元Meta回归</strong>来回答这个问题和许多其他研究问题。多元Meta回归同时使用多个预测变量来解释效应的变异。为此，我们需要对前面的Meta回归公式（见公式 <a href="#eq:mr2">(8.2)</a>）作如下修改。</p>
 <div class="formula" id="eq:mr10">\[
 \hat \theta_k = \theta + \beta_1x_{1k} + ... + \beta_nx_{nk} + \epsilon_k + \zeta_k
-\tag{8.10}
+\tag{8.9}
 \]</div>
 <p>该公式表明，可以在Meta回归模型中再添加 \(n-1\) 个预测变量 \(x\)，从而将其转化为多元Meta回归。公式中的三个点表示，理论上可以加入任意数量的预测变量。然而，实际情况通常更为复杂。下文将讨论多元Meta回归中的若干重要陷阱，以及如何构建稳健且可信的模型。在此之前，我们先来看看多元Meta回归的另一项重要特征，即<strong>交互作用</strong>。</p>
 
@@ -243,16 +243,16 @@ metareg(m.gen, RiskOfBias)
 <p>假设我们希望对研究的发表年份（\(x_1\)）和研究质量（\(x_2\)）这两个预测变量与效应量的关联进行建模。研究质量的编码如下。</p>
 <div class="formula" id="eq:mr11">\[
   x_2=\begin{cases}
-    0: &amp; \text{low}\\
-    1: &amp; \text{moderate}\\
-    2: &amp; \text{high.}
+    0: &amp; \text{低}\\
+    1: &amp; \text{中等}\\
+    2: &amp; \text{高}
   \end{cases}
-  \tag{8.11}
+  \tag{8.10}
 \]</div>
 <p>如果假定发表年份与研究质量之间不存在交互作用，就可以分别为 \(x_1\) 和 \(x_2\) 赋予回归权重 \(\beta\)，再将两个加权项<strong>相加</strong>，得到如下Meta回归模型。</p>
 <div class="formula" id="eq:mr12">\[
 \hat \theta_k = \theta + \beta_1x_{1k} + \beta_2x_{2k} + \epsilon_k + \zeta_k
-\tag{8.12}
+\tag{8.11}
 \]</div>
 <p>但如果 \(x_1\) 与 \(x_2\) 之间的关系更加复杂，会怎样呢？与前面的示例一样，研究发表得越晚，效应可能越大。但并非所有研究都遵循这一趋势。也许这种增长在高质量研究中最为明显，而低质量研究的结果随时间推移基本保持不变。效应量（\(\hat\theta_k\)）、发表年份（\(x_1\)）与研究质量（\(x_2\)）之间的这种假定关系可以用下图表示。</p>
 <figure><a href="/assets/reading-notes/dmar-note-08/metareg2_col_sep.png"><img src="/assets/reading-notes/dmar-note-08/metareg2_col_sep.png" width="1060" height="627" style="width:min(100%,449px)" alt="不同研究质量下发表年份与效应量的关系" loading="lazy"></a></figure>
@@ -261,7 +261,7 @@ metareg(m.gen, RiskOfBias)
 <p>要通过Meta回归评估交互作用，需要在模型中加入一个<strong>交互项</strong>。在本例中，我们引入第三个回归权重 \(\beta_3\)，用它来衡量我们想要检验的交互作用 \(x_{1k}x_{2k}\)。由此得到以下公式。</p>
 <div class="formula" id="eq:mr13">\[
 \hat \theta_k = \theta + \beta_1x_{1k} + \beta_2x_{2k} + \beta_3x_{1k}x_{2k}+ \epsilon_k + \zeta_k
-\tag{8.13}
+\tag{8.12}
 \]</div>
 <p>虽然线性多元Meta回归模型仅由这些简单的项构成，但其应用十分广泛。不过，在开始使用 <em>R</em> 拟合多元Meta回归之前，应先了解这类模型的局限与陷阱。</p>
 
@@ -269,7 +269,7 @@ metareg(m.gen, RiskOfBias)
 <p>多元Meta回归在使用得当时非常有用，但也有若干注意事项。有学者认为，研究者在实践中经常误用或误解（多元）Meta回归，导致结果的效度较低<span class="citation">（<a href="https://doing-meta.guide/references#ref-higgins2004controlling">JPT Higgins and Thompson 2004</a>）</span>。拟合多元Meta回归模型时必须牢记一些要点，下面将逐一说明。</p>
 
 <h4 id="overfitting-seeing-a-signal-where-there-is-none"><span id="8321-过拟合在并不存在信号的地方看见信号"></span><span id="sec-8321"></span><span class="section-number">8.3.2.1</span> 过拟合为何会让我们误以为存在信号<a class="anchor" href="#overfitting-seeing-a-signal-where-there-is-none" aria-label="链接到 8.3.2.1 过拟合为何会让我们误以为存在信号"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
-<p>要更好地理解（多元）Meta回归模型的风险，必须先理解<strong>过拟合</strong>的概念。当统计模型与数据拟合得<strong>过于</strong>紧密时，就会发生过拟合。这意味着模型能够很好地预测<strong>当前</strong>数据，却很难准确预测<strong>未来</strong>数据。</p>
+<p>要更好地理解（多元）Meta回归模型的风险，必须先理解<strong>过拟合</strong>（overfitting）的概念。当统计模型与数据拟合得<strong>过于</strong>紧密时，就会发生过拟合。这意味着模型能够很好地预测<strong>当前</strong>数据，却很难准确预测<strong>未来</strong>数据。</p>
 <p>当模型把数据中实际源于随机噪声的某些变异误当成真实“信号”时，就会出现这种情况<span class="citation">（<a href="https://doing-meta.guide/references#ref-iniesta2016machine">Iniesta, Stahl, and McGuffin 2016</a>）</span>。这样一来，模型就会产生<strong>假阳性</strong>结果，识别出实际并不存在的关系。</p>
 <figure id="fig:overfitting"><a href="/assets/reading-notes/dmar-note-08/overfitting_col_sep.png"><img src="/assets/reading-notes/dmar-note-08/overfitting_col_sep.png" width="1060" height="495" style="width:min(100%,599px)" alt="过拟合与稳健拟合模型对新数据的预测" loading="lazy"></a><figcaption>图 8.3　过拟合模型与稳健拟合模型的预测结果对比。</figcaption></figure>
 <p>回归分析采用普通最小二乘法或最大似然估计等<strong>优化</strong>技术来拟合模型。正如前文所述，Meta回归也不例外，它使用普通最小二乘法的加权形式（见第 <a href="#metareg-model-fit">8.1.3</a> 节）。</p>
@@ -282,15 +282,15 @@ metareg(m.gen, RiskOfBias)
 </ol>
 <p>为避免构建Meta回归模型时假阳性率过高，研究者提出了以下建议。</p>
 <ul>
-  <li>尽量减少所考察的预测变量数量。在多元Meta回归中，这体现为<strong>简约性</strong>原则。评估Meta回归模型的拟合时，应优先选择用<strong>较少</strong>的预测变量就能获得<strong>良好</strong>拟合的模型。Akaike信息准则和贝叶斯信息准则等指标可以帮助做出这类判断。后面的实操示例将展示如何解释这些指标。</li>
+  <li>尽量减少所考察的预测变量数量。在多元Meta回归中，这体现为<strong>简约性</strong>（parsimony）原则。评估Meta回归模型的拟合时，应优先选择用<strong>较少</strong>的预测变量就能获得<strong>良好</strong>拟合的模型。Akaike信息准则和贝叶斯信息准则等指标可以帮助做出这类判断。后面的实操示例将展示如何解释这些指标。</li>
   <li>预测变量的选择应基于我们希望在Meta分析中回答的、预先界定且具有科学意义的问题。关键是要在分析计划（见第 <a href="https://doing-meta.guide/intro#analysis-plan">1.4.2</a> 节）中事先说明Meta回归模型将纳入哪些预测变量或预测变量组合。即使最终决定进行一项分析计划中未提及的Meta回归，也并非不可接受。不过，应当在Meta分析报告中如实说明，我们是在查看数据<strong>之后</strong>才决定拟合该模型的。</li>
   <li>当研究数量较少时（这种情况很常见），若要检验某个预测变量的作用是否具有统计学显著性，应使用Knapp-Hartung校正，以获得更稳健的估计。</li>
 
-  <li>可以使用<strong>置换</strong>评估模型在重抽样数据中的稳健性。后文将详细介绍该方法。</li>
+  <li>可以使用<strong>置换</strong>（permutation）评估模型在重抽样数据中的稳健性。后文将详细介绍该方法。</li>
 </ul>
 
 <h4 id="multi-collinearity"><span id="8322-多重共线性"></span><span id="sec-8322"></span><span class="section-number">8.3.2.2</span> 多重共线性<a class="anchor" href="#multi-collinearity" aria-label="链接到 8.3.2.2 多重共线性"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
-<p><strong>多重共线性</strong>是指，利用回归模型中的某个预测变量，可以相当准确地预测模型中的一个或多个其他预测变量<span class="citation">（<a href="https://doing-meta.guide/references#ref-mansfiled1982detecting">Mansfield and Helms 1982</a>）</span>。这通常意味着模型中有两个或多个高度相关的自变量。</p>
+<p><strong>多重共线性</strong>（multi-collinearity）是指，利用回归模型中的某个预测变量，可以相当准确地预测模型中的一个或多个其他预测变量<span class="citation">（<a href="https://doing-meta.guide/references#ref-mansfiled1982detecting">Mansfield and Helms 1982</a>）</span>。这通常意味着模型中有两个或多个高度相关的自变量。</p>
 <p>多重共线性的多数危害都与过拟合有关。高度共线性可能导致预测变量系数的估计值 \(\hat\beta\) 表现不稳定，数据稍有变动，估计值就可能大幅变化。它还会限制模型能够解释的方差大小，在本例中即 \(R^2_*\)。</p>
 <p>多重共线性在Meta回归中很常见<span class="citation">（<a href="https://doing-meta.guide/references#ref-berlin1994advantages">Berlin and Antman 1994</a>）</span>。虽然多元回归可以处理程度较低的共线性，但仍应检查高度相关的预测变量，并在必要时加以控制。目前还没有统一的标准，能明确判定是否存在多重共线性。</p>
 <p>一种粗略但通常有效的方法，是在拟合模型之前检查预测变量之间是否存在很高的相关性（即 \(r \geq\) 0.8）。随后可用两种方法减轻多重共线性。（1）删除其中一个信息几乎重复的预测变量。（2）尝试将这些预测变量合并为一个变量。</p>
@@ -298,12 +298,12 @@ metareg(m.gen, RiskOfBias)
 <h4 id="model-fitting-approaches"><span id="8323-模型拟合方法"></span><span id="sec-8323"></span><span class="section-number">8.3.2.3</span> 模型拟合方法<a class="anchor" href="#model-fitting-approaches" aria-label="链接到 8.3.2.3 模型拟合方法"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
 <p>构建多元Meta回归模型时，可以采用不同方法选择和纳入预测变量。下面介绍最重要的几种方法及其优缺点。</p>
 <ul>
-  <li><strong>强制进入法</strong>。强制进入法将所有相关预测变量同时纳入回归模型。对 <em>R</em> 中的大多数函数而言，这是默认设置。虽然通常推荐使用这种方法，但仍应依据理论事先确定要纳入哪些预测变量。</li>
-  <li><strong>层次法</strong>。层次多元回归是指根据明确的科学依据，分步将预测变量纳入回归模型。首先，按照重要性顺序，只纳入既往研究中已发现与效应量差异相关的预测变量。随后再加入新的预测变量，探索这些变量能否解释已知预测变量尚未捕捉到的异质性。</li>
+  <li><strong>强制进入法</strong>（Forced entry）。强制进入法将所有相关预测变量同时纳入回归模型。对 <em>R</em> 中的大多数函数而言，这是默认设置。虽然通常推荐使用这种方法，但仍应依据理论事先确定要纳入哪些预测变量。</li>
+  <li><strong>层次法</strong>（Hierarchical）。层次多元回归（hierarchical multiple regression）是指根据明确的科学依据，分步将预测变量纳入回归模型。首先，按照重要性顺序，只纳入既往研究中已发现与效应量差异相关的预测变量。随后再加入新的预测变量，探索这些变量能否解释已知预测变量尚未捕捉到的异质性。</li>
 
-  <li><strong>逐步法</strong>。逐步进入是指将变量或预测变量逐一加入模型。乍看之下，这与层次回归很相似，但二者存在关键区别。逐步回归根据<strong>统计准则</strong>选择预测变量。在称为<strong>前向选择</strong>的过程中，首先选用能解释数据中最多变异的变量作为预测变量。然后对剩余变量重复这一过程，每次选择能解释最多剩余变异的变量。另一种过程称为<strong>后向选择</strong>，先将所有变量作为预测变量纳入模型，再依据预先设定的统计准则依次删除。大量文献不建议使用逐步法<span class="citation">（<a href="https://doing-meta.guide/references#ref-chatfield1995model">Chatfield 1995</a>，<a href="https://doing-meta.guide/references#ref-whittingham2006we">Whittingham et al. 2006</a>）</span>。回顾前面介绍的多元回归常见陷阱便可看出，这些方法很容易产生过拟合模型和虚假发现。尽管如此，逐步法在实践中仍被频繁使用，因此有必要了解这些方法。如果确实使用逐步法，建议主要将其用于探索性目的，并牢记该过程的局限。</li>
+  <li><strong>逐步法</strong>（Step-wise）。逐步进入（step-wise entry）是指将变量或预测变量逐一加入模型。乍看之下，这与层次回归很相似，但二者存在关键区别。逐步回归根据<strong>统计准则</strong>选择预测变量。在称为<strong>前向选择</strong>（forward selection）的过程中，首先选用能解释数据中最多变异的变量作为预测变量。然后对剩余变量重复这一过程，每次选择能解释最多剩余变异的变量。另一种过程称为<strong>后向选择</strong>（backward selection），先将所有变量作为预测变量纳入模型，再依据预先设定的统计准则依次删除。大量文献不建议使用逐步法<span class="citation">（<a href="https://doing-meta.guide/references#ref-chatfield1995model">Chatfield 1995</a>，<a href="https://doing-meta.guide/references#ref-whittingham2006we">Whittingham et al. 2006</a>）</span>。回顾前面介绍的多元回归常见陷阱便可看出，这些方法很容易产生过拟合模型和虚假发现。尽管如此，逐步法在实践中仍被频繁使用，因此有必要了解这些方法。如果确实使用逐步法，建议主要将其用于探索性目的，并牢记该过程的局限。</li>
 
-  <li><strong>多模型推断</strong>。逐步法试图逐步构建一个能解释最多方差的“最佳”模型。多模型推断的做法不同，它对<strong>所有</strong>可能的预测变量组合分别建模。这意味着我们要建立多个不同的Meta回归模型，再逐一评估，从而全面考察各种预测变量组合及其表现。我们常常发现，许多不同的模型设定都能获得良好拟合。随后，可以汇总各预测变量在包含它的模型中的系数估计，以判断这些变量的总体重要性。</li>
+  <li><strong>多模型推断</strong>（Multi-model inference）。逐步法试图逐步构建一个能解释最多方差的“最佳”模型。多模型推断的做法不同，它对<strong>所有</strong>可能的预测变量组合分别建模。这意味着我们要建立多个不同的Meta回归模型，再逐一评估，从而全面考察各种预测变量组合及其表现。我们常常发现，许多不同的模型设定都能获得良好拟合。随后，可以汇总各预测变量在包含它的模型中的系数估计，以判断这些变量的总体重要性。</li>
 </ul>
 
 <h3 id="multiple-metareg-R"><span id="833-在-r-中进行多元元回归"></span><span id="sec-833"></span><span class="section-number">8.3.3</span> 在 <em>R</em> 中开展多元Meta回归<a class="anchor" href="#multiple-metareg-R" aria-label="链接到 8.3.3 在 R 中开展多元Meta回归"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
@@ -338,7 +338,7 @@ glimpse(MVRegressionData)
 </div>
 <p>可以看到，数据集中有六个变量。<code>yi</code> 和 <code>sei</code> 列分别存储各项研究的效应量和标准误，与前面使用的 <code>TE</code> 和 <code>seTE</code> 列相对应。这些变量名沿用了 <strong>{metafor}</strong> 的标准记法。<code>yi</code> 表示希望在（Meta）回归中预测的观测效应量 \(y_i\)，<code>sei</code> 则表示 \(SE_i\)，即研究 \(i\) 的标准误。</p>
 <p>其余四个变量是Meta回归使用的预测变量。首先是 <code>reputation</code>，即刊载该研究的期刊经均值中心化后的<strong>影响因子</strong>。影响因子量化期刊文章被引用的频率，我们将其作为期刊声誉的代理指标。</p>
-<p>其余三个变量中，<code>quality</code> 表示研究质量，评分范围为 0 至 10 分。<code>pubyear</code> 表示经过中心化和标准化处理的发表年份。<code>continent</code> 表示研究开展所在的大洲。除 <code>continent</code> 外，这些变量均为连续变量。后者是分类变量，有欧洲和北美洲两个水平。</p>
+<p>其余三个变量中，<code>quality</code> 表示研究质量，评分范围为 0 至 10 分。<code>pubyear</code> 表示经过中心化和标准化处理的发表年份。<code>continent</code> 表示研究开展所在的大洲。除 <code>continent</code> 外，这些变量均为连续变量。后者是分类变量，有欧洲（Europe）和北美洲（North America）两个水平。</p>
 
 <h4 id="checking-for-multi-collinearity"><span id="8331-检查多重共线性"></span><span id="sec-8331"></span><span class="section-number">8.3.3.1</span> 检查多重共线性<a class="anchor" href="#checking-for-multi-collinearity" aria-label="链接到 8.3.3.1 检查多重共线性"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
 <p>如前所述，为确保Meta回归系数估计稳健，我们必须检查预测变量之间是否存在多重共线性。要快速查看这些变量之间是否高度相关，可以用以下方法计算所有连续变量的<strong>相关矩阵</strong>。这里使用的是 <code>cor</code> 函数。</p>
@@ -459,7 +459,7 @@ anova(m.qual, m.qual.rep)
 ## Reduced  3 36.98 41.73 37.73 -15.49 19.11 &lt;.0001 88.61  0.06 48.32% </samp></pre>
 </div>
 <p>该函数执行模型检验，并提供若干统计量，用于评估 <code>m.qual.rep</code> 的拟合是否优于 <code>m.qual</code>。这里比较的是完整模型 <code>m.qual.rep</code> 和简化模型，前者同时包含 <code>quality</code> 和 <code>reputation</code>，后者仅包含 <code>quality</code>。</p>
-<p><code>anova</code> 函数执行<strong>似然比检验</strong>，结果显示在 <code>LRT</code> 列中。该检验高度显著（\(\chi^2_1=\) 19.11，\(p&lt;\) 0.001），说明完整模型的拟合确实更好。</p>
+<p><code>anova</code> 函数执行<strong>似然比检验</strong>（likelihood ratio test），结果显示在 <code>LRT</code> 列中。该检验高度显著（\(\chi^2_1=\) 19.11，\(p&lt;\) 0.001），说明完整模型的拟合确实更好。</p>
 <p><code>AICc</code> 列报告了另一个重要统计量，即经过小样本校正的Akaike信息准则（AIC）。如前所述，AICc会对包含更多预测变量的复杂模型施加惩罚，以避免过拟合。</p>
 <p>需要注意，AIC值越低，模型表现越好。输出显示，尽管完整模型包含更多参数，其AIC值（AICc = 21.15）仍优于简化模型（AICc = 37.73）。这些结果共同表明，多元回归模型确实与数据拟合良好。</p>
 
@@ -513,9 +513,9 @@ m.qual.rep.int
 <p>这是因为本例使用的是为演示而模拟的数据。实际研究中，我们几乎不可能解释数据中的全部异质性。如果在真实数据中得到这样的结果，反而应当警惕模型可能出现了过拟合。</p>
 
 <h4 id="permutation-test"><span id="8334-置换检验"></span><span id="sec-8334"></span><span class="section-number">8.3.3.4</span> 置换检验<a class="anchor" href="#permutation-test" aria-label="链接到 8.3.3.4 置换检验"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
-<p><strong>置换</strong>是一种数学运算。我们从一个由数字或其他对象组成的集合中逐一取出元素，排成一个序列。如果这些数字原本已有一定顺序，置换就相当于重新排列，也就是<strong>打乱</strong>数据的顺序。</p>
+<p><strong>置换</strong>（permutation）是一种数学运算。我们从一个由数字或其他对象组成的集合中逐一取出元素，排成一个序列。如果这些数字原本已有一定顺序，置换就相当于重新排列，也就是<strong>打乱</strong>数据的顺序。</p>
 <p>例如，假设集合 \(S\) 包含三个数字，即 \(S=\{1,2,3 \}\)。这个集合的一种可能置换是 \((2,1,3)\)，另一种是 \((3,2,1)\)。两种置换结果都包含原来的三个数字，只是排列顺序不同。</p>
-<p>我们还可以利用置换进行<strong>置换检验</strong>，这是一种重抽样方法。概括而言，重抽样方法从同一来源或同一数据生成过程中抽取略有不同的样本，用这些样本来验证统计模型的稳健性<span class="citation">（<a href="https://doing-meta.guide/references#ref-good2013permutation">Good 2013，第 3.1 节</a>）</span>。这样，我们就能更好地判断，模型系数究竟捕捉到了数据背后的真实规律，还是因为模型过拟合而将统计噪声误当成了规律。</p>
+<p>我们还可以利用置换进行<strong>置换检验</strong>（permutation test），这是一种重抽样方法。概括而言，重抽样方法从同一来源或同一数据生成过程中抽取略有不同的样本，用这些样本来验证统计模型的稳健性<span class="citation">（<a href="https://doing-meta.guide/references#ref-good2013permutation">Good 2013，第 3.1 节</a>）</span>。这样，我们就能更好地判断，模型系数究竟捕捉到了数据背后的真实规律，还是因为模型过拟合而将统计噪声误当成了规律。</p>
 <p>使用置换检验时，我们无须另外留出一个“测试”数据集，来评估Meta回归模型对未见过的效应量的预测表现。基于这一点和其他一些原因，有研究建议用置换检验评估Meta回归模型的稳健性<span class="citation">（<a href="https://doing-meta.guide/references#ref-higgins2004controlling">JPT Higgins and Thompson 2004</a>）</span>。</p>
 <p>这里不深入讨论如何对Meta回归模型进行置换检验。关键在于，先对原始数据集进行所有可能的置换，或从中随机选取大量置换，再根据各次置换得到的检验统计量重新计算模型的 \(p\) 值。</p>
 <p>我们关心的是，在所有置换中，检验统计量<strong>大于或等于</strong>原始检验统计量的情况<strong>出现得有多频繁</strong>。例如，在 1000 个置换数据集中，如果有 50 个数据集的检验统计量大于或等于原始值，那么检验的 \(p\) 值就是 \(p\) = 0.05。</p>
@@ -537,7 +537,7 @@ permutest(m.qual.rep)
 ## ---
 ## Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1</samp></pre>
 </div>
-<p>我们再次看到熟悉的输出格式，其中列出了所有预测变量的结果。查看 <code>pval*</code> 列可以看到，期刊声誉这个预测变量的 \(p\) 值从 \(p\) &lt; 0.001 变为 \(p_*\) = 0.001。结果仍具有高度统计学显著性，说明该预测变量的效应较为稳健。</p>
+<p>我们再次看到熟悉的输出格式，其中列出了所有预测变量的结果。查看 <code>pval*</code> 列可以看到，期刊声誉（<code>reputation</code>）这个预测变量的 \(p\) 值从 \(p\) &lt; 0.001 变为 \(p_*\) = 0.001。结果仍具有高度统计学显著性，说明该预测变量的效应较为稳健。</p>
 <p>有研究建议，每次报告Meta回归模型的结果之前都应进行这种置换检验<span class="citation">（<a href="https://doing-meta.guide/references#ref-higgins2004controlling">JPT Higgins and Thompson 2004</a>）</span>。</p>
 <aside class="boximportant">
 <p><strong>小型数据集中的置换检验</strong></p>
@@ -546,7 +546,7 @@ permutest(m.qual.rep)
 </aside>
 
 <h4 id="multimodel-inference"><span id="8335-多模型推断"></span><span id="sec-8335"></span><span class="section-number">8.3.3.5</span> 多模型推断<a class="anchor" href="#multimodel-inference" aria-label="链接到 8.3.3.5 多模型推断"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
-<p>前面提到过，我们还可以尝试为所有可能的预测变量组合分别拟合模型，这一过程称为<strong>多模型推断</strong>。这样既能考察哪种预测变量组合拟合得最好，也能了解总体上哪些预测变量最重要。我们可以用 <code>multimodel.inference</code> 函数进行多模型推断<sup id="fnref36"><a href="#fn36" role="doc-noteref" aria-label="脚注 36">36</a></sup>。</p>
+<p>前面提到过，我们还可以尝试为所有可能的预测变量组合分别拟合模型，这一过程称为<strong>多模型推断</strong>（multi-model inference）。这样既能考察哪种预测变量组合拟合得最好，也能了解总体上哪些预测变量最重要。我们可以用 <code>multimodel.inference</code> 函数进行多模型推断<sup id="fnref36"><a href="#fn36" role="doc-noteref" aria-label="脚注 36">36</a></sup>。</p>
 <aside class="boxdmetar">
 <p><strong>“multimodel.inference”函数</strong></p>
 <p><code>multimodel.inference</code> 函数包含在 <strong>{dmetar}</strong> 包中。在计算机上安装并加载 <strong>{dmetar}</strong> 后，即可使用该函数。如果<strong>尚未</strong>安装 <strong>{dmetar}</strong>，请按以下步骤操作。</p>
@@ -666,7 +666,7 @@ multimodel.inference(TE = "yi",
 <ol start="34">
 <li id="fn34">本例中的发表年份均为虚构，仅用于演示。 <a href="#fnref34" role="doc-backlink" aria-label="返回脚注 34 的引用处">↩</a></li>
 <li id="fn35">实际上，<strong>{meta}</strong> 包的函数在开展Meta回归时，内部也会调用 <strong>{metafor}</strong> 包。 <a href="#fnref35" role="doc-backlink" aria-label="返回脚注 35 的引用处">↩</a></li>
-<li id="fn36">如需进一步了解这个问题，可以参阅 Wolfgang Viechtbauer 为 <strong>{metafor}</strong> 编写的<a href="https://www.metafor-project.org/doku.php/tips:model_selection_with_glmulti_and_mumin">专题文档</a>。 <a href="#fnref36" role="doc-backlink" aria-label="返回脚注 36 的引用处">↩</a></li>
+<li id="fn36">如需进一步了解这个问题，可以参阅 Wolfgang Viechtbauer 为 <strong>{metafor}</strong> 编写的<a href="https://www.metafor-project.org/doku.php/tips:model_selection_with_glmulti_and_mumin">专题文档（vignette）</a>。 <a href="#fnref36" role="doc-backlink" aria-label="返回脚注 36 的引用处">↩</a></li>
 </ol>
 <p><a href="https://doing-meta.guide/citing-this-guide-1">原书推荐引用</a></p>
 <p lang="en">Harrer, M., Cuijpers, P., Furukawa, T. A., &amp; Ebert, D. D. (2021). <em>Doing Meta-Analysis with R: A Hands-On Guide.</em> Boca Raton, FL and London: Chapman &amp; Hall/CRC Press. ISBN 978-0-367-61007-4.</p>

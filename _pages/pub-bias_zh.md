@@ -63,15 +63,15 @@ layout: dmar-chapter
 </nav>
 
 <div class="dmar-text" itemprop="text" markdown="0">
-<blockquote id="sec-9"><p id="9-发表偏倚">本页为 Mathias Harrer、Pim Cuijpers、Toshi A. Furukawa 和 David D. Ebert 所著 <em>Doing Meta-Analysis with R</em> 第 9 章 <a href="https://doing-meta.guide/pub-bias" lang="en">Publication Bias</a> 的非官方中文翻译。</p></blockquote>
+<blockquote id="sec-9"><p id="9-发表偏倚">原书第 9 章 · <a href="https://doing-meta.guide/pub-bias" lang="en">Publication Bias</a></p></blockquote>
 <figure><a href="/assets/reading-notes/dmar-note-09/pub_bias.jpg"><img src="/assets/reading-notes/dmar-note-09/pub_bias.jpg" width="3342" height="1338" style="width:min(100%,749px)" alt="第 9 章题图，水面上下的冰山"></a></figure>
 <p>前几章已经介绍了多种Meta分析方法。我们学会了如何合并效应量，也知道如何评估结果的稳健性、考察异质性的分布模式，以及检验有关效应差异成因的假设。</p>
 <p>这些方法都能帮助我们从Meta分析中得出有效的结论。不过，能否做到这一点，取决于一个我们此前一直没有质疑过的隐含假设。开展Meta分析时，我们通常默认，收集到的数据是<strong>全面的</strong>，至少也对所考察的研究领域<strong>具有代表性</strong>。</p>
 <p>我们在第 <a href="https://doing-meta.guide/intro#study-search">1.4.3</a> 节提到，Meta分析通常力求纳入<strong>所有</strong>可获得的证据，以便用一个效应量恰当地概括整个研究领域。从统计学角度看，分析中遗漏少数研究或许可以接受，但前提是这些研究的遗漏纯属偶然。</p>
 <p>遗憾的是，Meta分析往往无法纳入所有现有证据。更糟的是，我们还有充分理由认为，有些研究的缺失并非“完全随机”。现实世界并不完美，支配科学实践的激励机制和“规则”也同样如此。这意味着，某些系统性偏倚可能决定一项研究最终能否纳入我们的Meta分析。</p>
-<p>药物治疗研究领域多年前的一件往事很好地说明了这个问题。早在20世纪90年代，人们就普遍认为，抗抑郁药物（如<strong>选择性5-羟色胺再摄取抑制剂</strong>，简称 SSRIs）能有效治疗抑郁症。支持这一结论的证据主要来自对已发表药物治疗试验的Meta分析。这些试验比较了抗抑郁药与安慰剂药片的疗效。考虑到抗抑郁药市场规模已达数十亿美元，而且还在稳步增长，弄清抗抑郁药的疗效就显得尤为重要。</p>
+<p>药物治疗研究领域多年前的一件往事很好地说明了这个问题。早在20世纪90年代，人们就普遍认为，抗抑郁药物，如<strong>选择性5-羟色胺再摄取抑制剂</strong>（selective serotonin re-uptake inhibitors, SSRIs），能有效治疗抑郁症。支持这一结论的证据主要来自对已发表药物治疗试验的Meta分析。这些试验比较了抗抑郁药与安慰剂药片的疗效。考虑到抗抑郁药市场规模已达数十亿美元，而且还在稳步增长，弄清抗抑郁药的疗效就显得尤为重要。</p>
 <p>这或许有助于我们理解，为什么 Irving Kirsch 及其同事<span class="citation">（<a href="https://doing-meta.guide/references#ref-kirsch2002emperor">2002</a>）</span> 发表的 <strong>The Emperor’s New Drugs</strong> 一文会引起如此大的震动。文章指出，情况或许并不像人们想象的那样乐观。</p>
-<p>Kirsch 及其同事依据《信息自由法》，获得了此前未发表的抗抑郁药试验数据。这些数据原先由制药公司提交给美国食品药品监督管理局。他们发现，如果把这些未发表的数据也纳入分析，与安慰剂相比，抗抑郁药带来的获益充其量也很小，在临床上几乎可以忽略。Kirsch 及其同事认为，原因在于制药公司只发表结果有利的研究，却将结果“令人失望”的研究搁置不发<span class="citation">（<a href="https://doing-meta.guide/references#ref-kirschemperorbook">Kirsch 2010</a>）</span>。</p>
+<p>Kirsch 及其同事依据《信息自由法》，获得了此前未发表的抗抑郁药试验数据。这些数据原先由制药公司提交给美国食品药品监督管理局（FDA）。他们发现，如果把这些未发表的数据也纳入分析，与安慰剂相比，抗抑郁药带来的获益充其量也很小，在临床上几乎可以忽略。Kirsch 及其同事认为，原因在于制药公司只发表结果有利的研究，却将结果“令人失望”的研究搁置不发<span class="citation">（<a href="https://doing-meta.guide/references#ref-kirschemperorbook">Kirsch 2010</a>）</span>。</p>
 <p>这篇文章随即引发了激烈的争论。时至今日，Kirsch 的主张仍有争议。我们举这个例子无意评判孰是孰非，只想说明研究缺失可能对Meta分析推断的有效性构成威胁。在Meta分析文献中，这类问题通常统称为<strong>发表偏倚</strong>（publication bias）。</p>
 <p>发表偏倚问题提醒我们，Meta分析结果的质量不会高于它所依据的数据的质量。Meta分析方法只能处理手头已有的数据。如果收集到的数据本身已经失真，再好的统计模型也只会重现数据中固有的偏倚。你或许还记得，我们在本书开头讨论“文件抽屉”问题时就提到过这一根本局限（见第 <a href="https://doing-meta.guide/intro#pitfalls">1.3</a> 节）。事实上，人们常把“文件抽屉”问题和“发表偏倚”当作同义词使用。</p>
 <p>发表偏倚及相关问题可能对Meta分析结果产生巨大影响。它们可能使我们高估治疗效果、忽视不良反应，或更加确信那些实际上并不成立的理论。</p>
@@ -89,7 +89,7 @@ layout: dmar-chapter
   <li><strong>语言偏倚</strong>（language bias）　在大多数学科中，研究结果主要以英语发表。用其他语言发表的文献更难被检索到，尤其是当研究者不借助翻译就无法读懂这些文献时。如果以英语发表的研究与以其他语言发表的研究存在系统性差异，就可能引入偏倚。</li>
   <li><strong>结局报告偏倚</strong>（outcome reporting bias）　许多研究，尤其是临床试验，会测量多个感兴趣的结局。有些研究者利用这一点，只报告结果为阳性的结局，舍弃那些不支持假设的结局。这也可能导致偏倚。严格说来，研究已经发表了，但由于作者没有报告不利的结果，我们的Meta分析仍会遗漏这些结果。</li>
 </ul>
-<p>我们可以把上述因未报告而产生的偏倚看作系统性因素，它们使我们更难找到已有的证据。然而，即使能纳入所有相关研究结果，我们的分析结果仍可能存在问题。研究者在分析和报告研究结果时采用的<strong>可疑研究实践</strong>（questionable research practices，QRPs）也可能导致偏倚<span class="citation">（<a href="https://doing-meta.guide/references#ref-simonsohn2020specification">Simonsohn, Simmons, and Nelson 2020</a>）</span>。</p>
+<p>我们可以把上述因未报告而产生的偏倚看作系统性因素，它们使我们更难找到已有的证据。然而，即使能纳入所有相关研究结果，我们的分析结果仍可能存在问题。研究者在分析和报告研究结果时采用的<strong>可疑研究实践</strong>（questionable research practices, QRPs）也可能导致偏倚<span class="citation">（<a href="https://doing-meta.guide/references#ref-simonsohn2020specification">Simonsohn, Simmons, and Nelson 2020</a>）</span>。</p>
 <p>我们在第 <a href="https://doing-meta.guide/intro#pitfalls">1.3</a> 节已经介绍过“研究者自由度”的概念。所谓可疑研究实践，是指研究者滥用这些自由度，把结果“扭转”到自己期望的方向。遗憾的是，哪些做法算作可疑研究实践，目前尚无明确共识。不过，有几个例子经常被人们提及。</p>
 <p>最为人熟知的可疑研究实践之一是 <strong>p-hacking</strong>，即不断调整分析方法，直到结果达到通常采用的显著性阈值 \(p&lt;\) 0.05。研究者可能调整剔除离群值的方式、亚组分析的做法或缺失数据的处理方法。</p>
 <p>另一种可疑研究实践是 <strong>HARKing</strong><span class="citation">（<a href="https://doing-meta.guide/references#ref-kerr1998harking">Kerr 1998</a>）</span>，即<strong>在得知结果后才提出假设</strong>（hypothesizing after the results are known）。一种做法是把探索性分析中的发现说成研究开始时就已提出的假设。例如，研究者可能对同一个数据集进行多种检验，然后围绕所有达到统计学显著性的结果“编造”假设。这种做法有严重缺陷。例如，它会提高研究的错误发现率，从而增加得出虚假结论的风险。另一种做法是舍弃所有未获数据支持的假设，最终可能导致结局报告偏倚。</p>
@@ -123,20 +123,20 @@ layout: dmar-chapter
 <p>我们用下面的代码绘图。</p>
 <div class="r-example">
 {% highlight r %}
-# Load 'meta' package
+# 加载 'meta' 包
 library(meta)
 
-# Produce funnel plot
+# 绘制漏斗图
 meta::funnel(m.gen,
              xlim = c(-0.5, 2),
              studlab = TRUE)
 
-# Add title
+# 添加标题
 title("Funnel Plot (Third Wave Psychotherapies)")
 {% endhighlight %}
 </div>
 <figure><a href="/assets/reading-notes/dmar-note-09/unnamed-chunk-212-1.png"><img src="/assets/reading-notes/dmar-note-09/unnamed-chunk-212-1.png" width="1536" height="1152" style="width:min(100%,637px)" alt="第三波心理治疗研究的漏斗图" loading="lazy"></a></figure>
-<p>如前所述，漏斗图的横轴表示各项研究的效应量（这里用标准化均数差表示），纵轴表示标准误（由下到上从大到小）。为便于解读，图中还画出了理想的漏斗轮廓，表示我们预期各项研究会呈现的分布形态。漏斗中央的垂直线表示平均效应量。由于我们在生成 <code>m.gen</code> 时采用了随机效应模型，漏斗图也采用了随机效应模型的估计值。</p>
+<p>如前所述，漏斗图的横轴表示各项研究的效应量（这里是标准化均数差，SMD），纵轴表示标准误（由下到上从大到小）。为便于解读，图中还画出了理想的漏斗轮廓，表示我们预期各项研究会呈现的分布形态。漏斗中央的垂直线表示平均效应量。由于我们在生成 <code>m.gen</code> 时采用了随机效应模型，漏斗图也采用了随机效应模型的估计值。</p>
 <p>如果不存在小样本研究效应，各项研究对应的点应该大致按图中的漏斗轮廓分布。我们的例子符合这一预期吗？不太符合。虽然标准误较小的研究确实更集中地分布在真实效应估计值附近，但整体来看，分布并不对称。这是因为图的右下角有三项效应量很大的小样本研究，分别来自 Shapiro、Kang 和 Danitz-Orsillo。</p>
 <p>图的左下角却没有与之对应的研究。换句话说，图中缺少效应量很小甚至为负的小样本研究来“平衡”那些效应量很大的研究。另一个令人担忧的细节是，样本中精确度最高的那项研究，即 de Vibe 的研究，似乎也不太符合预期的漏斗形态。它的效应量比预期小得多。</p>
 <p>总的来看，这组数据在漏斗图中呈现出的不对称分布<strong>可能</strong>提示存在发表偏倚。也许那三项小样本研究恰好得到了足够大的效应，因而达到了统计学显著性。还有一些标准误相近的研究，可能因为效应较小、未达到统计学显著性而没能发表。</p>
@@ -144,20 +144,20 @@ title("Funnel Plot (Third Wave Psychotherapies)")
 <p>下面的代码实现了这些步骤。</p>
 <div class="r-example">
 {% highlight r %}
-# Define fill colors for contour
+# 定义轮廓区域填充色
 col.contour = c("gray75", "gray85", "gray95")
 
-# Generate funnel plot (we do not include study labels here)
+# 生成漏斗图（这里不显示研究标签）
 meta::funnel(m.gen, xlim = c(-0.5, 2),
              contour = c(0.9, 0.95, 0.99),
              col.contour = col.contour)
 
-# Add a legend
+# 添加图例
 legend(x = 1.6, y = 0.01,
        legend = c("p < 0.1", "p < 0.05", "p < 0.01"),
        fill = col.contour)
 
-# Add a title
+# 添加标题
 title("Contour-Enhanced Funnel Plot (Third Wave Psychotherapies)")
 {% endhighlight %}
 </div>
@@ -202,7 +202,7 @@ title("Contour-Enhanced Funnel Plot (Third Wave Psychotherapies)")
 <p>接下来，我们用 <code>m.gen</code> 中的数据拟合这个回归模型，看看会得到什么结果。在 <em>R</em> 中，可以从 <code>m.gen</code> 中提取原始数据，计算响应变量 <code>y</code> 和预测变量 <code>x</code>。下面的代码用管道（第 <a href="https://doing-meta.guide/discovering-r#data-transform">2.5.3</a> 节）和 <code>mutate</code> 函数完成这一步。这个函数来自 <strong>{tidyverse}</strong>。随后，我们用线性模型（<strong>l</strong>inear <strong>m</strong>odel）函数 <code>lm</code>，以 \(z\) 分数 <code>y</code> 为响应变量、精确度 <code>x</code> 为预测变量，拟合回归模型。最后，在管道末尾调用 <code>summary</code> 查看结果摘要。</p>
 <div class="r-example">
 {% highlight r %}
-# Load required package
+# 加载所需包
 library(tidyverse)
 
 m.gen$data %>%
@@ -267,17 +267,17 @@ SE^*_{\text{SMD}_{\text{between}}}= \sqrt{\frac{n_1+n_2}{n_1n_2}}
 <p>其中，\(SE^*_{\text{SMD}_{\text{between}}}\) 表示修正后的标准误。我们不妨检验一下，采用修正后的标准误进行 Egger 检验，是否仍会得到相同的结果。在下面的代码中，我们将每项研究各组的样本量加入原始数据集，计算修正后的标准误，再据此重新分析。</p>
 <div class="r-example">
 {% highlight r %}
-# Add experimental (n1) and control group (n2) sample size
+# 添加实验组 (n1) 和对照组 (n2) 样本量
 n1 <- c(62, 72, 44, 135, 103, 71, 69, 68, 95,
         43, 79, 61, 62, 60, 43, 42, 64, 63)
 
 n2 <- c(51, 78, 41, 115, 100, 79, 62, 72, 80,
         44, 72, 67, 59, 54, 41, 51, 66, 55)
 
-# Calculate modified SE
+# 计算修正后的标准误
 ThirdWave$seTE_c <- sqrt((n1+n2)/(n1*n2))
 
-# Re-run 'metagen' with modified SE to get meta-analysis object
+# 用修正后的标准误重新运行 metagen，得到新的 Meta 分析对象
 m.gen.c <- metagen(TE = TE, seTE = seTE_c,
                    studlab = Author, data = ThirdWave, sm = "SMD",
                    fixed = FALSE, random = TRUE,
@@ -289,7 +289,7 @@ m.gen.c <- metagen(TE = TE, seTE = seTE_c,
 </div>
 <div class="r-example">
 {% highlight r %}
-# Egger's test
+# Egger 检验
 metabias(m.gen.c, method = "linreg")
 {% endhighlight %}
 <pre class="output" aria-label="R 输出"><samp>## Review:     Third Wave Psychotherapies
@@ -327,7 +327,7 @@ metabias(m.gen, method.bias = "Pustejovsky")
 \log\psi_k =  \beta_0 + \beta_1\frac{1}{n_k}
 \tag{9.3}
 \]</div>
-<p>式中，\(\log\psi_k\) 可以表示基于二分类结局数据的任一效应量（如比值比）经对数转换后的值，\(n_k\) 是第 \(k\) 项研究的总样本量。</p>
+<p>式中，\(\log\psi_k\) 可以表示基于二分类结局数据的任一对数效应量，例如对数比值比（log odds ratio）。\(n_k\) 是第 \(k\) 项研究的总样本量。</p>
 <p>需要注意的是，拟合这个回归模型时，我们根据每项研究 \(k\) 的样本量和事件数，分别赋予相应的权重 \(w_k\)。这样得到的<strong>加权</strong>线性回归与Meta回归模型相似，但并不完全相同（见第 <a href="/reading-notes/dmar-note-08/#metareg-model-fit">8.1.3</a> 节）。权重 \(w_k\) 的计算公式如下。</p>
 <div class="formula" id="eq:pub4">\[
 w_k = \frac{1}{\left(\dfrac{1}{a_k+c_k}+\dfrac{1}{b_k+d_k}\right)}
@@ -366,8 +366,8 @@ metabias(m.bin, method.bias = "peters")
 <p>因此，要获得校正后的效应估计，我们只能校正小样本研究效应，无法直接校正发表偏倚<strong>本身</strong>。如果效应量分布不对称确实是由发表偏倚造成的，那么校正这种不对称之后，所得估计值就能更好地反映考虑<strong>全部</strong>证据时的真实效应。</p>
 <p>校正漏斗图不对称最常用的方法之一是 <strong>Duval 与 Tweedie 的剪补法（trim-and-fill）</strong><span class="citation">（<a href="https://doing-meta.guide/references#ref-duval2000trim">Duval and Tweedie 2000</a>）</span>。这种方法的思路很简单，即不断填补“缺失”的效应量，直到漏斗图恢复对称。用扩充后的数据集计算的合并效应量，就是校正小样本研究效应后的合并效应估计。这个简单的算法包括“修剪”和“填补”两个步骤<span class="citation">（<a href="https://doing-meta.guide/references#ref-schwarzer2015meta">Schwarzer, Carpenter, and Rücker 2015，第 5.3.1 节</a>）</span>。</p>
 <ul>
-  <li><strong>修剪</strong>。首先，识别漏斗图中的所有离群研究。在前面的例子中，这些研究就是散布在漏斗图右侧的所有小样本研究。接着，对这些研究进行<strong>修剪</strong>，即将它们暂时从分析中剔除，再用其余研究重新计算合并效应。这一步通常使用固定效应模型。</li>
-  <li><strong>填补</strong>。接下来，将重新计算的合并效应视为所有效应量的中心。对每项被修剪的研究，都在漏斗图的另一侧填补一个与其结果呈镜像对称的效应量。例如，如果重新计算的平均效应为 0.5，某项被修剪研究的效应量为 0.8，那么对应的镜像研究的效应量就是 0.2。对所有被修剪的研究完成这一步后，漏斗图将大致恢复对称。然后，把被修剪的研究放回，加入填补的效应量，再用全部数据重新计算平均效应（通常采用随机效应模型）。所得结果就是校正后的合并效应量估计值。</li>
+  <li><strong>修剪</strong>（Trimming）。首先，识别漏斗图中的所有离群研究。在前面的例子中，这些研究就是散布在漏斗图右侧的所有小样本研究。接着，对这些研究进行<strong>修剪</strong>，即将它们暂时从分析中剔除，再用其余研究重新计算合并效应。这一步通常使用固定效应模型。</li>
+  <li><strong>填补</strong>（Filling）。接下来，将重新计算的合并效应视为所有效应量的中心。对每项被修剪的研究，都在漏斗图的另一侧填补一个与其结果呈镜像对称的效应量。例如，如果重新计算的平均效应为 0.5，某项被修剪研究的效应量为 0.8，那么对应的镜像研究的效应量就是 0.2。对所有被修剪的研究完成这一步后，漏斗图将大致恢复对称。然后，把被修剪的研究放回，加入填补的效应量，再用全部数据重新计算平均效应（通常采用随机效应模型）。所得结果就是校正后的合并效应量估计值。</li>
 </ul>
 <p>使用剪补法时要特别注意，研究间异质性很大时，这种方法无法给出可靠的结果<span class="citation">（<a href="https://doing-meta.guide/references#ref-peters2007performance">Peters et al. 2007</a>，<a href="https://doing-meta.guide/references#ref-terrin2003adjusting">Terrin et al. 2003</a>，<a href="https://doing-meta.guide/references#ref-simonsohn2014p">Simonsohn, Nelson, and Simmons 2014b</a>）</span>。如果各项研究的真实效应不同，即使是大样本研究也可能明显偏离平均效应。这些研究虽然不太可能受到发表偏倚的影响，也会被纳入修剪和填补的过程。很容易看出，这可能导致结果失效。</p>
 <p>我们可以用 <code>trimfill</code> 函数对数据应用剪补法。这个函数来自 <strong>{meta}</strong> 包，默认设置很合理，因此只需传入Meta分析对象即可。这里仍然使用 <code>m.gen</code> 对象。不过在开始之前，我们先看看这项Meta分析中衡量异质性的 \(I^2\) 有多大。</p>
@@ -381,10 +381,10 @@ m.gen$I2
 <p>因此，我们将进行两次剪补法分析。第一次纳入全部研究，第二次作为敏感性分析，剔除第 <a href="https://doing-meta.guide/heterogeneity#outliers">5.4</a> 节识别出的两项离群研究（第 3 项和第 16 项研究）。两次分析的结果分别保存为 <code>tf</code> 和 <code>tf.no.out</code>。</p>
 <div class="r-example">
 {% highlight r %}
-# Using all studies
+# 使用全部研究
 tf <- trimfill(m.gen)
 
-# Analyze with outliers removed
+# 去除离群值后再分析
 tf.no.out <- trimfill(update(m.gen,
                              subset = -c(3, 16)))
 {% endhighlight %}
@@ -447,15 +447,15 @@ summary(tf.no.out)
 <p>最后，我们还可以绘制包含填补研究的漏斗图。只需调用 <code>meta::funnel</code> 函数，将 <code>trimfill</code> 的输出传给它即可。下面的代码为两次剪补法分析（保留和剔除离群研究）分别绘制轮廓增强漏斗图，并用 <code>par</code> 函数将两幅图并排显示。</p>
 <div class="r-example">
 {% highlight r %}
-# Define fill colors for contour
+# 定义轮廓和颜色
 contour <- c(0.9, 0.95, 0.99)
 col.contour <- c("gray75", "gray85", "gray95")
 ld <- c("p < 0.1", "p < 0.05", "p < 0.01")
 
-# Use 'par' to create two plots in one row (row, columns)
+# 用 par 设置一行两图
 par(mfrow=c(1,2))
 
-# Contour-enhanced funnel plot (full data)
+# 轮廓增强漏斗图（完整数据）
 meta::funnel(tf,
              xlim = c(-1.5, 2), contour = contour,
              col.contour = col.contour)
@@ -463,7 +463,7 @@ legend(x = 1.1, y = 0.01,
        legend = ld, fill = col.contour)
 title("Funnel Plot (Trim & Fill Method)")
 
-# Contour-enhanced funnel plot (outliers removed)
+# 轮廓增强漏斗图（去除离群值）
 meta::funnel(tf.no.out,
             xlim = c(-1.5, 2), contour = contour,
             col.contour = col.contour)
@@ -507,7 +507,7 @@ w_k = \frac{1}{s_k^2}
 <div class="formula" id="eq:pub9">\[
   \hat\theta_{\text{PET-PEESE}}=\begin{cases}
     \mathrm{P}(\beta_{0_{\text{PET}}} = 0) &lt;0.1~\mathrm{and}~\hat\beta_{0_{\text{PET}}} &gt; 0: &amp; \hat\beta_{0_{\text{PEESE}}}\\
-    \text{else}: &amp; \hat\beta_{0_{\text{PET}}}.
+    \text{否则}: &amp; \hat\beta_{0_{\text{PET}}}.
   \end{cases}
   \tag{9.9}
 \]</div>
@@ -515,7 +515,7 @@ w_k = \frac{1}{s_k^2}
 <p>目前 <strong>{meta}</strong> 尚未提供直接实现 PET-PEESE 的简便方法，因此我们用线性模型函数 <code>lm</code> 自己编写代码。拟合 PET 和 PEESE 模型之前，先把所需的变量放入一个数据框，命名为 <code>dat.petpeese</code>。其中最重要的变量当然是标准化均数差。无论最初用 <code>metacont</code> 还是 <code>metagen</code> 进行Meta分析，计算得到的各项研究的 SMD 都保存在Meta分析对象的 <code>TE</code> 中。</p>
 <div class="r-example">
 {% highlight r %}
-# Build data set, starting with the effect size
+# 构建数据集，先放入效应量
 dat.petpeese <- data.frame(TE = m.gen$TE)
 {% endhighlight %}
 </div>
@@ -523,17 +523,17 @@ dat.petpeese <- data.frame(TE = m.gen$TE)
 <p>因此，我们用修正后的公式计算标准误 <code>seTE_c</code>，使其与效应量本身不相关。我们也将这个变量存入 <code>dat.petpeese</code>，再添加一个变量 <code>seTE_c2</code>，用来保存修正标准误的<strong>平方</strong>，作为 PEESE 的预测变量。</p>
 <div class="r-example">
 {% highlight r %}
-# Experimental (n1) and control group (n2) sample size
+# 实验组 (n1) 与对照组 (n2) 样本量
 n1 <- c(62, 72, 44, 135, 103, 71, 69, 68, 95,
         43, 79, 61, 62, 60, 43, 42, 64, 63)
 
 n2 <- c(51, 78, 41, 115, 100, 79, 62, 72, 80,
         44, 72, 67, 59, 54, 41, 51, 66, 55)
 
-# Calculate modified SE
+# 计算修正标准误
 dat.petpeese$seTE_c <- sqrt((n1+n2)/(n1*n2))
 
-# Add squared modified SE (= variance)
+# 添加标准误平方（即方差）
 dat.petpeese$seTE_c2 <- dat.petpeese$seTE_c^2
 {% endhighlight %}
 </div>
@@ -601,7 +601,7 @@ rma.uni(TE, seTE^2, mods = ~seTE, data = dat, method = "FE")
 <p>需要注意的是，上式中的 \(\mu_*\) 已不再代表真实总体效应量。它是一个全局均值，除非 \(\theta_{\text{Bias}}=\) 0，否则在“标准”的随机效应Meta分析中找不到与之直接对应的量。</p>
 <p>下一步的思路与上一节介绍的 PET-PEESE 类似。我们在上式中假设各项研究的效应量估计越来越精确，也就是各自的抽样误差 \(\epsilon_k\) 趋近于零。这样一来，\(\epsilon_k\) 最终就会从方程中消失。</p>
 <div class="formula" id="eq:pub12">\[
-\mathrm{E}(\hat\theta_k) \rightarrow \mu_{*} + \theta_{\text{Bias}}\zeta_k ~ ~ ~ ~ \text{as} ~ ~ ~ ~ \epsilon_k \rightarrow 0.
+\mathrm{E}(\hat\theta_k) \rightarrow \mu_{*} + \theta_{\text{Bias}}\zeta_k ~ ~ ~ ~ \text{当} ~ ~ ~ ~ \epsilon_k \rightarrow 0.
 \tag{9.12}
 \]</div>
 <p>式中，\(\mathrm{E}(\hat\theta_k)\) 表示 \(\hat\theta_k\) 在 \(\epsilon_k\) 趋近于零时的<strong>期望值</strong>。刚刚推导出的就是“极限Meta分析”的公式。它排除了标准误较大的研究对结果的扭曲，从而给出校正后的效应估计值。由于 \(\zeta_k\) 通常用研究间异质性方差 \(\tau^2\) 或其平方根（即异质性标准差 \(\tau\)）来表示，我们可以在式中用后者替换 \(\zeta_k\)，得到下式。</p>
@@ -618,10 +618,10 @@ rma.uni(TE, seTE^2, mods = ~seTE, data = dat, method = "FE")
 <p>由于 <strong>{metasens}</strong> 和 <strong>{meta}</strong> 由同一研究团队开发，两者通常可以很好地配合使用。例如，要对Meta分析对象 <code>m.gen</code> 进行极限Meta分析，只需在调用 <code>limitmeta</code> 时将它作为第一个参数传入。</p>
 <div class="r-example">
 {% highlight r %}
-# Install 'metasens', then load from library
+# 先安装并加载 'metasens'
 library(metasens)
 
-# Run limit meta-analysis
+# 运行极限 Meta 分析
 limitmeta(m.gen)
 {% endhighlight %}
 <pre class="output" aria-label="R 输出"><samp>## Results for individual studies
@@ -660,13 +660,13 @@ limitmeta(m.gen)
 <p>为 <code>limitmeta</code> 对象绘制漏斗图时，将 <code>shrunken</code> 参数设为 <code>TRUE</code>，还可以在图中显示各项研究的效应量收缩估计值。绘制这两幅图的代码如下。</p>
 <div class="r-example">
 {% highlight r %}
-# Create limitmeta object
+# 创建 limitmeta 对象
 lmeta <- limitmeta(m.gen)
 
-# Funnel with curve
+# 带曲线的漏斗图
 funnel.limitmeta(lmeta, xlim = c(-0.5, 2))
 
-# Funnel with curve and shrunken study estimates
+# 带曲线和收缩后研究效应的漏斗图
 funnel.limitmeta(lmeta, xlim = c(-0.5, 2), shrunken = TRUE)
 {% endhighlight %}
 </div>
@@ -700,10 +700,10 @@ limitmeta(m.bin)
 <p>第二行和第三行的 \(p\)-curve 看起来则完全不同。在这些例子中，零假设不成立，数据背后存在真实效应，因此 \(p\) 值呈<strong>右偏</strong>分布。当数据反映了真实效应时，高度显著的效应量（如 \(p=\) 0.01）比勉强达到显著性水平的效应量（如 \(p=\) 0.049）更常见。随着真实效应量和研究样本量增大，右偏也越来越明显。</p>
 <p>不过，即便Meta分析中各项研究的统计功效严重不足，\(p\)-curve 仍会呈现右偏。例如，每项研究只有 \(n=\) 20 名参与者，却要检出 \(\theta=\) 0.2 的小效应。这说明 \(p\)-curve 对真实效应量的变化非常敏感。存在真实效应时，我们往往只需查看达到统计学显著性的 \(p\) 值的分布，就能发现这一效应。</p>
 <p>现在，设想一下，如果研究者对结果进行了 \(p\)-hacking，\(p\)-curve 会是什么样子。通常，当结果尚未达到显著性水平却已<strong>接近</strong>这一阈值时，分析者就会开始进行 \(p\)-hacking。他们会调整分析细节，直至得到小于 0.05 的 \(p\) 值。既然这已经足以让结果发表，接下来也就不会再进行 \(p\)-hacking。不难想象，若 \(p\)-hacking 十分普遍，就会出现<strong>左偏</strong>的 \(p\)-curve，略低于 0.05 的 \(p\) 值所占比例过高，而高度显著的结果所占比例偏低。</p>
-<p>总之，我们可以把 \(p\)-curve 作为诊断工具，用来评估是否存在发表偏倚和 \(p\)-hacking。接下来要讨论的 p-curve <strong>分析</strong>，是一组基于经验 \(p\)-curve 的统计检验。值得注意的是，这些检验都不直接检验发表偏倚本身。该方法试图回答的是，数据是否具有<strong>证据价值</strong>。这或许正是我们在Meta分析中最关心的问题。我们想确认，估计出的效应并非选择性报告造成的假象。p-curve 恰好可以帮助我们判断，研究发现反映的是真实存在的效应，还是用一句略显夸张的话来说，只是“一个充满喧哗与骚动、却毫无意义的故事”。</p>
+<p>总之，我们可以把 \(p\)-curve 作为诊断工具，用来评估是否存在发表偏倚和 \(p\)-hacking。接下来要讨论的 p-curve <strong>分析</strong>（p-curve analysis），是一组基于经验 \(p\)-curve 的统计检验。值得注意的是，这些检验都不直接检验发表偏倚本身。该方法试图回答的是，数据是否具有<strong>证据价值</strong>（evidential value）。这或许正是我们在Meta分析中最关心的问题。我们想确认，估计出的效应并非选择性报告造成的假象。p-curve 恰好可以帮助我们判断，研究发现反映的是真实存在的效应，还是用一句略显夸张的话来说，只是“一个充满喧哗与骚动、却毫无意义的故事”。</p>
 
 <h4 id="testing-for-evidential-value"><span id="9221-证据价值检验"></span><span id="sec-9221"></span><span class="section-number">9.2.2.1</span> 证据价值检验<a class="anchor" href="#testing-for-evidential-value" aria-label="链接到 9.2.2.1 证据价值检验"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
-<p>为了评估数据是否具有证据价值，p-curve 采用两类检验，即<strong>右偏检验</strong>和 <strong>33% 功效检验</strong>（后者可视为对 \(p\)-curve 平坦性的检验）。我们先来看右偏检验。前面已经提到，\(p\)-curve 的右偏程度取决于各项研究的样本量和真实效应。因此，如果能通过检验确认Meta分析的 \(p\)-curve 是否显著右偏，就会很有帮助。如果达到统计学显著性的 \(p\) 值的分布显著右偏，就提示研究结果确实反映了真实效应。</p>
+<p>为了评估数据是否具有证据价值，p-curve 采用两类检验，即<strong>右偏检验</strong>（test for right-skewness）和 <strong>33% 功效检验</strong>（后者可视为对 \(p\)-curve 平坦性的检验）。我们先来看右偏检验。前面已经提到，\(p\)-curve 的右偏程度取决于各项研究的样本量和真实效应。因此，如果能通过检验确认Meta分析的 \(p\)-curve 是否显著右偏，就会很有帮助。如果达到统计学显著性的 \(p\) 值的分布显著右偏，就提示研究结果确实反映了真实效应。</p>
 
 <h5 id="test-for-right-skewness"><span id="92211-右偏检验"></span><span id="sec-92211"></span><span class="section-number">9.2.2.1.1</span> 右偏检验<a class="anchor" href="#test-for-right-skewness" aria-label="链接到 9.2.2.1.1 右偏检验"><i class="fas fa-link" aria-hidden="true"></i></a></h5>
 <p>为了检验右偏，p-curve 方法首先使用<strong>二项检验</strong>。这类检验适用于服从二项分布的数据。如果结果可以分为两类（如成功或失败、正面或反面、是或否），我们就可以假定其中一类结果出现的次数服从二项分布。其中，\(p\) 表示一类结果出现的概率，\(q = 1-p\) 表示另一类结果出现的概率。</p>
@@ -712,9 +712,9 @@ limitmeta(m.bin)
 <p>由于我们假定较小的 \(p\) 值出现的频率高于较大的 \(p\) 值，因此可以将 <code>alternative</code> 参数设为 <code>"greater"</code>，进行单侧检验。</p>
 <div class="r-example">
 {% highlight r %}
-k <- 7   # number of studies p<0.025
-n <- 8   # total number of significant studies
-p <- 0.5 # assumed probability of k (null hypothesis)
+k <- 7   # p<0.025 的研究数
+n <- 8   # 显著研究总数
+p <- 0.5 # 零假设下的概率
 
 binom.test(k, n, p, alternative = "greater")$p.value
 {% endhighlight %}
@@ -735,12 +735,12 @@ binom.test(k, n, p, alternative = "greater")$p.value
 p <- c(0.001, 0.002, 0.003, 0.004, 0.03)
 pp <- p*20
 
-# Show pp values
+# 查看 pp 值
 pp
 {% endhighlight %}
 <pre class="output" aria-label="R 输出"><samp>## [1] 0.02 0.04 0.06 0.08 0.60</samp></pre>
 </div>
-<p>接着，我们可以按上式用下面的代码计算 \(\chi^2\) 值。</p>
+<p>接着，我们可以根据公式 <a href="#eq:pub14">(9.14)</a> 用下面的代码计算 \(\chi^2\) 值。</p>
 <div class="r-example">
 {% highlight r %}
 chi2 <- -2*sum(log(pp))
@@ -769,12 +769,12 @@ pchisq(26.96, df = 10, lower.tail = FALSE)
 
 <h5 id="interpretation-p-curve-results"><span id="92213-p-curve-结果的解释"></span><span id="sec-92213"></span><span class="section-number">9.2.2.1.3</span> P-curve 结果的解释<a class="anchor" href="#interpretation-p-curve-results" aria-label="链接到 9.2.2.1.3 P-curve 结果的解释"><i class="fas fa-link" aria-hidden="true"></i></a></h5>
 <p>到这里，我们已经介绍了几种用于分析经验 \(p\)-curve 的检验。即使觉得其中一些统计概念难以理解，也不必太担心。掌握 p-curve 的方法原理需要一些时间，接下来的实操示例会有所帮助。最重要的是理解这些检验背后的<strong>思路</strong>，以及如何解释检验结果。本节将重点讨论后者。</p>
-<p>解释 p-curve 时，我们要看四项检验的结果，包括基于二项检验的右偏检验和平坦性检验，以及基于 \(pp\) 值的右偏检验和平坦性检验。更复杂的是，p-curve 分析还涉及两项我们尚未介绍的检验，即基于<strong>半条</strong> \(p\)-<em>curve</em> 的右偏检验和平坦性检验。这两项检验与前面介绍的基于 \(pp\) 值的检验相同，但仅使用较小的显著 \(p\) 值，即 \(p&lt;\) 0.025 的值。</p>
-<p>引入半条 \(p\)-curve 的检验，是为了防范更<strong>激进的</strong> \(p\)<strong>-hacking</strong><span class="citation">（<a href="https://doing-meta.guide/references#ref-simonsohn2015better">Simonsohn, Simmons, and Nelson 2015</a>）</span>。虽然这种情况可能较少见，但有些研究者可能会不断进行 \(p\)-hacking，直到结果高度显著。这可能使 \(p\)-curve 的形状发生变化。即使不存在真实效应，曲线也可能不呈左偏，甚至略微右偏。基于半条 \(p\)-curve 的检验可以控制这种影响，因为如果没有真实效应，即使采取激进的 \(p\)-hacking 手段，研究者也越来越难得到<strong>非常</strong>小的 \(p\) 值（如 \(p&lt;\) 0.01）。根据定义，半条 \(p\)-curve 只包含小于 0.025 的值，因此不再进行二项检验。</p>
+<p>解释 p-curve 时，我们要看四项检验的结果，包括基于二项检验的右偏检验和平坦性检验，以及基于 \(pp\) 值的右偏检验和平坦性检验。更复杂的是，p-curve 分析还涉及两项我们尚未介绍的检验，即基于<strong>半条</strong> \(p\)-<em>curve</em>（half p-curve）的右偏检验和平坦性检验。这两项检验与前面介绍的基于 \(pp\) 值的检验相同，但仅使用原书所称的“较大的 \(p\) 值”，即 \(p&lt;\) 0.025 的值。</p>
+<p>引入半条 \(p\)-curve 的检验，是为了防范更<strong>激进的</strong> \(p\)<strong>-hacking</strong><span class="citation">（<a href="https://doing-meta.guide/references#ref-simonsohn2015better">Simonsohn, Simmons, and Nelson 2015</a>）</span>。虽然这种情况可能较少见，但有些研究者可能会不断进行 \(p\)-hacking，直到结果高度显著。这可能使 \(p\)-curve 的形状发生变化。即使不存在真实效应，曲线也可能不呈左偏，甚至略微右偏。基于半条 \(p\)-curve 的检验可以控制这种影响，因为如果没有真实效应，即使采取激进的 \(p\)-hacking 手段，研究者（p-hacker）也越来越难得到“<strong>非常</strong>大的 \(p\) 值”（如 \(p&lt;\) 0.01）。根据定义，半条 \(p\)-curve 只包含小于 0.025 的值，因此不再进行二项检验。</p>
 <p>解释 p-curve 的结果时，我们主要想回答两个问题。首先，\(p\)-curve 是否提示数据具有证据价值？我们可以通过右偏检验来判断。如果无法确认证据价值存在，就要考虑第二个问题，即证据价值是否缺失或不足？这可以通过平坦性检验来评估。实际分析时，可以采用以下判断标准<span class="citation">（<a href="https://doing-meta.guide/references#ref-simonsohn2015better">Simonsohn, Simmons, and Nelson 2015</a>）</span>。</p>
 <ul>
   <li><strong>存在证据价值</strong>的判定条件是，半条 \(p\)-curve 的右偏检验具有统计学显著性（\(p&lt;\) 0.05），<strong>或者</strong>半条曲线和完整曲线的右偏检验的 \(p\) 值<strong>均</strong>小于 0.1。</li>
-  <li><strong>证据价值缺失或不足</strong>的判定条件是，完整曲线的平坦性检验具有统计学显著性（\(p&lt;\) 0.05），<strong>或者</strong>半条曲线的平坦性检验<strong>和</strong>二项平坦性检验均得到 \(p&lt;\) 0.1 的结果。</li>
+  <li><strong>证据价值缺失或不足</strong>的判定条件是，完整曲线（full curve）的平坦性检验具有统计学显著性（\(p&lt;\) 0.05），<strong>或者</strong>半条曲线（half curve）的平坦性检验<strong>和</strong>二项平坦性检验均得到 \(p&lt;\) 0.1 的结果。</li>
 </ul>
 <aside class="boxinfo">
 <p><strong>如何理解两项检验均不显著的“no-no”情形</strong></p>
@@ -785,7 +785,7 @@ pchisq(26.96, df = 10, lower.tail = FALSE)
 </aside>
 
 <h5 id="p-curve-analysis-in-r"><span id="9222-在-r-中进行-p-curve-分析"></span><span id="sec-9222"></span><span class="section-number">9.2.2.1.4</span> 在 <em>R</em> 中进行 P-curve 分析<a class="anchor" href="#p-curve-analysis-in-r" aria-label="链接到 9.2.2.1.4 在 R 中进行 P-curve 分析"><i class="fas fa-link" aria-hidden="true"></i></a></h5>
-<p>至此，我们已经了解了不少 p-curve 分析的理论，现在该把这项技术应用到实际例子中了。幸运的是，p-curve 的提出者 Simonsohn、Simmons 和 Nelson 开发了一款应用，可以自动完成前面讨论过的所有检验，并返回相应的结果。这款 <strong>p-curve 应用</strong>也可以<a href="http://p-curve.com/">在线使用</a>。要在 <em>R</em> 中进行 p-curve 分析，我们可以使用 <code>pcurve</code> 函数。这个函数模拟了该应用的功能，专为使用 <strong>{meta}</strong> 包创建的Meta分析对象而设计。</p>
+<p>至此，我们已经了解了不少 p-curve 分析的理论，现在该把这项技术应用到实际例子中了。幸运的是，p-curve 的提出者 Simonsohn、Simmons 和 Nelson 开发了一款应用，可以自动完成前面讨论过的所有检验，并返回相应的结果。这款 <strong>p-curve 应用</strong>（p-curve app）也可以<a href="http://p-curve.com/">在线使用</a>。要在 <em>R</em> 中进行 p-curve 分析，我们可以使用 <code>pcurve</code> 函数。这个函数模拟了该应用的功能，专为使用 <strong>{meta}</strong> 包创建的Meta分析对象而设计。</p>
 <aside class="boxdmetar">
 <p><strong>“pcurve”函数</strong></p>
 <p><code>pcurve</code> 函数收录在 <strong>{dmetar}</strong> 包中。在计算机上安装并加载 <strong>{dmetar}</strong> 后，就可以直接使用这个函数。如果你<strong>尚未</strong>安装 <strong>{dmetar}</strong>，可以按以下步骤操作。</p>
@@ -802,10 +802,10 @@ pchisq(26.96, df = 10, lower.tail = FALSE)
 library(dmetar)
 library(meta)
 
-# Update m.gen to exclude outliers
+# 更新 m.gen，排除离群值
 m.gen_update <- update(m.gen, subset = -c(3, 16))
 
-# Run p-curve analysis
+# 运行 p-curve 分析
 pcurve(m.gen_update)
 {% endhighlight %}
 <pre class="output" aria-label="R 输出"><samp>## P-curve analysis
@@ -832,7 +832,7 @@ pcurve(m.gen_update)
 </div>
 <figure><a href="/assets/reading-notes/dmar-note-09/unnamed-chunk-247-1.png"><img src="/assets/reading-notes/dmar-note-09/unnamed-chunk-247-1.png" width="1344" height="1152" style="width:min(100%,509px)" alt="剔除离群值后第三波心理治疗研究的 p-curve" loading="lazy"></a></figure>
 <p>可以看到，运行 <code>pcurve</code> 函数后会得到两部分输出，一部分是 p-curve 分析结果，另一部分是根据观测数据绘制的 \(p\)-curve 图。</p>
-<p>输出显示，这项Meta分析中共有 \(k=\) 9 个达到统计学显著性的效应纳入了 \(p\)-curve。其中大多数研究（\(k=\) 8）的结果都高度显著，即 \(p&lt;\) 0.025。<code>Results</code> 部分列出了主要分析结果。可以看到，三项右偏检验的结果均达到统计学显著性，分别为二项检验（<code>pBinom</code>，\(p=\) 0.02）、基于完整 \(p\)-curve 的 \(pp\) 值检验（<code>pFull</code>，\(p&lt;\) 0.001）和基于半条 \(p\)-curve 的检验（<code>pHalf</code>，\(p=\) 0.003）<sup id="fnref45"><a href="#fn45" role="doc-noteref" aria-label="脚注 45">45</a></sup>。</p>
+<p>输出显示，这项Meta分析中共有 \(k=\) 9 个达到统计学显著性的效应纳入了 \(p\)-curve。其中大多数研究（\(k=\) 8）的结果都高度显著，即 \(p&lt;\) 0.025。<code>Results</code> 部分列出了主要分析结果。可以看到，三项右偏检验的结果均达到统计学显著性，分别为二项检验（<code>pBinomial</code>，\(p=\) 0.02）、基于完整 \(p\)-curve 的 \(pp\) 值检验（<code>pFull</code>，\(p&lt;\) 0.001）和基于半条 \(p\)-curve 的检验（<code>pHalf</code>，\(p=\) 0.003）<sup id="fnref45"><a href="#fn45" role="doc-noteref" aria-label="脚注 45">45</a></sup>。</p>
 <p>按照第 <a href="#interpretation-p-curve-results">9.2.2.1.3</a> 节提出的判断标准，这些结果表明我们的数据具有证据价值。下一行显示，三项平坦性检验的结果均<strong>未</strong>达到统计学显著性，\(p\) 值从 0.938 到 1 不等。这与前面的判断一致，说明证据价值既不缺失，也不算不足。输出中的 <code>Evidential value</code> 部分也给出了同样的解释。</p>
 <p>函数绘制的 \(p\)-curve 图中有三条线。实线表示根据现有数据绘制的经验 \(p\)-curve，虚线表示假定统计功效为 33% 时预期的 \(p\) 值分布，点线表示不存在效应时预期的均匀分布。实线明显右偏，这正是研究测得真实效应时我们所预期的形态。</p>
 <p>总体而言，这些结果表明，数据具有证据价值，背后存在一个真实的非零效应。我们仍然无法排除发表偏倚对Meta分析结果的影响。不过，根据 p-curve 的结果，我们可以得出结论，我们发现的合并效应并非完全虚假，不能仅仅归结为选择性报告造成的“海市蜃楼”。</p>
@@ -840,7 +840,7 @@ pcurve(m.gen_update)
 
 <h4 id="p-curve-es"><span id="9223-p-curve-的效应量估计"></span><span id="sec-9223"></span><span class="section-number">9.2.2.2</span> P-curve 的效应量估计<a class="anchor" href="#p-curve-es" aria-label="链接到 9.2.2.2 P-curve 的效应量估计"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
 <p>前面我们看到，分析实际观测到的 \(p\)-curve 有助于判断Meta分析所纳入的研究是否具有证据价值。不过，即便用这种方法得出了明确的结论，我们能了解到的信息仍然有限。知道数据背后存在真实效应当然很有帮助，但如果还能知道这个真实效应<strong>有多大</strong>，就更理想了。幸运的是，p-curve 也能帮助我们回答这个问题。只要知道各项研究的样本量，我们就可以寻找最符合这条 \(p\)-curve 形状的真实效应量。</p>
-<p>要理解这种方法为什么可行，我们首先需要了解<strong>非中心</strong>分布的概念，以及它与效应量的关系。我们就用两样本 \(t\) 检验来说明什么是非中心分布。\(t\) 检验是最常见的统计检验之一，通常用于判断两组的均值是否存在差异。</p>
+<p>要理解这种方法为什么可行，我们首先需要了解<strong>非中心</strong>分布（non-central distribution）的概念，以及它与效应量的关系。我们就用两样本 \(t\) 检验来说明什么是非中心分布。\(t\) 检验是最常见的统计检验之一，通常用于判断两组的均值是否存在差异。</p>
 <p>\(t\) 检验的零假设是两组均值 \(\mu_1\) 与 \(\mu_2\) 相同，因而两者之差为零。零假设成立时，我们假定 \(t\) 统计量服从<strong>中心</strong> \(t\) 分布。中心 \(t\) 分布的形状与标准正态分布相似。由于零假设假定两组没有差异，\(t\) 分布以零为中心。</p>
 <p>如果零假设不成立，中心 \(t\) 分布自然就难以反映实际情况。若两组均值确实存在差异，我们就不会预期 \(t\) 值围绕零分布。此时，\(t\) 统计量服从<strong>非中心</strong> \(t\) 分布。这种分布通常不对称，离散程度也往往更大。</p>
 <p>更重要的是，分布的中心会偏离零，偏移的幅度由<strong>非中心参数</strong> \(\delta\) 决定。\(\delta\) 越大，非中心分布的峰就离零越远。</p>
@@ -850,7 +850,7 @@ pcurve(m.gen_update)
 <p>换个角度看，左侧曲线表示<strong>没有效应</strong>时的 \(t\) 分布，右侧曲线表示<strong>存在效应</strong>时的分布。例如，中心分布可以对应 SMD = 0 的情形，非中心分布则可以表示 SMD = 1.3 时 \(t\) 值的预期分布（1.3 是为举例而虚构的数值）。效应量越大，即两个样本之间的差异越大，非中心参数 \(\delta\) 就越大，非中心分布也就离零越远。</p>
 <p>前面提到，我们可以用非中心 \(t\) 分布来描述 \(t\) 检验的备择假设。但统计学教材很少介绍非中心分布，因为我们通常<strong>用不着</strong>它。在统计假设检验中，备择假设通常<strong>不指定具体的效应量</strong>。进行两样本 \(t\) 检验时，我们只关心“两组之间没有差异”这一零假设。若数据与零假设不符，我们便拒绝零假设，认为存在<strong>某种</strong>效应。</p>
 <p>这种检验的备择假设与零假设正好相反，只要求两个样本的均数差<strong>不</strong>为零，并不限定效应量的大小。</p>
-<p>而<strong>具体的</strong>备择假设通常只在进行<strong>功效分析</strong>时才需要。规划实验时，我们通常希望样本量足够大，使得<strong>假阴性</strong>的概率不超过 20%。为了做到这一点，我们必须假定一个真实效应量，因为统计功效取决于样本量与真实效应的共同作用。</p>
+<p>而<strong>具体的</strong>备择假设通常只在进行<strong>功效分析</strong>时才需要。规划实验时，我们通常希望样本量足够大，使得<strong>假阴性</strong>的概率不超过 20%。选取足够大的样本量，是为了确保真实效应存在时能够检出它。统计检验检出真实效应的概率就是该检验的统计功效。原书将统计功效定义为 1 减去假阳性的概率，并用 \(\beta\) 表示假阳性的概率。</p>
 <p>要计算 \(t\) 检验达到足够统计功效所需的样本量，就要用到非中心 \(t\) 分布，因为它描述了存在效应时 \(t\) 值的预期分布。计算样本量时还需要假定真实效应量的大小，因为它会影响非中心参数 \(\delta\)，进而影响非中心分布的形状。</p>
 <p>综合来看，样本量与真实效应这两个因素共同决定了非中心 \(t\) 分布的形状，因而也决定了检验的统计功效。同样，\(p\)-curve 的右偏程度也取决于数据中的样本量与真实效应。这个发现很重要。它意味着，一旦知道了 \(p\)-curve 中各项研究的样本量，我们就能估计其真实效应量。</p>
 <p>下面通过一个简单的例子，看看 p-curve 如何估计真实效应量。对于独立两样本 \(t\) 检验（假定两组方差相等），\(t\) 值等于组间均数差 \(\text{MD}_{\text{between}}\) 除以其标准误 \(SE_{\text{MD}_{\text{between}}}\)。</p>
@@ -867,10 +867,10 @@ t_{n_{1}+n_{2}-2} = \frac{\hat\mu_{1}-\hat\mu_{2}}{s_{\text{pooled}}\sqrt{\dfrac
 <p>利用这个公式，我们可以根据原始研究报告的数据计算 \(t\) 值。假设某项研究的实验组有 \(n_1=\) 30 名参与者，对照组有 \(n_2=\) 20 名参与者。研究报告中，实验组（第 1 组）和对照组（第 2 组）的均值分别为 13 和 10，两组的标准差均为 5。根据这些数据，我们可以用以下代码计算 \(t\) 值。</p>
 <div class="r-example">
 {% highlight r %}
-# Calculate mean difference
+# 计算均值差
 md <- 13-10
 
-# Calculate SE of mean difference
+# 计算均值差的标准误
 n1 <- 30
 n2 <- 20
 s1 <- s2 <- 5
@@ -879,7 +879,7 @@ s_pooled <- sqrt((((n1-1)*s1^2) + ((n2-1)*s2^2))/
 
 se <- s_pooled*sqrt((n1+n2)/(n1*n2))
 
-# Calculate t-value (equivalent to 2-sample t-test with equal variance)
+# 计算 t 值（等价于方差相等时的两样本 t 检验）
 md/se
 {% endhighlight %}
 <pre class="output" aria-label="R 输出"><samp>## [1] 2.078461</samp></pre>
@@ -905,7 +905,7 @@ pt(2.078, df = 48, lower.tail = F)
 theta <- 0.6
 delta <- theta/sqrt((n1+n2)/(n1*n2))
 
-# Show delta
+# 查看 delta
 delta
 {% endhighlight %}
 <pre class="output" aria-label="R 输出"><samp>## [1] 2.078461</samp></pre>
@@ -914,8 +914,8 @@ delta
 <p>接着，借助管道和 <code>hist</code> 函数，让 <em>R</em> 把两次模拟的结果绘制成直方图。</p>
 <div class="r-example">
 {% highlight r %}
-# '1 with 6 zeros' can also be written as '1e6' in R
-# Make sure that the "tidyverse" package is loaded (for pipe)
+# “1 后面 6 个 0”在 R 中也可以写成 1e6
+# 记得先加载 tidyverse（因为这里用到了管道）
 rt(n = 1e6, df = 48, ncp = 0) %>%
   hist(breaks = 100,
        col = "gray50",
@@ -938,7 +938,7 @@ rt(n = 1e6, df = 48, ncp = delta) %>%
 <p>现在，关键的问题是，得到大于 \(t_{48}=\) 2.078 的值的概率是多少？这里假设备择分布正确，真实效应确实为 \(\theta=\) 0.6。我们可以再次使用 <code>pt</code> 函数，不过这次还要指定非中心参数 \(\delta\)。我们用 <code>ncp</code> 参数传入这个值，看看计算结果。</p>
 <div class="r-example">
 {% highlight r %}
-# Remember that t=2.078
+# 别忘了这里的 t=2.078
 pt(2.078, df = 48, ncp = delta, lower.tail = FALSE)
 {% endhighlight %}
 <pre class="output" aria-label="R 输出"><samp>## [1] 0.5044537</samp></pre>
@@ -960,15 +960,15 @@ pp(t_k) = \mathrm{P}(t&gt;t_k~\vert~\delta,~\text{d.f.},~p&lt;0.05)
 <p><code>pcurve</code> 函数也实现了 p-curve 的效应量估计方法。要使用这一功能，需要将 <code>effect.estimation</code> 参数设为 <code>TRUE</code>，还要用 <code>N</code> 指定每项研究的样本量。最后，我们可以用 <code>dmax</code> 和 <code>dmin</code> 控制候选效应量的搜索范围。在这里，我们让 <code>pcurve</code> 在 Cohen’s \(d=\) 0 到 1 之间搜索。请注意，<code>dmin</code> 必须大于或等于零，p-curve 能识别的最小效应量为零，即无效应。</p>
 <div class="r-example">
 {% highlight r %}
-# Add experimental (n1) and control group (n2) sample size
-# Sample sizes of study 3 and 16 removed
+# 添加实验组 (n1) 与对照组 (n2) 样本量
+# 这里已删除第 3 和第 16 项研究
 n1 <- c(62, 72, 135, 103, 71, 69, 68, 95,
         43, 79, 61, 62, 60, 43, 64, 63)
 
 n2 <- c(51, 78, 115, 100, 79, 62, 72, 80,
         44, 72, 67, 59, 54, 41, 66, 55)
 
-# Run p-curve analysis with effect estimation
+# 带效应量估计的 p-curve 分析
 pcurve(m.gen_update,
        effect.estimation = TRUE,
        N = n1+n2,
@@ -992,15 +992,15 @@ pcurve(m.gen_update,
 <div class="table-wrap" tabindex="0"><table class="data-table">
 <thead>
 <tr><th colspan="2"></th><th colspan="2">完整曲线</th><th colspan="2">半条曲线</th><th colspan="2">证据价值</th><th></th></tr>
-<tr><th></th><th>\(p_{\text{Binomial}}\)</th><th>\(z_{\text{Full}}\)</th><th>\(p_{\text{Full}}\)</th><th>\(z_{\text{Half}}\)</th><th>\(p_{\text{Half}}\)</th><th>存在</th><th>缺失</th><th>\(\hat{d}\)</th></tr>
+<tr><th>检验</th><th>pBinomial</th><th>zFull</th><th>pFull</th><th>zHalf</th><th>pHalf</th><th>存在</th><th>缺失</th><th>\(\hat{d}\)</th></tr>
 </thead>
 <tbody>
-<tr><td>右偏检验</td><td>0.020</td><td>-3.80</td><td>&lt;0.001</td><td>-2.74</td><td>0.003</td><td rowspan="2">yes</td><td rowspan="2">no</td><td>0.39</td></tr>
-<tr><td>平坦性检验</td><td>0.952</td><td>1.54</td><td>0.938</td><td>3.42</td><td>&gt;0.999</td><td>0.39</td></tr>
+<tr><td>右偏检验<br><small lang="en">（Right-Skewness Test）</small></td><td>0.020</td><td>-3.80</td><td>&lt;0.001</td><td>-2.74</td><td>0.003</td><td rowspan="2">yes</td><td rowspan="2">no</td><td>0.39</td></tr>
+<tr><td>平坦性检验<br><small lang="en">（Flatness Test）</small></td><td>0.952</td><td>1.54</td><td>0.938</td><td>3.42</td><td>&gt;0.999</td><td>0.39</td></tr>
 </tbody>
 </table></div>
 <aside class="boxempty">
-<p>p-curve 的开发者还强烈建议为每次分析制作一张<strong>披露表</strong>，说明从原文的哪个部分提取了结果，以及原文如何报告这一结果。Simonsohn 等人<span class="citation"><span class="citation">（<a href="https://doing-meta.guide/references#ref-simonsohn2014p">2014b</a>）</span></span> 给出了披露表示例和其他几条实用建议。</p>
+<p>p-curve 的开发者还强烈建议为每次分析制作一张<strong>披露表</strong>（disclosure table），说明从原文的哪个部分提取了结果，以及原文如何报告这一结果。Simonsohn 等人<span class="citation"><span class="citation">（<a href="https://doing-meta.guide/references#ref-simonsohn2014p">2014b</a>）</span></span> 给出了披露表示例和其他几条实用建议。</p>
 </aside>
 <aside class="boximportant">
 <p><strong>P-curve 与研究间异质性</strong></p>
@@ -1009,12 +1009,12 @@ pcurve(m.gen_update,
 </aside>
 
 <h3 id="selection-models"><span id="923-选择模型"></span><span id="sec-923"></span><span class="section-number">9.2.3</span> 选择模型<a class="anchor" href="#selection-models" aria-label="链接到 9.2.3 选择模型"><i class="fas fa-link" aria-hidden="true"></i></a></h3>
-<p>在处理发表偏倚的各种方法中，本章最后介绍的是<strong>选择模型</strong>。早就有研究者提出，可以用选择模型考察选择性发表的影响<span class="citation">（<a href="https://doing-meta.guide/references#ref-hedges1992modeling">L. V. Hedges 1992</a>, <a href="https://doing-meta.guide/references#ref-hedges1984estimation">1984</a>，<a href="https://doing-meta.guide/references#ref-iyengar1988selection">Iyengar and Greenhouse 1988</a>，<a href="https://doing-meta.guide/references#ref-hedges1996estimating">L. V. Hedges and Vevea 1996</a>）</span>。近年来，研究者对这类模型的应用兴趣明显增加<span class="citation">（<a href="https://doing-meta.guide/references#ref-mcshane2016adjusting">McShane, Böckenholt, and Hansen 2016</a>，<a href="https://doing-meta.guide/references#ref-carter2019correcting">Carter et al. 2019</a>）</span>。</p>
+<p>在处理发表偏倚的各种方法中，本章最后介绍的是<strong>选择模型</strong>（selection models）。早就有研究者提出，可以用选择模型考察选择性发表的影响<span class="citation">（<a href="https://doing-meta.guide/references#ref-hedges1992modeling">L. V. Hedges 1992</a>, <a href="https://doing-meta.guide/references#ref-hedges1984estimation">1984</a>，<a href="https://doing-meta.guide/references#ref-iyengar1988selection">Iyengar and Greenhouse 1988</a>，<a href="https://doing-meta.guide/references#ref-hedges1996estimating">L. V. Hedges and Vevea 1996</a>）</span>。近年来，研究者对这类模型的应用兴趣明显增加<span class="citation">（<a href="https://doing-meta.guide/references#ref-mcshane2016adjusting">McShane, Böckenholt, and Hansen 2016</a>，<a href="https://doing-meta.guide/references#ref-carter2019correcting">Carter et al. 2019</a>）</span>。</p>
 <p>前面介绍的各种发表偏倚分析方法都以某种“理论”为基础，用来解释选择性发表为什么会影响Meta分析结果，又是如何影响的。例如，小样本研究效应方法假定，一项研究未能发表的风险与其样本量和效应量成比例。p-curve 则把 \(p\) 值 0.05 视为一道“神奇的门槛”。与达到统计学显著性的结果相比，\(p \geq\) 0.05 的结果在数据中缺失的可能性通常要大得多。</p>
 <p>选择模型可以看作上述方法的推广。对于发表偏倚可能影响分析结果的<strong>任何</strong>过程，我们都可以建立相应的模型。因此，选择模型的应用非常灵活。无论我们对发表偏倚形成机制的假设很简单，还是相当复杂，都可以据此对数据建模。</p>
 <p>所有选择模型的基本思路都是先指定一种分布，再根据研究结果预测该研究发表（即被“选中”）的可能性。这种预测往往建立在高度理想化的假设之上。这里的研究结果通常指研究的 \(p\) 值。我们可以把选择模型看作一个函数，输入不同的 \(p\) 值，就能得到相应的发表概率。定义好选择函数后，就可以用它来“消除”我们假定由选择性发表引起的偏倚，从而得到真实效应量的校正估计值。</p>
 <p>只有在选择模型设定正确的情况下，校正后的效应估计才恰当。即使模型看起来与数据拟合得很好，也要记住，它只是解释选择过程的多种可能方式之一。我们终究无法确切知道发表偏倚通过哪些过程影响了研究结果。尽管如此，选择模型仍能帮助我们大致判断，选择性发表是否可能影响了数据。更重要的是，它有助于我们了解这种影响可能是<strong>如何</strong>产生的。</p>
-<p>本章将介绍两类基于<strong>阶梯函数</strong>的选择模型，两者都比较简单。我们先来了解什么是阶梯函数。</p>
+<p>本章将介绍两类基于<strong>阶梯函数</strong>（step function）的选择模型，两者都比较简单。我们先来了解什么是阶梯函数。</p>
 
 <h4 id="step-function-selmodels"><span id="9231-阶梯函数选择模型"></span><span id="sec-9231"></span><span class="section-number">9.2.3.1</span> 阶梯函数选择模型<a class="anchor" href="#step-function-selmodels" aria-label="链接到 9.2.3.1 阶梯函数选择模型"><i class="fas fa-link" aria-hidden="true"></i></a></h4>
 <p>无论采用哪种选择模型进行分析，都需要一个<strong>效应量模型</strong>和<strong>选择模型</strong>本身。我们可以把这两个模型都看作<strong>函数</strong>。输入某个值 \(x\)，函数就返回该值出现的概率。</p>
@@ -1027,7 +1027,7 @@ f^*(x_k) = \frac{w(p_k)f(x_k)}{\int w(p_k) f(x_k) dx_k}
 \]</div>
 <p>式中，分母是 \(w(p_k) f(x_k)\) 的积分。权重函数 \(w(p_k)\) 表示我们假定的选择模型。</p>
 <p>从理论上说，\(w(p_k)\) 可以呈现任何形状，但实际应用中常采用<strong>阶梯函数</strong><span class="citation">（<a href="https://doing-meta.guide/references#ref-hedges1996estimating">L. V. Hedges and Vevea 1996</a>）</span>。当 \(w(p_k)\) 为阶梯函数时，凡是 \(p_k\) 落在同一区间内的研究（例如 \(p\) 值小于 0.05 的所有研究），被选中的概率都相同。每个区间的选择概率记作 \(\omega_i\)，不同区间的选择概率可以不同。换言之，我们把 \(p\) 值的取值范围（0 到 1）划分成若干个区间，并分别赋予各区间相应的选择概率 \(\omega_1\)、\(\omega_2\)、…、\(\omega_c\)。</p>
-<p>各区间的宽度由若干<strong>切点</strong>（记作 \(a_i\)）决定。切点的数量和具体取值均可自行设定。例如，当 \(w(p_k)\) 包含四个区间（因而有四个切点）时，可以将其定义为如下形式。</p>
+<p>各区间的宽度由若干<strong>切点</strong>（cut-points，记作 \(a_i\)）决定。切点的数量和具体取值均可自行设定。例如，当 \(w(p_k)\) 包含四个区间（因而有四个切点）时，可以将其定义为如下形式。</p>
 <div class="formula" id="eq:pub20">\[
   w(p_k) =\begin{cases}
     \omega_1~~~\text{if}~~~0 \leq p_k \leq a_1 \\
@@ -1041,7 +1041,7 @@ f^*(x_k) = \frac{w(p_k)f(x_k)}{\int w(p_k) f(x_k) dx_k}
 <p>例如，假设可以用三个切点描述这项Meta分析中发表偏倚的形成机制。首先，令 \(a_1=\) 0.025。这对应于单侧 \(p\) 值 0.025、双侧 \(p\) 值 0.05。大多数研究都采用这一常规显著性阈值，因此可以合理地假定，所有 \(p\) 值小于 \(a_1=\) 0.025 的结果，其选择概率 \(\omega_1\) 均为 100%。毕竟，研究得出了阳性结果，就没有理由把它搁在文件抽屉里。接着，令 \(a_2=\) 0.05。我们假定落在这一区间内的结果被选中的概率为 80%，虽然仍然很高，但低于明确达到统计学显著性的结果。随后，我们设定一个较宽的区间，从 \(a_2=\) 0.05 到 \(a_3=\) 0.5，该区间的选择概率为 60%。最后，对 \(p\) 值很高（\(\geq\) 0.5）的研究，我们设定一个更低的选择概率 \(\omega_4=\) 35%。</p>
 <p>由此得到的选择模型见图 <a href="#fig:stepcurve">9.2</a>。</p>
 <figure id="fig:stepcurve"><a href="/assets/reading-notes/dmar-note-09/stepcurve-1.png"><img src="/assets/reading-notes/dmar-note-09/stepcurve-1.png" width="1152" height="864" style="width:min(100%,419px)" alt="基于阶梯函数的选择模型" loading="lazy"></a><figcaption>图 9.2　基于阶梯函数的选择模型。</figcaption></figure>
-<p>用阶梯函数定义选择模型时，通常只需指定切点 \(a_i\)。切点是模型中唯一固定的参数，各区间的选择概率 \(\omega = \omega_1, \omega_2, \dots, \omega_c\) 则由数据估计。随后，我们就可以根据公式 9.20 拟合选择模型。具体做法是采用最大似然法，在估计 \(\omega\) 的同时，求出 \(\mu\) 和 \(\tau^2\) 的校正估计值。校正时考虑了各区间选择概率 \(\omega\) 的差异。由此得到的 \(\mu\) 的校正估计值，就是控制了假定的发表偏倚机制后对真实平均效应量的估计。</p>
+<p>用阶梯函数定义选择模型时，通常只需指定切点 \(a_i\)。切点是模型中唯一固定的参数，各区间的选择概率 \(\omega = \omega_1, \omega_2, \dots, \omega_c\) 则由数据估计。随后，我们就可以根据公式 <a href="#eq:pub20">(9.20)</a> 拟合选择模型。具体做法是采用最大似然法，在估计 \(\omega\) 的同时，求出 \(\mu\) 和 \(\tau^2\) 的校正估计值。校正时考虑了各区间选择概率 \(\omega\) 的差异。由此得到的 \(\mu\) 的校正估计值，就是控制了假定的发表偏倚机制后对真实平均效应量的估计。</p>
 <p>前面我们把选择概率 \(\omega\) 表示为 0% 到 100% 之间的百分比。实际拟合选择模型时，\(\omega_i\) 估计的是研究被选中的<strong>相对可能性</strong>，而非绝对选择概率。具体来说，我们把阶梯函数第一个区间的参照值设为 1，其他各区间的 \(\omega\) 则表示<strong>相对于</strong>该参照组被选中的可能性。例如，如果第二个区间的估计值为 \(\omega_2\)=0.5，就意味着该区间的研究被选中的可能性只有第一个区间（\(\omega_1 = 1\)）的一半。</p>
 <p>当然，只有选择模型本身恰当，真实平均效应 \(\mu\) 的校正估计值才会准确。如果对选择模型参数进行的似然比检验（LRT）达到统计学显著性，可以把它作为粗略的判断依据。该检验的零假设是不存在选择性发表，即所有区间的相对选择可能性都相同（\(\omega_1 = \omega_2 = \dots = \omega_c\)）。不过，有研究发现，这项显著性检验往往偏宽松<span class="citation">（<a href="https://doing-meta.guide/references#ref-hedges1996estimating">L. V. Hedges and Vevea 1996</a>）</span>，因此应谨慎解释检验结果。</p>
 <p>理论上，我们可以<strong>任意</strong>设定选择模型中切点 \(a_i\) 的数量。但每增加一个切点，就需要多估计一个 \(\omega_i\)。如果Meta分析纳入的研究不多，很快就可能出现各区间内只有少数几项研究，甚至没有研究的情况。这样一来，要准确估计各个 \(\omega_i\) 就越来越难。因此，只有当研究数量较多（即 \(K \geq\) 100）时，才适合采用包含许多切点的复杂选择模型。</p>
@@ -1056,7 +1056,7 @@ f^*(x_k) = \frac{w(p_k)f(x_k)}{\int w(p_k) f(x_k) dx_k}
 {% highlight r %}
 library(metafor)
 
-# We name the new object 'm.rma'
+# 新对象命名为 m.rma
 m.rma <- rma(yi = TE,
              sei = seTE,
              data = ThirdWave,
@@ -1091,7 +1091,7 @@ selmodel(m.rma,
 ## ---
 ## Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1</samp></pre>
 </div>
-<p>在 <code>Model Results</code> 中可以看到，选择模型给出的真实平均效应量估计值为 \(g=\) 0.59（95% 置信区间为 0.34–0.84）。有意思的是，这个估计值与前面得到的合并效应量（\(g=\) 0.58）几乎相同。</p>
+<p>在 <code>Model Results</code> 中可以看到，选择模型给出的真实平均效应量估计值为 \(g=\) 0.59，95% 置信区间（95% CI）为 0.34–0.84。有意思的是，这个估计值与前面得到的合并效应量（\(g=\) 0.58）几乎相同。</p>
 <p>总体来看，我们<strong>没有</strong>发现证据表明，未达到统计学显著性的结果因较少被选中发表而给这项Meta分析带来了严重偏倚。<code>Test of Selection Model Parameters</code> 的结果也支持这一判断。该检验未达到统计学显著性（\(\chi^2_1=\) 0.034，\(p=\) 0.85），说明 \(\omega_1\) 和 \(\omega_2\) 之间的差异无统计学意义。</p>
 <p>在 <code>Selection Model Results</code> 中，可以看到两个区间的相对选择可能性估计值。这里 \(\omega_2=\) 1.15，表明第二个区间的研究被选中的可能性实际上略高于第一个区间。如果存在严重的发表偏倚，我们预期会看到相反的情况，即未达到统计学显著性的结果被选中的相对可能性应明显<strong>低于</strong>达到统计学显著性的结果。</p>
 <p>作为敏感性分析，我们可以把 \(a_1\) 从 0.025 改为 0.05，重新运行分析。将切点设为 0.05，意味着我们假定双侧 \(p\) 值在 0.05 到 0.10 之间的结果，与该值小于 0.05 的结果一样容易发表。例如，仅呈现“显著趋势”的结果仍有可能被选中发表，也可能有些原始研究采用了单侧检验来判断研究组之间是否存在差异。下面看看改变切点后，结果是否有所不同。</p>
@@ -1132,12 +1132,12 @@ selmodel(m.rma,
 <p>作为敏感性分析，我们可以考察，如果这些选择模型适用于当前Meta分析，\(\mu\) 的估计值会如何变化。为此，我们需要指定上图中各个模型的所有切点，以及赋予每个区间的选择可能性 \(\omega_i\)。</p>
 <div class="r-example">
 {% highlight r %}
-# Define the cut-points
+# 定义切点
 a <- c(0.005, 0.01, 0.05, 0.10, 0.25, 0.35, 0.50,
        0.65, 0.75, 0.90, 0.95, 0.99, 0.995)
 
-# Define the selection likelihood for each interval
-# (moderate/severe selection)
+# 定义各区间选择可能性
+# （中等选择 / 严重选择）
 w.moderate <- c(1, 0.99, 0.95, 0.80, 0.75, 0.65, 0.60,
                 0.55, 0.50, 0.50, 0.50, 0.50, 0.50, 0.50)
 w.severe <- c(1, 0.99, 0.90, 0.75, 0.60, 0.50, 0.40, 0.35,
@@ -1147,7 +1147,7 @@ w.severe <- c(1, 0.99, 0.90, 0.75, 0.60, 0.50, 0.40, 0.35,
 <p>设定好这些参数后，便可以把它们传给 <code>selmodel</code> 函数。用 <code>steps</code> 指定新的切点，用 <code>delta</code> 指定各区间固定的选择可能性。</p>
 <div class="r-example">
 {% highlight r %}
-# Fit model assuming moderate selection
+# 假定中等选择
 selmodel(m.rma, type = "stepfun", steps = a, delta = w.moderate)
 {% endhighlight %}
 <pre class="output" aria-label="R 输出"><samp>## [...]
@@ -1161,7 +1161,7 @@ selmodel(m.rma, type = "stepfun", steps = a, delta = w.moderate)
 </div>
 <div class="r-example">
 {% highlight r %}
-# Fit model assuming severe selection
+# 假定严重选择
 selmodel(m.rma, type = "stepfun", steps = a, delta = w.severe)
 {% endhighlight %}
 <pre class="output" aria-label="R 输出"><samp>## [...]
@@ -1175,7 +1175,7 @@ selmodel(m.rma, type = "stepfun", steps = a, delta = w.severe)
 <p>两组结果都表明，即使控制了选择性发表的影响，我们观测到的效应仍相当稳健。不过，必须强调，当且仅当我们指定的选择模型能反映实际情况时，这些估计值才有效。</p>
 <aside class="boxinfo">
 <p><strong>其他选择模型函数</strong></p>
-<p>在前面的例子中，我们只讨论了以阶梯函数为基础的选择模型。其实，还可以用其他类型的函数对选择过程建模。<code>selmodel</code> 函数也提供了几种基于<strong>连续</strong>分布的选择模型，例如半正态、逻辑斯蒂或负指数选择模型。只需更改 <code>type</code> 参数的设置，即可选用这些模型。</p>
+<p>在前面的例子中，我们只讨论了以阶梯函数为基础的选择模型。其实，还可以用其他类型的函数对选择过程建模。<code>selmodel</code> 函数也提供了几种基于<strong>连续</strong>分布的选择模型，例如半正态（half-normal）、逻辑斯蒂（logistic）或负指数（negative-exponential）选择模型。只需更改 <code>type</code> 参数的设置，即可选用这些模型。</p>
 <p>逐一讨论这些模型超出了本书的范围，不过 <code>selmodel</code> 函数的帮助文档提供了很好的入门介绍。加载 <strong>{metafor}</strong> 后，在 <em>R</em> 中运行 <code>?selmodel</code> 即可查看。</p>
 </aside>
 
@@ -1210,7 +1210,7 @@ selmodel(m.rma, type = "stepfun", steps = a, delta = w.severe)
 
   <li>还有哪些其他类型的报告偏倚？请至少列举并解释三种。</li>
 
-  <li>请列举两种可疑研究实践（QRPs），并解释它们可能如何威胁Meta分析的有效性。</li>
+  <li>请列举两种可疑研究实践（QRP），并解释它们可能如何威胁Meta分析的有效性。</li>
 
   <li>基于小样本研究效应的分析方法有哪些核心假设？请加以解释。</li>
 
@@ -1226,7 +1226,7 @@ selmodel(m.rma, type = "stepfun", steps = a, delta = w.severe)
 <h2 id="summary-8"><span id="95-小结"></span><span id="sec-95"></span><span class="section-number">9.5</span> 小结<a class="anchor" href="#summary-8" aria-label="链接到 9.5 小结"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
 <ul>
   <li>有些研究系统性地缺失于已发表文献中，因而也未能纳入我们的Meta分析，这就产生了发表偏倚。严格来说，当一项研究发表的概率取决于其结果时，就存在发表偏倚。此外，还有一系列其他<strong>报告偏倚</strong>，它们同样会影响某项研究结果纳入Meta分析的可能性，例如引用偏倚、语言偏倚和结局报告偏倚。</li>
-  <li><strong>已发表</strong>的证据也可能存在偏倚，可疑研究实践（QRPs）就是原因之一。两种常见的可疑研究实践是 \(p\)-hacking 和 HARKing，两者都可能增加在Meta分析中高估效应的风险。</li>
+  <li><strong>已发表</strong>的证据也可能存在偏倚，可疑研究实践（QRP）就是原因之一。两种常见的可疑研究实践是 \(p\)-hacking 和 HARKing，两者都可能增加在Meta分析中高估效应的风险。</li>
   <li>许多发表偏倚分析方法都以<strong>小样本研究效应</strong>为基础。这类方法假定，在小样本研究中，只有效应量异常大的研究才能得到具有统计学显著性的结果，因而被选中发表。这会使漏斗图呈现不对称的形态。漏斗图不对称可能提示发表偏倚，但小样本研究效应也可能有多种相对“无害”的成因。</li>
   <li><strong>p-curve</strong> 是一种相对较新的方法。这种方法认为，只要考察数据中达到统计学显著（\(p&lt;\) 0.05）的效应如何分布，就能评估证据价值。它既可以检验是否存在真实效应，也可以检验是否缺乏真实效应，还能估计真实效应的大小。</li>
   <li><strong>选择模型</strong>十分灵活，可以对发表偏倚的不同形成过程建模。不过，只有在假设的模型恰当时，结果才有效，而且这类模型往往需要大量研究。三参数选择模型是一种很简单的选择模型，也适用于较小的数据集。</li>
