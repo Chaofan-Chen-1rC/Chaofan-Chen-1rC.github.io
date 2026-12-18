@@ -40,7 +40,7 @@ layout: dmar-chapter
 </nav>
 
 <div class="dmar-text" itemprop="text" markdown="0">
-<blockquote id="sec-10"><p id="10-多层次meta-分析">本页为 Mathias Harrer、Pim Cuijpers、Toshi A. Furukawa 和 David D. Ebert 所著 <em>Doing Meta-Analysis with R</em> 第 10 章 <a href="https://doing-meta.guide/multilevel-ma" lang="en">“Multilevel” Meta-Analysis</a> 的非官方中文翻译。</p></blockquote>
+<blockquote id="sec-10"><p id="10-多层次meta-分析">原书第 10 章 · <a href="https://doing-meta.guide/multilevel-ma" lang="en">“Multilevel” Meta-Analysis</a></p></blockquote>
 <figure><a href="/assets/reading-notes/dmar-note-10/multilevel_felder.jpg"><img src="/assets/reading-notes/dmar-note-10/multilevel_felder.jpg" width="3342" height="1338" style="width:min(100%,749px)" alt="田野的航拍图"></a></figure>
 <p>欢迎来到“高级方法”部分。在本指南的上一部分，我们深入讨论了若干主题。在我们看来，这些主题与几乎每一项Meta分析都密切相关。有了这些基础，我们现在可以继续学习一些更高级的方法。</p>
 <p>接下来介绍的方法，有的数学基础更为复杂，有的在 <em>R</em> 中实现起来更为困难，所以我们把它们称为“高级”方法。不过，只要你已经认真学完前面几章，就完全有能力理解并应用接下来要介绍的内容。其中许多主题都值得单独写成一本书，这里只能做个简要介绍。因此，我们也会在适当的地方提供一些文献，供你进一步阅读。</p>
