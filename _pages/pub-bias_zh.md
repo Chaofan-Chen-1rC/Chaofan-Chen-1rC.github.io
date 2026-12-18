@@ -57,7 +57,7 @@ layout: dmar-chapter
 <li><a class="nav-link" href="#pub-bias-which-method"><span>9.3</span>我应该使用哪种方法？</a></li>
 <li><a class="nav-link" href="#questions-answers-8"><span>9.4</span>问题与答案</a></li>
 <li><a class="nav-link" href="#summary-8"><span>9.5</span>小结</a></li>
-<li><a class="nav-link" href="#notes">脚注与原书引用</a></li>
+<li><a class="nav-link" href="#notes">脚注</a></li>
 </ul>
 </details>
 </nav>
@@ -1232,7 +1232,7 @@ selmodel(m.rma, type = "stepfun", steps = a, delta = w.severe)
   <li>没有一种发表偏倚分析方法能始终优于其他所有方法。因此，建议每次都采用<strong>多种</strong>方法，并谨慎解释校正后的效应量。与现有的统计方法相比，全面检索未发表的证据能更有效地降低发表偏倚风险。</li>
 </ul>
 
-<h2 id="notes">脚注与原书引用<a class="anchor" href="#notes" aria-label="链接到脚注与原书引用"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<h2 id="notes">脚注<a class="anchor" href="#notes" aria-label="链接到脚注"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
 <section class="chapter-notes" role="doc-endnotes" aria-label="原书脚注">
 <ol start="37">
 <li id="fn37">Mahmood 等人（<a href="https://doing-meta.guide/references#ref-mahood2014searching">2014</a>）详细介绍了如何全面检索灰色文献，以及检索中可能遇到的困难。这篇文章可以在线免费阅读。 <a href="#fnref37" role="doc-backlink" aria-label="返回脚注 37 的引用处">↩</a></li>
@@ -1249,8 +1249,6 @@ selmodel(m.rma, type = "stepfun", steps = a, delta = w.severe)
 <li id="fn48">可以将 p-curve（第 <a href="#p-curve">9.2.2</a> 节）视为一种特殊的三参数选择模型。它也将 \(p\) 值 0.05 作为选择的切点，但只考虑结果显著的研究，假定这些研究被选中的概率为 100%，并且假定 \(\tau^2\) 为零。因此，p-curve 实际上只需根据数据估计一个参数，即真实效应量 \(\mu\)。 <a href="#fnref48" role="doc-backlink" aria-label="返回脚注 48 的引用处">↩</a></li>
 <li id="fn49">撰写本书时，只有 <strong>{metafor}</strong> 的<strong>开发版</strong>提供 <code>selmodel</code> 函数。要下载开发版，先安装 <strong>{remotes}</strong> 包，再运行 <code>remotes::install_github("wviechtb/metafor")</code>。随后加载 <strong>{metafor}</strong>，即可使用 <code>selmodel</code> 函数。请注意，读到这里时，<code>selmodel</code> 很可能已经纳入 <strong>{metafor}</strong> 的正式版，届时就无须再安装开发版。 <a href="#fnref49" role="doc-backlink" aria-label="返回脚注 49 的引用处">↩</a></li>
 </ol>
-<p><a href="https://doing-meta.guide/citing-this-guide-1">原书推荐引用</a></p>
-<p lang="en">Harrer, M., Cuijpers, P., Furukawa, T. A., &amp; Ebert, D. D. (2021). <em>Doing Meta-Analysis with R: A Hands-On Guide.</em> Boca Raton, FL and London: Chapman &amp; Hall/CRC Press. ISBN 978-0-367-61007-4.</p>
 </section>
 <footer class="page__meta">{% include page__taxonomy.html %}</footer>
 </div>

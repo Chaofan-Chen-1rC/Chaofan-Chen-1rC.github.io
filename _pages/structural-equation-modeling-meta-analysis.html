@@ -50,7 +50,7 @@ layout: dmar-chapter
 </li>
 <li><a class="nav-link" href="#questions-answers-10"><span>11.4</span>问题与答案</a></li>
 <li><a class="nav-link" href="#summary-10"><span>11.5</span>小结</a></li>
-<li><a class="nav-link" href="#notes">脚注与原书引用</a></li>
+<li><a class="nav-link" href="#notes">脚注</a></li>
 </ul>
 </details>
 </nav>
@@ -697,15 +697,13 @@ semPaths(cfa.plot,
   <li>结构方程模型Meta分析的另一项应用是<strong>验证性因子分析</strong>。要在所有纳入研究中检验所提出的因子模型的拟合程度，必须分两步进行。第一阶段合并各项研究的相关矩阵，随后用合并后的相关矩阵拟合所假定的 SEM。</li>
 </ul>
 
-<h2 id="notes">脚注与原书引用<a class="anchor" href="#notes" aria-label="链接到 脚注与原书引用"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<h2 id="notes">脚注<a class="anchor" href="#notes" aria-label="链接到 脚注"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
 <section class="chapter-notes" role="doc-endnotes" aria-label="原书脚注">
 <ol start="62">
 <li id="fn62">方差分析基于模型 \(y_{ij} = \mu + \tau_i + \epsilon_{ij}\)，其中 \(\tau_i\) 是第 \(i\) 个因子水平或干预的效应，\(\epsilon_{ij}\) 表示（未解释的）随机误差引起的偏差（<a href="https://doing-meta.guide/references#ref-montgomery">Montgomery 2013，第 3.2 节</a>）。这只是线性回归模型的一个特例。主要区别在于 \(\tau_i\) 采用<strong>效应编码</strong>（例如，干预变量取 −1 和 1，使各类别的干预效应之和为零，即 \(\sum_{i=1}^{a} \tau_i = 0\)），而线性回归中的分类预测变量通常采用哑变量编码（例如 0 和 1）。 <a href="#fnref62" role="doc-backlink" aria-label="返回脚注 62 的引用处">↩</a></li>
 <li id="fn63">这些预测区间（也称“合理值区间”）采用的公式为 \(\hat\mu \pm 1.96 \times \hat\tau\)（<a href="https://doing-meta.guide/references#ref-raudenbush2009pi">Raudenbush 2009</a>），与 <strong>{meta}</strong> 和 <strong>{metafor}</strong> 所用的公式（第 <a href="https://doing-meta.guide/heterogeneity#het-measure-which">5.2</a> 节的公式 5.7）不同，所得区间略窄。 <a href="#fnref63" role="doc-backlink" aria-label="返回脚注 63 的引用处">↩</a></li>
 <li id="fn64">请注意，路径图中标签的命名方式有些“特别”，这样做是为了便于稍后识别模型的相应组成部分。 <a href="#fnref64" role="doc-backlink" aria-label="返回脚注 64 的引用处">↩</a></li>
 </ol>
-<p><a href="https://doing-meta.guide/citing-this-guide-1">原书推荐引用</a></p>
-<p lang="en">Harrer, M., Cuijpers, P., Furukawa, T. A., &amp; Ebert, D. D. (2021). <em>Doing Meta-Analysis with R: A Hands-On Guide.</em> Boca Raton, FL and London: Chapman &amp; Hall/CRC Press. ISBN 978-0-367-61007-4.</p>
 </section>
 <footer class="page__meta">{% include page__taxonomy.html %}</footer>
 </div>

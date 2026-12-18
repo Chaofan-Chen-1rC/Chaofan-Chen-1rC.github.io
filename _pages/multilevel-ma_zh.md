@@ -34,7 +34,7 @@ layout: dmar-chapter
 <li><a class="nav-link" href="#cwb"><span>10.5</span>聚类 wild 自助法</a></li>
 <li><a class="nav-link" href="#questions-answers-9"><span>10.6</span>问题与答案</a></li>
 <li><a class="nav-link" href="#summary-9"><span>10.7</span>小结</a></li>
-<li><a class="nav-link" href="#notes">脚注与原书引用</a></li>
+<li><a class="nav-link" href="#notes">脚注</a></li>
 </ul>
 </details>
 </nav>
@@ -575,7 +575,7 @@ plot(cw.boot,
   <li>我们还可以用三水平模型检验分类预测变量或连续预测变量的作用。这样就得到了一个三水平混合效应模型。</li>
 </ul>
 
-<h2 id="notes">脚注与原书引用<a class="anchor" href="#notes" aria-label="链接到 脚注与原书引用"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<h2 id="notes">脚注<a class="anchor" href="#notes" aria-label="链接到 脚注"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
 <section class="chapter-notes" role="doc-endnotes" aria-label="原书脚注">
 <ol start="50">
 <li id="fn50">请注意，新版 <strong>{meta}</strong> 也支持拟合三水平Meta分析模型。第 <a href="https://doing-meta.guide/pooling-es#pooling-es-r">4.2</a> 节介绍的所有效应合并函数现在都有一个名为 <code>cluster</code> 的参数。用这个参数可以指定数据集中的变量名，该变量记录每个效应量所属的簇（第 3 水平）。一旦指定 <code>cluster</code>，函数便会自动拟合三水平层次模型。例如，运行 <code>metagen(TE, seTE, cluster = InterventionType, data = ThirdWave)</code>，就可以把第 <a href="https://doing-meta.guide/pooling-es#pre-calculated-es">4.2.1</a> 节的Meta分析改成三水平模型。尽管如此，学习如何用 <strong>{metafor}</strong> 拟合三水平模型仍然很有必要。首先，<strong>{meta}</strong> 在后台也会调用 <strong>{metafor}</strong> 拟合这类模型。其次，本章介绍的 <code>rma.mv</code> 函数用途很广。我们将在第 <a href="#rve">10.4</a> 节看到，它能拟合的模型远不止“简单”的三水平层次模型。 <a href="#fnref50" role="doc-backlink" aria-label="返回脚注 50 的引用处">↩</a></li>
@@ -591,8 +591,6 @@ plot(cw.boot,
 <li id="fn60">本书使用的 <strong>R</strong> 包 <strong>{wildmeta}</strong> 在这一步采用 <strong>Rademacher</strong> 分布。 <a href="#fnref60" role="doc-backlink" aria-label="返回脚注 60 的引用处">↩</a></li>
 <li id="fn61">这一改动会影响 <code>radiation</code> 各水平结果的<strong>呈现方式</strong>。我们会得到三个分别估计的合并效应量，每个水平各有一个。此前得到的则是以其中一个水平为参照组的回归系数。 <a href="#fnref61" role="doc-backlink" aria-label="返回脚注 61 的引用处">↩</a></li>
 </ol>
-<p><a href="https://doing-meta.guide/citing-this-guide-1">原书推荐引用</a></p>
-<p lang="en">Harrer, M., Cuijpers, P., Furukawa, T. A., &amp; Ebert, D. D. (2021). <em>Doing Meta-Analysis with R: A Hands-On Guide.</em> Boca Raton, FL and London: Chapman &amp; Hall/CRC Press. ISBN 978-0-367-61007-4.</p>
 </section>
 <footer class="page__meta">{% include page__taxonomy.html %}</footer>
 </div>

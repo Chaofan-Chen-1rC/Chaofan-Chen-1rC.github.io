@@ -47,7 +47,7 @@ layout: dmar-chapter
 </li>
 <li><a class="nav-link" href="#questions-answers-7"><span>8.4</span>问题与答案</a></li>
 <li><a class="nav-link" href="#summary-7"><span>8.5</span>小结</a></li>
-<li><a class="nav-link" href="#notes">脚注与原书引用</a></li>
+<li><a class="nav-link" href="#notes">脚注</a></li>
 </ul>
 </details>
 </nav>
@@ -660,15 +660,13 @@ multimodel.inference(TE = "yi",
   <li>有多种方法可以确保Meta回归模型的稳健性。例如，只拟合有<strong>预先确定</strong>的理论依据的模型，或进行置换检验。多模型推断可以作为一种探索性方法，帮助我们发现可能重要的预测变量，并据此提出有待未来研究检验的假设。</li>
 </ul>
 
-<h2 id="notes">脚注与原书引用<a class="anchor" href="#notes" aria-label="链接到脚注与原书引用"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
+<h2 id="notes">脚注<a class="anchor" href="#notes" aria-label="链接到脚注"><i class="fas fa-link" aria-hidden="true"></i></a></h2>
 <section class="chapter-notes" role="doc-endnotes" aria-label="原书脚注">
 <ol start="34">
 <li id="fn34">本例中的发表年份均为虚构，仅用于演示。 <a href="#fnref34" role="doc-backlink" aria-label="返回脚注 34 的引用处">↩</a></li>
 <li id="fn35">实际上，<strong>{meta}</strong> 包的函数在开展Meta回归时，内部也会调用 <strong>{metafor}</strong> 包。 <a href="#fnref35" role="doc-backlink" aria-label="返回脚注 35 的引用处">↩</a></li>
 <li id="fn36">如需进一步了解这个问题，可以参阅 Wolfgang Viechtbauer 为 <strong>{metafor}</strong> 编写的<a href="https://www.metafor-project.org/doku.php/tips:model_selection_with_glmulti_and_mumin">专题文档（vignette）</a>。 <a href="#fnref36" role="doc-backlink" aria-label="返回脚注 36 的引用处">↩</a></li>
 </ol>
-<p><a href="https://doing-meta.guide/citing-this-guide-1">原书推荐引用</a></p>
-<p lang="en">Harrer, M., Cuijpers, P., Furukawa, T. A., &amp; Ebert, D. D. (2021). <em>Doing Meta-Analysis with R: A Hands-On Guide.</em> Boca Raton, FL and London: Chapman &amp; Hall/CRC Press. ISBN 978-0-367-61007-4.</p>
 </section>
 <footer class="page__meta">{% include page__taxonomy.html %}</footer>
 </div>
