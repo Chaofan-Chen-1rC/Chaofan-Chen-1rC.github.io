@@ -1,0 +1,36 @@
+/* Reading notes for chapters 8 and 9, on top of the shared chapter layout. */
+#effects .dmar-text .section-number { color:var(--muted); font-weight:inherit }
+#effects .dmar-text :is(h4,h5):hover .anchor { opacity:1 }
+
+#effects .dmar-text blockquote { color:var(--muted); font-style:normal; margin:1em 0 }
+#effects .dmar-text aside { padding:.85em 1em; border-left:3px solid var(--blue); background:var(--tint) }
+#effects .dmar-text aside.boximportant { border-color:#d5933a }
+#effects .dmar-text aside p:first-child:has(> strong:only-child) { margin-bottom:.45em }
+#effects .dmar-text :is(li,aside) { overflow-wrap:anywhere }
+#effects .dmar-text li + li { margin-top:.5em }
+#effects .dmar-text :is(li,.formula):target { background:var(--tint) }
+#effects .chapter-notes { color:var(--muted); font-size:.91em }
+#effects .chapter-notes [role=doc-backlink], #effects a[role=doc-noteref] { text-decoration:none }
+#effects .dmar-text sup { line-height:0 }
+#effects .dmar-text .output { overflow-x:auto }
+#effects .dmar-text .r-example pre { white-space:pre }
+#effects .r-example figure.highlight { padding-right:2.25em }
+#effects .formula { overflow-x:auto; scrollbar-width:thin }
+#effects .formula mjx-container[display] { font-size:clamp(15px,3.85cqi,110%) !important }
+#effects #toc .nav-link { text-wrap:balance }
+#effects .dmar-text .egger-panels { display:grid; grid-template-columns:1fr 1fr; gap:.5em; margin:1.4em 0 }
+#effects .egger-panels figure { margin:0 }
+#effects .table-wrap .data-table { width:max-content; min-width:100% }
+#effects .table-wrap .data-table th[colspan] { text-align:center }
+#effects .table-wrap .text-table { min-width:34em }
+#effects .text-table td:first-child { width:22% }
+#effects caption { caption-side:top; text-align:left; font:inherit; color:var(--muted); margin:0 0 .75em }
+#effects #toc #markdown-toc li li li a { padding-left:1.8em }
+#effects #toc #markdown-toc li li li li a { padding-left:2.3em }
+@media (min-width:768px) {
+  #effects #markdown-toc:has(.active) li li:not(:has(.active)) > ul { display:none }
+}
+@container (max-width:560px) {
+  #effects .dmar-text .egger-panels { grid-template-columns:1fr }
+  #effects .r-example :is(.highlight,.output) { font-size:13px }
+}
