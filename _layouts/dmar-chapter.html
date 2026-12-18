@@ -10,12 +10,7 @@ layout: default
 <link rel="stylesheet" href="/assets/reading-notes/dmar-chapters.css">
 <article class="page dmar-page" id="effects" itemscope itemtype="http://schema.org/CreativeWork" lang="zh-CN">
 <div class="page__inner-wrap">
-<header class="dmar-text">
-  <div>
-    <h1 itemprop="headline">{{ page.chapter }} {{ page.title }}</h1>
-    <p class="page__date">Published: <time itemprop="datePublished" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}</time> <a class="original" href="/assets/pdf/{{ page.pdf }}">原始 PDF</a></p>
-  </div>
-</header>
+{% include dmar-header.html %}
 
 {{ content }}
 </div>

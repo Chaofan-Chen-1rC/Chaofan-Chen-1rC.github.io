@@ -1,6 +1,8 @@
 ---
 title: "Effect Size"
+chapter: 3
 date: 2025-05-28
+note_dates: "2025-05-28 ~ 05-30"
 permalink: /reading-notes/dmar-note-05/
 tags:
   - meta-analysis
@@ -17,20 +19,7 @@ layout: default
 <link rel="stylesheet" href="/assets/reading-notes/dmar-note-05/annotations.css">
 <article class="page dmar-page" id="effects" itemscope itemtype="http://schema.org/CreativeWork" lang="zh-CN">
 <div class="page__inner-wrap">
-<header class="dmar-text">
-  <div>
-    <h1 itemprop="headline">3 {{ page.title }}</h1>
-    <p class="page__date"><strong><i aria-hidden="true" class="fa fa-fw fa-calendar"></i> Published:</strong> <time itemprop="datePublished" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}</time></p>
-  </div>
-  <svg viewBox="0 -9 244 105" role="img" aria-label="两条分布曲线的均值相距一个标准差">
-    <path d="M2 90H242" stroke="currentColor" opacity=".35"/>
-    <path id="density" d="M3 89.3C14 88.6 26 87.1 37 81.2S60 63.7 71 50.6S94 25 105 25S128 37.5 139 50.6S162 75.3 173 81.2S196 88.6 207 89.3" fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-width="2"/>
-    <use href="#density" x="34" class="second"/>
-    <path d="M105 21V90M139 21V90" stroke="currentColor" stroke-dasharray="3 3"/>
-    <path d="M105 16H139M109 13L105 16L109 19M135 13L139 16L135 19" fill="none" stroke="currentColor"/>
-    <text x="122" y="11" font-size="18" text-anchor="middle" fill="currentColor">1 SD</text>
-  </svg>
-</header>
+{% include dmar-header.html %}
 
 <nav id="toc" aria-label="本页内容">
 <details open>
@@ -72,10 +61,6 @@ layout: default
 </nav>
 
 <div class="dmar-text" itemprop="text">
-<aside class="byline">
-  <p><span>Author:</span> <u>Chaofan Chen</u></p>
-  <p><span>Date:</span> <u>2025-05-28 ~ 05-30</u></p>
-</aside>
 <blockquote><p><mark class="learned"><strong>紫色部分是原本不懂但是现在懂了。</strong></mark></p></blockquote>
 <aside class="yellow">
   <p lang="en">In meta-analyses, studies instead of individuals become the fundamental units of our analysis.</p>

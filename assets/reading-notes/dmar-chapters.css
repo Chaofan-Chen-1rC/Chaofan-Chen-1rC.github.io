@@ -3,9 +3,7 @@
   src:url(dmar-note-04/source-sans-pro-semibold.woff) format("woff");
 }
 
-#effects header.dmar-text { box-shadow:none }
 #effects div.dmar-text > p:first-child { margin-top:1em }
-#effects .original { font-size:.8em; font-weight:400; margin-left:1em; white-space:nowrap }
 #effects #toc a span { margin-right:.45em }
 #effects .dmar-text h5 { font:600 1.05em/1.3 var(--sans); margin:1.25em 0 .5em; text-transform:none }
 #effects .dmar-text b, #effects .dmar-text b > code { font-weight:600; color:var(--blue) }
@@ -24,9 +22,7 @@
 #effects .dmar-text .note-brown { background:color-mix(in srgb,#a75d35 11%,var(--paper)) }
 #effects .dmar-text :is(.note-blue,.note-pink,.warning) b,
 #effects .dmar-text :is(b.note-pink,b.note-green) > code { color:inherit }
-#effects .dmar-text :is(mark.blue,.byline.note-pink) { background:color-mix(in srgb,#387dc9 11%,var(--paper)) }
-#effects .dmar-text .byline.note-pink { padding:.8em 1em; color:#b35488; font-style:italic; font-weight:600 }
-#effects .byline u { text-decoration:underline }
+#effects .dmar-text mark.blue { background:color-mix(in srgb,#387dc9 11%,var(--paper)) }
 #effects .dmar-text .yellow { display:inline-block; padding:.2em; background:#ff0; color:#202020; border-bottom:2px solid #fcd5b5 }
 #effects .yellow u { text-decoration:none }
 #effects .dmar-text aside:is(.tint-red,.red,.orange) { padding:.75em 1em; background:color-mix(in srgb,#cf5148 12%,var(--paper)) }
@@ -52,8 +48,4 @@ html[data-theme=dark] #effects .dmar-text mark.warning { color:#ff9ba8 }
 
 @media (max-width:767.98px) {
   #effects .page__inner-wrap { float:none; width:auto }
-}
-@container (max-width:440px) {
-  #effects .original { display:block; margin:0 }
-  #effects aside.byline.note-pink { grid-template-columns:auto 1fr; gap:1em; padding:.75em }
 }

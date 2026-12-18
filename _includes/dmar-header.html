@@ -1,0 +1,22 @@
+<header class="dmar-text">
+  <div class="chapter-title">
+    <h1 itemprop="headline">{{ page.chapter }} {{ page.title }}</h1>
+    {% if page.pdf %}<a class="original" href="/assets/pdf/{{ page.pdf }}">原始 PDF</a>{% endif %}
+  </div>
+  <dl class="chapter-meta">
+    <div>
+      <dt>Author</dt>
+      <dd itemprop="author">{{ site.author.name | escape }}</dd>
+    </div>
+    <div>
+      <dt>Published</dt>
+      <dd>
+        {% if page.note_dates %}
+        <meta itemprop="datePublished" content="{{ page.date | date_to_xmlschema }}">{{ page.note_dates }}
+        {% else %}
+        <time itemprop="datePublished" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}</time>
+        {% endif %}
+      </dd>
+    </div>
+  </dl>
+</header>

@@ -12,14 +12,27 @@ html[data-theme=dark] #effects .page__inner-wrap {
 }
 #effects :is(header,h1,h2,p,span,figure,td,th,blockquote) { transition:none }
 #effects .dmar-text { line-height:1.78; overflow-wrap:break-word }
-#effects header {
-  display:flex; align-items:center; justify-content:space-between;
-  border-bottom:1px solid var(--rule); padding-bottom:18px; z-index:1;
+/* Use the same two font files in every header, independently of the chapter's body fonts. */
+@font-face {
+  font-family:"Source Sans Pro Header"; font-weight:400; font-display:swap;
+  src:url(source-sans-pro-400.woff2) format("woff2");
 }
-#effects h1 { font-weight:600; margin:0 0 5px; font-size:clamp(32px,4vw,44px) }
-#effects .page__date { margin:0; font-size:.9rem }
-#effects header svg { width:min(36%,224px); color:var(--blue) }
-#effects .second { color:var(--teal) }
+@font-face {
+  font-family:"Source Sans Pro Header"; font-weight:700; font-display:swap;
+  src:url(source-sans-pro-700.woff2) format("woff2");
+}
+#effects header.dmar-text {
+  --sans:"Source Sans Pro Header","Microsoft YaHei","PingFang SC",sans-serif;
+  display:block; font:400 17px/1.5 var(--sans); margin-bottom:1em; box-shadow:none;
+}
+#effects .chapter-title { display:flex; align-items:baseline; justify-content:space-between; gap:1em }
+#effects header .chapter-title h1 { font:600 min(34px,22.525px + .9vw)/1.2 var(--sans); margin:0 }
+#effects .chapter-title .original { font-size:.875em; white-space:nowrap }
+#effects header dl.chapter-meta {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 1em; margin:0;
+}
+#effects .chapter-meta dt { font:400 .8em/1.5 var(--sans); color:inherit; opacity:.8; text-transform:uppercase; margin:1em 0 0 }
+#effects .chapter-meta dd { font:400 .9em/1.5 var(--sans); margin:0 0 .1em }
 #effects blockquote { font:inherit; margin:1.5em 0; padding:0 0 0 1em; border-left:3px solid var(--teal) }
 #effects blockquote p { margin:0 }
 #effects blockquote [lang=en] { color:var(--muted); line-height:1.5; font-size:.94em; margin-top:.32em }
@@ -96,7 +109,6 @@ html[data-theme=dark] #effects .page__inner-wrap {
 #effects #toc li ul { margin-left:10px }
 #effects #toc a:is(.active,:hover,:focus-visible) { color:var(--blue); background:var(--tint); border-color:currentColor; text-decoration:none }
 @container (max-width:520px) {
-  #effects header text { font-size:21px }
   #effects .plots { grid-template-columns:1fr; gap:.8em }
   #effects :is(th,td) { padding:.55em .32em }
   #effects table { font-size:.86em }
@@ -105,8 +117,6 @@ html[data-theme=dark] #effects .page__inner-wrap {
 }
 @media (max-width:767.98px) {
   #effects .page__inner-wrap { grid-template-columns:minmax(0,1fr) }
-  #effects header { padding-bottom:12px }
-  #effects header svg { width:38% }
   #effects #toc {
     grid-area:auto; display:block; position:static; max-width:none; max-height:none;
     margin:0; padding-block:6px; box-shadow:none; border-bottom:1px solid var(--rule); z-index:1;
@@ -114,7 +124,6 @@ html[data-theme=dark] #effects .page__inner-wrap {
   #effects summary { color:var(--blue); margin:0; padding:8px 0 }
   #effects #toc a { padding:8px; font-size:15px }
   #effects h2 { font-size:1.35em }
-  #effects .page__date { font-size:.82rem }
   #effects .dmar-text dl { gap:.55em .8em }
   #effects dd { text-wrap:pretty }
 }

@@ -1,6 +1,8 @@
 ---
 title: "Discovering R"
-date: 2026-12-18
+chapter: 2
+date: 2026-04-17
+pdf: Discovering-R.pdf
 permalink: /reading-notes/dmar-note-04/
 tags:
   - meta-analysis
@@ -17,26 +19,7 @@ layout: default
 <link rel="stylesheet" href="/assets/reading-notes/dmar-note-04/discovering-r.css">
 <article class="page dmar-page" id="effects" itemscope itemtype="http://schema.org/CreativeWork" lang="zh-CN">
 <div class="page__inner-wrap">
-<header class="dmar-text">
-  <div>
-    <h1 itemprop="headline">2 {{ page.title }}</h1>
-    <p class="page__date"><strong><i aria-hidden="true" class="fa fa-fw fa-calendar"></i> Published:</strong> <time itemprop="datePublished" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}</time> <a class="original" href="/assets/pdf/Discovering-R.pdf"><i aria-hidden="true" class="fas fa-file-pdf"></i> 原始 PDF</a></p>
-  </div>
-  <svg viewBox="0 0 244 110" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">
-    <rect x="4" y="6" width="236" height="98" rx="5"/>
-    <path d="M4 21H240 M148 21V104 M148 58H240" opacity=".55"/>
-    <g stroke-width="3" stroke-linecap="round">
-      <path d="M15 14h.1m7 0h.1m7 0h.1"/>
-      <path d="M162 33h16m-16 12h25 M197 33h29m-29 12h19" opacity=".55"/>
-      <path class="second" d="M162 90l15-13 14 6 18-14 16 5"/>
-      <path d="M18 89h13"/>
-    </g>
-    <g font-family="Roboto Mono,monospace" font-size="19" fill="currentColor" stroke="none">
-      <text x="17" y="47">&gt; sqrt(9)</text>
-      <text class="second" x="17" y="73">[1] 3</text>
-    </g>
-  </svg>
-</header>
+{% include dmar-header.html %}
 
 <nav id="toc" aria-label="本页内容">
 <details open>

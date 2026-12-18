@@ -21,10 +21,6 @@ html[data-theme=dark] #effects .page__inner-wrap {
 }
 #effects .dmar-text { font:400 17px/1.68 var(--sans) }
 #effects .dmar-text :is(h1,h2,h3,h4) { font-family:var(--sans); line-height:1.35; text-wrap:pretty }
-#effects h1 { font-size:34px }
-#effects .page__date { font:400 15px/1.5 var(--sans); color:var(--muted) }
-#effects .original { white-space:nowrap; margin-left:.7em }
-#effects header svg { width:min(32%,165px) }
 #effects .dmar-text h2 {
   font-size:1.6em; border:0; border-bottom:1px solid var(--rule); margin:1.45em 0 .65em; padding:0 0 .3em;
 }
@@ -78,10 +74,6 @@ html[data-theme=dark] #effects .page__inner-wrap {
 #effects .output[tabindex] samp { white-space:pre }
 
 @container (max-width:550px) {
-  #effects h1 { font-size:clamp(23px,7.8cqi,32px) }
-  #effects .original { display:block; margin:4px 0 0 }
-  #effects .page__date strong { font-size:0 }
-  #effects .page__date strong i { font-size:.82rem }
   #effects #import small { display:block; margin-top:.3em }
 }
 @media (max-width:767.98px) {
